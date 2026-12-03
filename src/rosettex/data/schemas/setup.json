@@ -32,6 +32,46 @@
   "root": {
    "type": "string"
   },
+  "reused": {
+   "type": "object",
+   "properties": {
+    "texbin": {
+     "type": "string"
+    },
+    "year": {
+     "type": [
+      "integer",
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "plan": {
+   "type": "object",
+   "properties": {
+    "packages": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "download_mb": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "installed": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "download_mb": {
+   "type": "number",
+   "minimum": 0
+  },
   "download_bytes": {
    "type": "integer",
    "minimum": 0

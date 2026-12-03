@@ -8,6 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from rosettex import __version__
 from rosettex import skill as skill_mod
 from rosettex import terms as terms_mod
 from rosettex import workspace as ws
@@ -127,6 +128,36 @@ def _build_instructions(work: Path, tgt_lang: dict, sheets: list[str]) -> str:
     tmpl = resources.files("rosettex.data").joinpath("instructions.md").read_text(encoding="utf-8")
     sheet_list = ", ".join(sheets) if sheets else "read/01.md"
     return tmpl.format(lang=tgt_lang["code"], work=str(work), sheets=sheet_list).rstrip()
+
+
+def _prepare_payload(route: str, segs: list, sheets: list[str], unknown: int, instructions: str, work: Path) -> dict:
+    from rosettex.toolchain import toolchain_ready
+
+    next_action = "Translate following instructions (answers into out/*.txt), then run next_argv."
+    payload: dict = {
+        "ok": True,
+        "route": route,
+        "segments": len(segs),
+        "sheets": sheets,
+        "unknown": unknown,
+        "instructions": instructions,
+        "next_action": next_action,
+        "next_argv": _argv("check", work),
+    }
+    ready, _ = toolchain_ready()
+    if not ready:
+        payload["toolchain"] = {"ready": False}
+        payload["next_action"] = (
+            "TeX toolchain is not ready: run 'rosettex setup' (and follow its next_argv) before 'rosettex build'. "
+            + next_action
+        )
+    return payload
+
+
+def _system_missing_packages(diag: list[dict]) -> list[str]:
+    """Files a system TeX lacks (missing_package entries routed to setup). The build cannot pass without them, so the
+    other errors in `diag` (file not found, emergency stop, fatal error) are their consequences."""
+    return [e["file"] for e in diag if e.get("kind") == "missing_package" and e.get("channel") == "setup" and e.get("file")]
 
 
 def cmd_fetch(a) -> int:
@@ -303,19 +334,7 @@ def cmd_prepare(a) -> int:
         proj.setdefault("stem", Path(proj["main"]).stem if proj.get("main") else "orig")
         write_json(work / "project.json", proj)
         instructions = _build_instructions(work, tgt_lang, sheets)
-        return _emit(
-            {
-                "ok": True,
-                "route": "pdf",
-                "segments": len(segs),
-                "sheets": sheets,
-                "unknown": 0,
-                "instructions": instructions,
-                "next_action": "Translate following instructions (answers into out/*.txt), then run next_argv.",
-                "next_argv": _argv("check", work),
-            },
-            0,
-        )
+        return _emit(_prepare_payload("pdf", segs, sheets, 0, instructions, work), 0)
 
     if not proj.get("main"):
         return _fail(
@@ -373,19 +392,7 @@ def cmd_prepare(a) -> int:
     proj.update({"route": "tex", "lang": tgt_lang["code"], "from": src_lang["code"]})
     write_json(work / "project.json", proj)
     instructions = _build_instructions(work, tgt_lang, sheets)
-    return _emit(
-        {
-            "ok": True,
-            "route": "tex",
-            "segments": len(segs),
-            "sheets": sheets,
-            "unknown": len(unknown),
-            "instructions": instructions,
-            "next_action": "Translate following instructions (answers into out/*.txt), then run next_argv.",
-            "next_argv": _argv("check", work),
-        },
-        0,
-    )
+    return _emit(_prepare_payload("tex", segs, sheets, len(unknown), instructions, work), 0)
 
 
 def _kept_terms(terms: list[tuple[str, str]]) -> set[str]:
@@ -697,6 +704,17 @@ def cmd_build(a) -> int:
     if not (work / "segments.json").exists():
         return _fail("not_prepared", f"workspace not prepared: {work}", _argv("prepare", work, "--lang", "<code>"),
                      next_action=_ASK_LANG)
+    from rosettex.toolchain import toolchain_ready
+
+    ready, reason = toolchain_ready()
+    if not ready:
+        err = "missing_tex" if "not found" in reason else "toolchain_not_ready"
+        return _fail(
+            err,
+            reason,
+            _argv("setup"),
+            next_action="Run rosettex setup (asks the user before any download), then build again.",
+        )
     sync_info = _sync(work)
     proj, _, _, tr, issues, _, _ = _check(work, None)
     bad = {i.segment for i in issues if i.code != "missing" and i.level == "error"}  # warnings never keep source
@@ -888,13 +906,25 @@ def cmd_build(a) -> int:
 
     if res.get("state") == "needs_repair":
         build_argv = _build_argv(a)
+        diag = res.get("diagnosis", [])
+        sys_missing = _system_missing_packages(diag)
+        if sys_missing:
+            nxt_argv = _argv("setup", "--tex", "private")
+            nxt_action = (
+                f"The system TeX lacks {', '.join(sys_missing)}; run next_argv "
+                "(asks the user; the private TeX Live installs missing packages automatically), "
+                "or install the package with the OS's TeX distribution, then build again."
+            )
+        else:
+            nxt_argv = build_argv
+            nxt_action = _REPAIR_ACTION
         rep["ok"] = False
         rep["state"] = "needs_repair"
         rep["pdf"] = None
         rep["rounds_left"] = res["rounds_left"]
-        rep["diagnosis"] = res.get("diagnosis", [])
-        rep["next_action"] = _REPAIR_ACTION
-        rep["next_argv"] = build_argv
+        rep["diagnosis"] = diag
+        rep["next_action"] = nxt_action
+        rep["next_argv"] = nxt_argv
         write_json(work / "report.json", rep)
         payload = _with_sync(
             {
@@ -909,8 +939,8 @@ def cmd_build(a) -> int:
                 "diagnosis": rep["diagnosis"],
                 "rounds_left": res["rounds_left"],
                 "repairs": rep["repairs"],
-                "next_action": _REPAIR_ACTION,
-                "next_argv": build_argv,
+                "next_action": nxt_action,
+                "next_argv": nxt_argv,
             },
             sync_info,
         )
@@ -920,22 +950,33 @@ def cmd_build(a) -> int:
     if res["pdf"]:
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(res["pdf"], out)
+    sys_missing = [] if rep["ok"] else _system_missing_packages(rep.get("diagnosis") or [])
+    if sys_missing:
+        final_action = (
+            f"The system TeX lacks {', '.join(sys_missing)}; run next_argv "
+            "(asks the user; the private TeX Live installs missing packages automatically), "
+            "or install the package with the OS's TeX distribution, then build again."
+        )
+        final_argv = _argv("setup", "--tex", "private")
+    else:
+        final_action = "Report the PDF path to the user; run next_argv for the final status." if rep["ok"] else (
+            "The PDF was built with problems (see problems, diagnosis, kept_source); tell the user, "
+            "then run next_argv." if res["pdf"] else "No PDF; see problems and diagnosis."
+        )
+        final_argv = _argv("status", work)
     payload = _with_sync(
         {
             "ok": rep["ok"],
             "state": "done" if res["pdf"] else "error",
             "error": None if rep["ok"] else ("build_problems" if res["pdf"] else "build_failed"),
-            "next_action": "Report the PDF path to the user; run next_argv for the final status." if rep["ok"] else (
-                "The PDF was built with problems (see problems, diagnosis, kept_source); tell the user, "
-                "then run next_argv." if res["pdf"] else "No PDF; see problems and diagnosis."
-            ),
+            "next_action": final_action,
             "pdf": str(out) if res["pdf"] else None,
             "engine": rep["engine"],
             "problems": rep["problems"],
             "warnings": rep["warnings"],
             "kept_source": rep["kept_source"],
             "repairs": rep["repairs"],
-            "next_argv": _argv("status", work),
+            "next_argv": final_argv,
         },
         sync_info,
     )
@@ -1003,13 +1044,7 @@ def cmd_setup(a) -> int:
     from rosettex import toolchain
 
     data, code = toolchain.setup(a.yes, a.budget, a.tex)
-    if isinstance(data.get("ask_user"), str):
-        data["ask_user"] = {"question": data["ask_user"],
-                            "options": ["install the private TeX Live", "use the system TeX Live"]}
-        data["error"] = "confirm_install"
-        data["next_action"] = ("Ask the user; on install run next_argv, on system TeX run "
-                               "'rosettex setup --tex system'.")
-    elif data.get("state") == "partial" and code == 2:  # a failed step (resumable): an environment error
+    if data.get("state") == "partial" and code == 2:  # a failed step (resumable): an environment error
         data["state"] = "error"
         data["message"], data["error"] = data.get("error"), "setup_failed"
     elif data.get("state") == "partial":
@@ -1040,8 +1075,18 @@ def cmd_guide(a) -> int:
 
 def cmd_install_skill(a) -> int:
     results = skill_mod.install_skill(remove=a.remove, force=a.force)
+    mismatched = [
+        item["path"] for item in results
+        if item["status"] == "skipped" and (item.get("reason") or "").startswith("version mismatch")
+    ]
     if a.json:
-        return _emit({"ok": True, "state": "done", "locations": results, "next_argv": []}, 0)
+        payload = {"ok": True, "state": "done", "locations": results, "next_argv": []}
+        if mismatched:
+            payload["next_action"] = (
+                f"Skipped due to version mismatch at: {', '.join(mismatched)}. "
+                "Ask the user before running `rosettex install-skill --force` to overwrite them."
+            )
+        return _emit(payload, 0)
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
@@ -1080,6 +1125,7 @@ def main(argv=None) -> int:
 
 def _main(argv: list[str]) -> int:
     p = _Parser(prog="rosettex")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
     f.add_argument("source")
@@ -1117,7 +1163,7 @@ def _main(argv: list[str]) -> int:
     su = sub.add_parser("setup")
     su.add_argument("--yes", action="store_true")
     su.add_argument("--budget", type=float)
-    su.add_argument("--tex", choices=["private", "system"], default="private")
+    su.add_argument("--tex", choices=["auto", "private", "system"], default="auto")
     dr = sub.add_parser("doctor")
     dr.add_argument("--force", action="store_true")
     for sp in (f, pr, c, rv, fx, b, s, g, ins, su, dr):

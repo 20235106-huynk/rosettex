@@ -11,7 +11,9 @@ _FILE_LINE_ERR = re.compile(
 )
 _BANG_ERR = re.compile(r"^! (.+)$")
 _L_LINE = re.compile(r"^l\.(\d+)(?: (.*))?$")
-_MISSING_CHAR = re.compile(r"Missing character: There is no (.+?)(?: \(U\+([0-9A-Fa-f]+)\))? in font (.+?)!$")
+_MISSING_CHAR = re.compile(
+    r'Missing character: There is no (.+?)(?: \((?:U\+|")([0-9A-Fa-f]+)\))? in font (.+?)!$'
+)
 _FILE_OPEN = re.compile(r"\(((?:\.\.?/|/|[A-Za-z]:[/\\])[^\s()\"]+)")
 _GENERATED_FILES = frozenset({"rosettex-preamble.tex", "rosettex-minted.sty", "rosettex-fallback.sty", "rosettex-marks.sty"})
 _SHIM_INSERTED = ("\\RequirePackage{luatex85}", "\\input{rosettex-preamble}")
@@ -300,6 +302,14 @@ def _parse_log_errors(log_text: str, main: str, build_dir: Path) -> list[dict]:
     return raw_errors
 
 
+def _char_sort_key(ch: str) -> tuple[int, int, str]:
+    return (0, ord(ch), "") if len(ch) == 1 else (1, 0, ch)
+
+
+def _fmt_missing_char(ch: str) -> str:
+    return f"{ch} (U+{ord(ch):04X})" if len(ch) == 1 else ch
+
+
 def _find_missing_char_location(
     build_dir: Path,
     candidates: list[str],
@@ -308,7 +318,7 @@ def _find_missing_char_location(
 ) -> tuple[str | None, int | None, str | None]:
     """Locate the first non-comment occurrence of a missing char in build_dir."""
     comment_hit: tuple[str, int, str] | None = None
-    ordered_chars = [first_char] + [c for c in sorted(char_set, key=ord) if c != first_char]
+    ordered_chars = [first_char] + [c for c in sorted(char_set, key=_char_sort_key) if c != first_char]
     for rel in candidates:
         p = build_dir / rel
         if not p.is_file():
@@ -379,7 +389,11 @@ def _diagnose_missing_chars(
         m = _MISSING_CHAR.search(line.strip())
         if m:
             ch_raw, code_hex, font = m.groups()
-            ch = chr(int(code_hex, 16)) if code_hex else ch_raw
+            if code_hex:
+                cp = int(code_hex, 16)
+                ch = chr(cp) if 0 <= cp <= 0x10FFFF else ch_raw
+            else:
+                ch = ch_raw
             if font not in per_font:
                 per_font[font] = set()
                 font_order.append(font)
@@ -408,7 +422,7 @@ def _diagnose_missing_chars(
 
     entries: list[dict] = []
     for font in font_order:
-        chars = sorted(per_font[font], key=ord)
+        chars = sorted(per_font[font], key=_char_sort_key)
         char_set = per_font[font]
         seg_ids: list[str] = []
         for seg in segments:
@@ -417,7 +431,7 @@ def _diagnose_missing_chars(
                 seg_ids.append(seg.id)
                 if len(seg_ids) >= _MAX_MISSING_SEGMENTS:
                     break
-        shown = ", ".join(f"{c} (U+{ord(c):04X})" for c in chars[:20])
+        shown = ", ".join(_fmt_missing_char(c) for c in chars[:20])
         if len(chars) > 20:
             shown += f", ... (+{len(chars) - 20} more)"
 
@@ -465,9 +479,8 @@ def _diagnose_missing_chars(
             elif open_file and (build_dir / open_file).is_file():
                 b_file = open_file
 
-        sample_ch = chars[0]
-        cp_hex = f"{ord(sample_ch):04X}"
-        shown_short = ", ".join(f"{c} (U+{ord(c):04X})" for c in chars[:5])
+        sample_ch = next((c for c in chars if len(c) == 1), None)
+        shown_short = ", ".join(_fmt_missing_char(c) for c in chars[:5])
         target_file = src_file or b_file or main or "<source_file>"
         if seg_ids:
             seg_list = ", ".join(seg_ids)
@@ -476,13 +489,20 @@ def _diagnose_missing_chars(
                 f"(append corrected line to out/*.txt), or add a font covering them in build.json preamble_extra."
             )
         elif not is_otf_font(font):
-            next_action = (
-                f"Math font '{font}' lacks {shown_short}; add a math-active mapping to build.json preamble_extra, e.g. "
-                f'"\\\\AtBeginDocument{{\\\\begingroup\\\\lccode`\\\\~=\\"{cp_hex}'
-                f'\\\\lowercase{{\\\\endgroup\\\\providecommand{{~}}{{\\\\text{{...}}}}}}'
-                f'\\\\mathcode\\"{cp_hex}=\\"8000\\\\relax}}", '
-                f"or replace the character via 'rosettex fix <work> --file {target_file}'."
-            )
+            if sample_ch is not None:
+                cp_hex = f"{ord(sample_ch):04X}"
+                next_action = (
+                    f"Math font '{font}' lacks {shown_short}; add a math-active mapping to build.json preamble_extra, e.g. "
+                    f'"\\\\AtBeginDocument{{\\\\begingroup\\\\lccode`\\\\~=\\"{cp_hex}'
+                    f'\\\\lowercase{{\\\\endgroup\\\\providecommand{{~}}{{\\\\text{{...}}}}}}'
+                    f'\\\\mathcode\\"{cp_hex}=\\"8000\\\\relax}}", '
+                    f"or replace the character via 'rosettex fix <work> --file {target_file}'."
+                )
+            else:
+                next_action = (
+                    f"Math font '{font}' lacks {shown_short}; replace the character via "
+                    f"'rosettex fix <work> --file {target_file}'."
+                )
         else:
             next_action = (
                 f"Font '{font}' (and rosettex's bundled fallbacks) lack {shown_short}; add a font covering it in "
@@ -512,27 +532,65 @@ def _diagnose_missing_chars(
 
 def _missing_packages(log_text: str, blg: Path) -> list[dict]:
     """`missing_package` entries for files TeX could not find and rosettex did not (or may not) install."""
+    from rosettex import texpkg
     from rosettex.build.driver import INSTALLED, missing_files, owning_package
+    from rosettex.build.texbin import active_tl_year
     from rosettex.toolchain import tlmgr_path
 
     text = log_text + (blg.read_text(encoding="utf-8", errors="replace") if blg.is_file() else "")
     tlmgr = tlmgr_path()
+    overlay_year = None if tlmgr else active_tl_year()
+    repo_unreachable = False
     done = {i["file"]: i for i in INSTALLED}
     entries = []
     for name in missing_files(text)[:5]:
-        pkg = done[name]["package"] if name in done else owning_package(name, tlmgr) if tlmgr else None
+        pkg: str | None = done[name]["package"] if name in done else None
+        needs_bin = False
+        if name not in done:
+            if tlmgr:
+                pkg = owning_package(name, tlmgr)
+            elif overlay_year is not None and not repo_unreachable:
+                try:
+                    res = texpkg.resolve([name], overlay_year)
+                    pkg = res.by_name.get(name)
+                    needs_bin = bool(res.needs_binaries)
+                except (texpkg.RepoUnavailable, OSError):
+                    repo_unreachable = True
+
+        channel = "build_settings"
         if name in done:
             state = "installed" if done[name]["ok"] else "install failed"
             action = (f"{pkg} was {state} in this build and {name} is still missing; "
                       "remove its use with a source overlay (rosettex fix)")
-        elif pkg:
-            action = f"tlmgr install {pkg}"
         elif tlmgr:
-            action = f"tlmgr search found no package for {name}; remove its use with a source overlay (rosettex fix)"
+            if pkg:
+                action = f"tlmgr install {pkg}"
+            else:
+                action = f"tlmgr search found no package for {name}; remove its use with a source overlay (rosettex fix)"
+        elif overlay_year is not None and not repo_unreachable:
+            if needs_bin:
+                channel = "setup"
+                action = (
+                    f"The system TeX lacks {name}, which requires TeX Live binaries; run 'rosettex setup --tex private' "
+                    "(asks the user; the private TeX Live installs missing packages automatically), "
+                    "or install the package with the OS's TeX distribution."
+                )
+            elif pkg:
+                action = (
+                    f"{pkg} provides {name} (installed automatically on build; "
+                    "rerun build if the install cap or budget was reached)"
+                )
+            else:
+                action = (
+                    f"No TeX Live package found for {name}; "
+                    "remove its use with a source overlay (rosettex fix)"
+                )
         else:
+            channel = "setup"
             action = (
-                f"install the TeX Live package that provides {name} (tlmgr search --global --file /{name}, "
-                "then tlmgr install <pkg>), or install it with your TeX distribution"
+                f"The system TeX lacks {name}; run 'rosettex setup --tex private' "
+                "(asks the user; the private TeX Live installs missing packages automatically), "
+                "or install the package with the OS's TeX distribution."
             )
         entries.append(
             {
@@ -547,7 +605,7 @@ def _missing_packages(log_text: str, blg: Path) -> list[dict]:
                 "source_file": None,
                 "source_line": None,
                 "context": [],
-                "channel": "build_settings",
+                "channel": channel,
             }
         )
     return entries

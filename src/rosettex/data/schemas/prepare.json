@@ -44,6 +44,14 @@
   },
   "instructions": {
    "type": "string"
+  },
+  "toolchain": {
+   "type": "object",
+   "properties": {
+    "ready": {
+     "type": "boolean"
+    }
+   }
   }
  }
 }

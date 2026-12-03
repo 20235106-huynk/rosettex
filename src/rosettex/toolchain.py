@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -15,44 +16,86 @@ from concurrent.futures import ThreadPoolExecutor
 from importlib import resources
 from pathlib import Path
 
-from rosettex import __version__
-from rosettex.build.texbin import find_tex, rosettex_home, texbin_dir, toolchain_state
+from rosettex import __version__, texpkg
+from rosettex.build.texbin import (
+    MIN_TL_YEAR,
+    discover_tex,
+    find_tex,
+    pick_tex,
+    private_bindir,
+    rosettex_home,
+    tex_env,
+    texbin_dir,
+    toolchain_state,
+)
 
-# Pinned TinyTeX release (github.com/rstudio/tinytex-releases, tag v2026.11 = TeX Live 2026).
-# Only the Linux asset is exercised; the macOS and Windows entries are written from the release metadata, not run.
+# Pinned TinyTeX-1 release (github.com/rstudio/tinytex-releases, tag v2026.11 = TeX Live 2026).
+# Only linux-x86_64 is exercised; the other entries are written from the release API metadata (sizes + sha256 digests).
 TINYTEX = "v2026.11"
 _RELEASE_URL = f"https://github.com/rstudio/tinytex-releases/releases/download/{TINYTEX}/"
 ASSETS = {
-    "linux": ("TinyTeX-v2026.11.tar.gz", 200716250, "28d06592ef33ac03693c78a5bff6d5748f7e2a2aceebd02731e864d50f95a411"),
-    "darwin": ("TinyTeX-v2026.11.tgz", 267663308, "b87e5b74ea1f22e53152790804987da1edc45f9fb8cfb4d8a033646399d0ac15"),
-    "win32": ("TinyTeX-v2026.11.zip", 247432160, "a13d14ba987873d1bdf81773f5bdfcc34537882b825dd2134f61eb6ee21d5f69"),
+    "linux-x86_64": (
+        "TinyTeX-1-linux-x86_64-v2026.11.tar.xz",
+        53616060,
+        "5b75befa848deae702ae6fa12ff0eef3f110d7e4e2a979ae99f101eba3c9c70d",
+    ),
+    "linux-arm64": (
+        "TinyTeX-1-linux-arm64-v2026.11.tar.xz",
+        53792928,
+        "b351c365e4085a179c8d76fddadff612d4e4fd16a946953fb8b9d331f4f7344a",
+    ),
+    "linuxmusl-x86_64": (
+        "TinyTeX-1-linuxmusl-x86_64-v2026.11.tar.xz",
+        55124708,
+        "4481aa5aeccebe37dc4270d12703ccfd75ac01e7490547be082b1c592092f9c2",
+    ),
+    "darwin": (
+        "TinyTeX-1-darwin-v2026.11.tar.xz",
+        67211812,
+        "9416a257c4caea2f82351fa2f89252b8bd75dceeb0ce6e442d25530b1922a02d",
+    ),
+    # TinyTeX-1 for Windows ships only as a self-extracting .exe; keep the .zip archive and apply the same minimal BASE.
+    "win32": (
+        "TinyTeX-v2026.11.zip",
+        247432160,
+        "a13d14ba987873d1bdf81773f5bdfcc34537882b825dd2134f61eb6ee21d5f69",
+    ),
 }
-# Engine spike §1 working set, minus collection-fontsextra (missing fonts come on demand). Only yb-book (a book
-# class) pulls fontsextra in, so the closure skips both. collection-pictures still comes with latexextra.
-COLLECTIONS = [
-    "collection-luatex",
-    "collection-xetex",
-    "collection-fontsrecommended",
-    "collection-latexextra",
-    "collection-mathscience",
-    "collection-publishers",
-    "collection-bibtexextra",
-    "collection-langcyrillic",
-    "collection-langother",
-    "collection-langchinese",
-    "collection-langjapanese",
-    "collection-langcjk",
-    "collection-langarabic",
-]
 # fontsextra members that rosettex's own preambles load by file name (build/preamble.py; doctor fails without them)
 FONTS = ["cm-unicode", "noto", "tempora", "arimo"]
-EXCLUDE = {"collection-fontsextra", "yb-book"}
+# Minimal base on top of TinyTeX-1 so `doctor` passes (every CORE file + latin profile + babel-english).
+# TinyTeX-1 already ships luahbtex, luaotfload, fontspec, babel, hyperref, amsmath, graphics, natbib, helvetic;
+# listing them here keeps the contract explicit. Language packs and paper packages install on demand at build.
+BASE = [
+    "luahbtex",  # LuaHBTeX engine
+    "luaotfload",  # OpenType/TrueType font loader
+    *FONTS,  # NotoSerif/Sans/Mono, cmunrm, Tempora, Arimo
+    "fontspec",  # fontspec.sty
+    "babel",  # babel.sty
+    "babel-english",  # `english` babel option used across non-Latin script preambles (3 KB)
+    "polyglossia",  # polyglossia.sty
+    "luatexja",  # luatexja-fontspec.sty (+ luatexbase, ctablestack)
+    "xecjk",  # xeCJK.sty (ctex excluded below; installs on demand if XeLaTeX is used)
+    "hyperref",  # hyperref.sty (+ nameref)
+    "amsmath",  # amsmath.sty
+    "graphics",  # graphicx.sty
+    "luatex85",  # luatex85.sty
+    "algorithms",  # algorithm.sty
+    "natbib",  # natbib.sty
+    "helvetic",  # phvr7t.tfm
+    "vntex",  # t5enc.def
+]
+# Skip collection-fontsextra/yb-book (huge font bundle) and ctex (pulls 65 MB of legacy cjk/arphic/wadalab/beamer/uptex).
+EXCLUDE = {"collection-fontsextra", "yb-book", "ctex"}
 BATCH = 300  # packages per tlmgr call; the budget is checked between calls (tlmgr is never stopped mid-run)
-PACKAGES_MB = 725  # compressed containers of the closure of COLLECTIONS + FONTS (texlive.tlpdb, TL 2026)
+PACKAGES_MB = 51  # compressed containers of the BASE closure on top of TinyTeX-1 (16 packages, TL 2026)
+DISK_MB = 350  # approximate disk usage after setup (measured on linux-x86_64: 347 MB)
 REPO = "https://mirror.ctan.org/systems/texlive/tlnet"
 CORE = [
     "fontspec.sty", "babel.sty", "polyglossia.sty", "luatexja-fontspec.sty", "xeCJK.sty", "hyperref.sty",
     "amsmath.sty", "graphicx.sty", "luatex85.sty", "algorithm.sty", "natbib.sty", "phvr7t.tfm", "t5enc.def",
+    "NotoSerif-Regular.ttf", "NotoSans-Regular.ttf", "NotoSansMono-Regular.ttf", "cmunrm.otf",
+    "Tempora-Regular.otf", "Arimo-Regular.ttf",
 ]
 # one language per script profile (data/scripts/*.json)
 PROFILE_LANG = {
@@ -89,11 +132,34 @@ def tlmgr_path() -> str | None:
     return str(p) if source == "private" and p else None
 
 
+def _is_musl() -> bool:
+    if platform.libc_ver()[0] == "glibc":
+        return False
+    try:
+        r = subprocess.run(["ldd", "--version"], capture_output=True, text=True, timeout=5)
+        if "musl" in (r.stdout + r.stderr).lower():
+            return True
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return any(Path("/lib").glob("ld-musl-*.so.*"))
+
+
 def _asset() -> tuple[str, int, str]:
-    plat = "linux" if sys.platform.startswith("linux") else sys.platform
-    if plat not in ASSETS or (plat == "linux" and os.uname().machine != "x86_64"):
-        raise RuntimeError(f"no pinned TinyTeX for {sys.platform}; use 'rosettex setup --tex system'")
-    return ASSETS[plat]
+    if sys.platform.startswith("linux"):
+        mach = platform.machine().lower()
+        if mach in ("x86_64", "amd64"):
+            key = "linuxmusl-x86_64" if _is_musl() else "linux-x86_64"
+        elif mach in ("aarch64", "arm64") and not _is_musl():
+            key = "linux-arm64"
+        else:
+            key = ""
+    else:
+        key = sys.platform
+    if key not in ASSETS:
+        raise RuntimeError(
+            f"no pinned TinyTeX for {sys.platform}/{platform.machine()}; use 'rosettex setup --tex system'"
+        )
+    return ASSETS[key]
 
 
 def _download(url: str, dest: Path, size: int, deadline: float) -> bool:
@@ -136,10 +202,12 @@ def _extract(archive: Path, root: Path) -> None:
     else:
         with tarfile.open(archive) as t:
             t.extractall(tmp, filter="data")  # refuses absolute paths, '..', links leaving the tree
-    (top,) = list(tmp.iterdir())  # .TinyTeX/ (Linux, macOS) or TinyTeX/ (Windows)
+    entries = list(tmp.iterdir())
+    top = entries[0] if len(entries) == 1 and entries[0].is_dir() else tmp  # .TinyTeX/ or TinyTeX/ or flat
     shutil.rmtree(root, ignore_errors=True)
     os.replace(top, root)
-    tmp.rmdir()
+    if top is not tmp:
+        tmp.rmdir()
 
 
 def probe_ipv4_only(url: str = REPO + "/tlpkg/texlive.tlpdb.sha512") -> bool:
@@ -197,13 +265,13 @@ def _tlpdb(path: Path) -> dict[str, list[str]]:
 
 
 def _missing_packages() -> list[str]:
-    """Closure of COLLECTIONS + FONTS minus EXCLUDE, minus what is installed, read from the repository
+    """Closure of BASE minus EXCLUDE, minus what is installed, read from the repository
     tlpdb that tlmgr cached during `update --self`."""
     tlpkg = rosettex_home() / "texlive" / "tlpkg"
     remote = _tlpdb(max(tlpkg.glob("texlive.tlpdb.main.*"), key=lambda p: p.stat().st_mtime))
     have = _tlpdb(tlpkg / "texlive.tlpdb")
     arch = _private_tlmgr().parent.name
-    seen, todo = [], COLLECTIONS + FONTS
+    seen, todo = [], list(BASE)
     while todo:
         name = todo.pop().replace(".ARCH", f".{arch}")
         if name in EXCLUDE or name in seen or name not in remote:
@@ -213,39 +281,316 @@ def _missing_packages() -> list[str]:
     return [n for n in reversed(seen) if n not in have]  # dependencies first
 
 
-def setup(yes: bool, budget: float | None, tex: str) -> tuple[dict, int]:
+def _doctor_key(lua: str) -> dict:
+    p = Path(lua).resolve()
+    st = p.stat()
+    key = {"lualatex": str(p), "mtime": st.st_mtime, "size": st.st_size, "rosettex": __version__}
+    tlpdb = p.parents[2] / "tlpkg" / "texlive.tlpdb"  # changes on every tlmgr install/remove
+    if tlpdb.is_file():
+        key["tlpdb_mtime"] = tlpdb.stat().st_mtime
+    return key
+
+
+def cached_green_doctor(lua: str | None = None) -> dict | None:
+    """Return the cached green doctor result for `lua` (default active lualatex), or None."""
+    lua = lua or find_tex("lualatex")
+    if not lua:
+        return None
+    cache = rosettex_home() / "doctor.json"
+    if not cache.is_file():
+        return None
+    try:
+        key = _doctor_key(lua)
+        old = json.loads(cache.read_text(encoding="utf-8"))
+        if old.get("key") == key and old.get("result", {}).get("ok"):
+            return old["result"]
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def toolchain_ready() -> tuple[bool, str]:
+    """Cheap preflight (no doctor run): True when lualatex is usable (private complete, ROSETTEX_TEXBIN, or
+    cached green doctor)."""
+    lua = find_tex("lualatex")
+    if not lua:
+        return False, "lualatex not found"
+    _, source = texbin_dir()
+    if source in ("private", "ROSETTEX_TEXBIN"):
+        return True, source
+    if cached_green_doctor(lua):
+        return True, source
+    return False, "toolchain not set up (doctor has not passed)"
+
+
+def _doctor_missing_summary(doc: dict) -> str:
+    """Short list of missing packages/fonts or failing profiles from a doctor result."""
+    missing = [k for k, v in (doc.get("packages") or {}).items() if not v]
+    if missing:
+        shown = missing[:6]
+        extra = f" (+{len(missing) - len(shown)} more)" if len(missing) > len(shown) else ""
+        return ", ".join(shown) + extra
+    failed = [p["profile"] for p in (doc.get("profiles") or []) if not p.get("ok")]
+    if failed:
+        shown = failed[:5]
+        extra = f" (+{len(failed) - len(shown)} more)" if len(failed) > len(shown) else ""
+        return f"failing profiles ({', '.join(shown)}{extra})"
+    return doc.get("error") or "doctor checks failed"
+
+
+def _restore_state(home: Path, prev_raw: str | None) -> None:
+    state_path = home / "toolchain.json"
+    if prev_raw is None:
+        state_path.unlink(missing_ok=True)
+    else:
+        tmp = home / "toolchain.json.tmp"
+        tmp.write_text(prev_raw, encoding="utf-8")
+        os.replace(tmp, state_path)
+
+
+def _base_missing_files(doc: dict) -> list[str]:
+    """Files missing from CORE or the latin smoke profile."""
+    out: list[str] = []
+    for k, v in (doc.get("packages") or {}).items():
+        if not v and k not in out:
+            out.append(k)
+    for p in doc.get("profiles") or []:
+        if p.get("profile") == "latin" and not p.get("ok"):
+            for f in p.get("missing") or []:
+                if f not in out:
+                    out.append(f)
+    return out
+
+
+def setup(yes: bool, budget: float | None, tex: str = "auto") -> tuple[dict, int]:
     home = rosettex_home()
     st = toolchain_state()
-    if tex == "system":
-        lua = shutil.which("lualatex")
-        if not lua:
-            return {"ok": False, "error": "lualatex not found on PATH", "next_argv": _argv("setup")}, 2
-        texbin = str(Path(lua).resolve().parent)
-        _save_state({"tex": "system", "texbin": texbin})  # the choice stands even when doctor fails
-        doc, code = doctor()
-        if not doc["ok"]:
-            return {"ok": False, "tex": "system", "texbin": texbin, "doctor": doc,
-                    "next_action": "the system TeX fails doctor; fix it, or use 'rosettex setup' (private TinyTeX)",
-                    "next_argv": _argv("doctor")}, code
-        return {"ok": True, "tex": "system", "texbin": texbin, "passed": doc["passed"], "next_argv": []}, 0
+
     try:
-        name, size, sha = _asset()
+        asset_info = _asset()
     except RuntimeError as exc:
-        return {"ok": False, "error": str(exc), "next_argv": _argv("setup", "--tex", "system")}, 2
-    if (st.get("tex") == "private" and st.get("state") == "complete"
-            and st.get("tinytex") == TINYTEX and st.get("asset", name) == name):  # else the resume path (as below)
+        asset_info = None
+        asset_err = str(exc)
+    else:
+        asset_err = ""
+
+    if tex == "auto" and st.get("tex") == "private" and st.get("state") == "complete" and private_bindir():
         return {"ok": True, "state": "complete", "root": str(home / "texlive"), "next_argv": _argv("doctor")}, 0
+
+    system_note = None
+    if tex in ("auto", "system"):
+        cands = discover_tex(include_private=(tex == "auto"))
+        cand = pick_tex([c for c in cands if c.source != "private"])
+        if cand is None:
+            old = [c for c in cands if isinstance(c.year, int) and c.year < MIN_TL_YEAR]
+            if tex == "system":
+                if old:
+                    msg = f"TeX Live {old[0].year} at {old[0].bindir} is older than TeX Live {MIN_TL_YEAR}"
+                    return {
+                        "ok": False,
+                        "error": "texlive_too_old",
+                        "message": msg,
+                        "next_action": f"{msg}; run next_argv to set up the private TeX Live.",
+                        "next_argv": _argv("setup", "--tex", "private"),
+                    }, 2
+                return {
+                    "ok": False,
+                    "error": "lualatex_not_found",
+                    "message": "lualatex not found on PATH or known TeX locations",
+                    "next_action": "No usable TeX Live found; run next_argv to set up the private TeX Live.",
+                    "next_argv": _argv("setup", "--tex", "private"),
+                }, 2
+            if old:
+                system_note = (
+                    f"Found TeX Live {old[0].year} at {old[0].bindir}, which is older than TeX Live {MIN_TL_YEAR}."
+                )
+        else:
+            texbin = str(cand.bindir)
+            year = cand.year
+            state_path = home / "toolchain.json"
+            prev_raw = state_path.read_text(encoding="utf-8") if state_path.is_file() else None
+            if cand.source != "ROSETTEX_TEXBIN":
+                _save_state({"tex": "system", "texbin": texbin, "year": year})
+
+            cached = cached_green_doctor(find_tex("lualatex"))
+            if cached:
+                return {
+                    "ok": True,
+                    "tex": "system",
+                    "texbin": texbin,
+                    "reused": {"texbin": texbin, "year": year},
+                    "installed": [],
+                    "download_mb": 0.0,
+                    "passed": cached.get("passed"),
+                    "cached": True,
+                    "next_argv": [],
+                }, 0
+
+            doc, code = doctor()
+            if doc["ok"]:
+                return {
+                    "ok": True,
+                    "tex": "system",
+                    "texbin": texbin,
+                    "reused": {"texbin": texbin, "year": year},
+                    "installed": [],
+                    "download_mb": 0.0,
+                    "passed": doc["passed"],
+                    "next_argv": [],
+                }, 0
+
+            base_missing = _base_missing_files(doc)
+            res = None
+            unresolvable_reason = None
+            if isinstance(year, int) and year >= MIN_TL_YEAR and base_missing:
+                try:
+                    res = texpkg.resolve(base_missing, year)
+                except (texpkg.RepoUnavailable, OSError) as exc:
+                    unresolvable_reason = str(exc)
+                else:
+                    if res.needs_binaries:
+                        unresolvable_reason = (
+                            f"missing files require TeX Live binaries ({', '.join(res.needs_binaries)})"
+                        )
+                        res = None
+                    elif res.unresolved:
+                        unresolvable_reason = f"no TeX Live package found for {', '.join(res.unresolved)}"
+                        res = None
+                    elif not res.packages:
+                        unresolvable_reason = f"lacks {_doctor_missing_summary(doc)}"
+                        res = None
+            else:
+                unresolvable_reason = f"lacks {_doctor_missing_summary(doc)}"
+
+            if res is not None:
+                dl_mb = round(res.download_bytes / 10**6, 1)
+                yes_argv = _argv("setup", "--yes") if tex == "auto" else _argv("setup", "--tex", "system", "--yes")
+                if not yes:
+                    pkgs_str = ", ".join(res.packages)
+                    return {
+                        "ok": False,
+                        "state": "ask_user",
+                        "error": "confirm_install",
+                        "tex": "system",
+                        "texbin": texbin,
+                        "reused": {"texbin": texbin, "year": year},
+                        "plan": {"packages": res.packages, "download_mb": dl_mb},
+                        "download_bytes": res.download_bytes,
+                        "ask_user": {
+                            "question": (
+                                f"Found TeX Live {year} at {texbin}. It lacks {pkgs_str} ({dl_mb} MB). "
+                                f"Download them into {home / 'texmf'}? Your TeX Live is not changed."
+                            ),
+                            "options": [
+                                f"download the missing packages ({dl_mb} MB)",
+                                "install a private TeX Live instead",
+                                "cancel",
+                            ],
+                        },
+                        "next_action": (
+                            "Ask the user; if they agree to download the missing packages, run next_argv; "
+                            "to install a private TeX Live instead, run 'rosettex setup --tex private'."
+                        ),
+                        "next_argv": yes_argv,
+                    }, 2
+
+                deadline = time.monotonic() + (budget if budget is not None else 10**9)
+                resume_argv = [*yes_argv, *(["--budget", budget] if budget is not None else [])]
+                try:
+                    inst = texpkg.install(res.packages, year, deadline=deadline)
+                except (texpkg.TexpkgError, OSError) as exc:
+                    return {
+                        "ok": False,
+                        "state": "partial",
+                        "error": f"overlay install: {exc}",
+                        "next_argv": resume_argv,
+                    }, 2
+                if inst.get("error"):
+                    return {
+                        "ok": False,
+                        "state": "partial",
+                        "error": f"overlay install: {inst['error']}",
+                        "installed": inst["installed"],
+                        "next_argv": resume_argv,
+                    }, 2
+                if inst["partial"]:
+                    return {
+                        "ok": False,
+                        "state": "partial",
+                        "step": "overlay",
+                        "installed": inst["installed"],
+                        "next_action": "budget used up; rerun to continue",
+                        "next_argv": resume_argv,
+                    }, 1
+
+                doc, code = doctor(force=True)
+                if doc["ok"]:
+                    return {
+                        "ok": True,
+                        "tex": "system",
+                        "texbin": texbin,
+                        "reused": {"texbin": texbin, "year": year},
+                        "installed": inst["installed"],
+                        "download_mb": round(inst["download_bytes"] / 10**6, 1),
+                        "passed": doc["passed"],
+                        "next_argv": [],
+                    }, 0
+                unresolvable_reason = f"still lacks {_doctor_missing_summary(doc)} after overlay install"
+
+            if tex == "system":
+                return {
+                    "ok": False,
+                    "state": "ask_user",
+                    "error": "confirm_install",
+                    "tex": "system",
+                    "texbin": texbin,
+                    "doctor": doc,
+                    "ask_user": {
+                        "question": (
+                            f"The system TeX at {texbin} failed doctor ({unresolvable_reason}). "
+                            f"Install rosettex's private TeX Live (TinyTeX {TINYTEX}) instead, or fix the system TeX?"
+                        ),
+                        "options": ["install the private TeX Live", "keep system TeX and fix it manually"],
+                    },
+                    "next_action": (
+                        f"The system TeX at {texbin} failed doctor ({unresolvable_reason}). Ask the user: "
+                        "to install the private TeX Live run next_argv; if they prefer to fix the system TeX, "
+                        "install the missing files and run 'rosettex doctor'."
+                    ),
+                    "next_argv": _argv("setup", "--tex", "private"),
+                }, code
+
+            if cand.source != "ROSETTEX_TEXBIN":
+                _restore_state(home, prev_raw)
+            label = f"TeX Live {year}" if isinstance(year, int) else ("MiKTeX" if year == "miktex" else "TeX")
+            system_note = f"Found {label} at {texbin}, but it could not be topped up ({unresolvable_reason})."
+
+    if st.get("tex") == "private" and st.get("state") == "complete" and private_bindir():
+        return {"ok": True, "state": "complete", "root": str(home / "texlive"), "next_argv": _argv("doctor")}, 0
+
+    if not asset_info:
+        msg = f"{system_note} {asset_err}".strip() if system_note else asset_err
+        return {"ok": False, "error": msg, "next_argv": _argv("setup", "--tex", "system")}, 2
+    name, size, sha = asset_info
+
     if not yes:
+        install_q = (
+            f"Install a private TeX Live (TinyTeX {TINYTEX}) into {home / 'texlive'}? It downloads "
+            f"{size // 10**6} MB now and about {PACKAGES_MB} MB of base packages (about {DISK_MB} MB on disk; "
+            f"extra languages and paper packages install on demand)."
+        )
+        question = f"{system_note} {install_q}" if system_note else install_q
         return {
             "ok": False,
             "state": "ask_user",
-            "ask_user": (
-                f"Install a private TeX Live (TinyTeX {TINYTEX}) into {home / 'texlive'}? It downloads "
-                f"{size // 10**6} MB now and about {PACKAGES_MB} MB of packages (about 2 GB on disk). "
-                "Or use an existing TeX Live with 'rosettex setup --tex system'."
-            ),
+            "error": "confirm_install",
+            "ask_user": {"question": question, "options": ["install the private TeX Live", "cancel"]},
             "download_bytes": size + PACKAGES_MB * 10**6,
-            "next_argv": _argv("setup", "--yes"),
+            "next_action": (
+                "Ask the user; if they agree to install the private TeX Live, run next_argv; "
+                "otherwise stop (rosettex cannot build PDFs without a working TeX Live)."
+            ),
+            "next_argv": _argv("setup", "--tex", "private", "--yes"),
         }, 2
 
     deadline = time.monotonic() + (budget if budget is not None else 10**9)
@@ -258,7 +603,7 @@ def setup(yes: bool, budget: float | None, tex: str) -> tuple[dict, int]:
     st.setdefault("seconds", {})
     log = home / "setup.log"
     home.mkdir(parents=True, exist_ok=True)
-    resume = _argv("setup", "--yes", *(["--budget", budget] if budget is not None else []))
+    resume = _argv("setup", "--tex", "private", "--yes", *(["--budget", budget] if budget is not None else []))
 
     def partial(step: str) -> tuple[dict, int]:
         _save_state(st)
@@ -346,7 +691,7 @@ def setup(yes: bool, budget: float | None, tex: str) -> tuple[dict, int]:
 
 
 def _smoke(profile: str, lang_code: str, root: Path) -> dict:
-    from rosettex.build.driver import run_engine
+    from rosettex.build.driver import missing_files, run_engine
     from rosettex.build.preamble import insert_preamble, language_preamble, marks_sty, preamble_prelude, staged_fonts
     from rosettex.langdata import load_lang
 
@@ -363,13 +708,16 @@ def _smoke(profile: str, lang_code: str, root: Path) -> dict:
     sample = lang.get("sample") or lang["profile"].get("sample", "")
     doc = f"\\documentclass{{article}}\n\\begin{{document}}\n{sample}\n\n1.5 (2.1) [3]\n\\end{{document}}\n"
     (d / "main.tex").write_text(insert_preamble(doc, prelude=preamble_prelude("lua", lang)), encoding="utf-8")
-    res = run_engine(d, "main.tex", "lua", timeout=300)
+    res = run_engine(d, "main.tex", "lua", timeout=300, auto_install=False)
     log = Path(res.log).read_text(encoding="utf-8", errors="replace") if Path(res.log).exists() else ""
     missing = len(re.findall(r"^Missing character", log, re.M))
     ok = res.ok and missing == 0
-    out = {"profile": profile, "lang": lang_code, "ok": ok, "seconds": round(time.monotonic() - t0, 1)}
+    out: dict = {"profile": profile, "lang": lang_code, "ok": ok, "seconds": round(time.monotonic() - t0, 1)}
     if not ok:
         out["error"] = (res.errors[:3] or [f"{missing} missing characters"]) if res.errors or missing else ["no pdf"]
+        miss_files = missing_files(log)
+        if miss_files:
+            out["missing"] = miss_files
     return out
 
 
@@ -381,41 +729,56 @@ def doctor(force: bool = False) -> tuple[dict, int]:
         return {"ok": False, "error": "lualatex not found", "source": source,
                 "next_action": "install a TeX Live first",
                 "next_argv": _argv("setup")}, 2
-    st = Path(lua).resolve().stat()
-    key = {"lualatex": str(Path(lua).resolve()), "mtime": st.st_mtime, "size": st.st_size, "rosettex": __version__}
-    tlpdb = Path(lua).resolve().parents[2] / "tlpkg" / "texlive.tlpdb"  # changes on every tlmgr install/remove
-    if tlpdb.is_file():
-        key["tlpdb_mtime"] = tlpdb.stat().st_mtime
+    key = _doctor_key(lua)
     cache = home / "doctor.json"
-    if not force and cache.is_file():
-        try:
-            old = json.loads(cache.read_text(encoding="utf-8"))
-            if old.get("key") == key:
-                return {**old["result"], "source": source, "cached": True}, 0
-        except ValueError:
-            pass
+    if not force:
+        old_res = cached_green_doctor(lua)
+        if old_res is not None:
+            return {**old_res, "source": source, "cached": True}, 0
     t0 = time.monotonic()
-    ver = subprocess.run([lua, "--version"], capture_output=True, text=True).stdout
+    env = tex_env()
+    ver = subprocess.run([lua, "--version"], capture_output=True, text=True, env=env).stdout
     year = re.search(r"TeX Live (\d{4})", ver)
+    tl_year = int(year.group(1)) if year else None
     kpse = find_tex("kpsewhich")
-    found = subprocess.run([kpse, *CORE], capture_output=True, text=True).stdout.split() if kpse else []
+    found = subprocess.run([kpse, *CORE], capture_output=True, text=True, env=env).stdout.split() if kpse else []
     packages = {c: next((f for f in found if Path(f).name == c), None) for c in CORE}
     root = home / "doctor"
     with ThreadPoolExecutor(4) as ex:
         profiles = list(ex.map(lambda kv: _smoke(kv[0], kv[1], root), PROFILE_LANG.items()))
+    if tl_year is not None and tl_year >= MIN_TL_YEAR:
+        local_tlpdb: Path | None = None
+        if source == "private":
+            tlpkg = home / "texlive" / "tlpkg"
+            if tlpkg.is_dir():
+                cands = list(tlpkg.glob("texlive.tlpdb.main.*"))
+                if cands:
+                    local_tlpdb = max(cands, key=lambda p: p.stat().st_mtime)
+        for p in profiles:
+            if not p["ok"] and p.get("missing"):
+                try:
+                    res = texpkg.resolve(p["missing"], tl_year, tlpdb_path=local_tlpdb)
+                except (texpkg.TexpkgError, OSError):
+                    break  # repo unreachable: skip remaining profiles
+                if res.packages and not res.unresolved and not res.needs_binaries:
+                    p["installs_on_first_use"] = {
+                        "packages": res.packages,
+                        "mb": round(res.download_bytes / 10**6, 1),
+                    }
     passed = sum(p["ok"] for p in profiles)
-    ok = passed == len(profiles) and all(packages.values())
+    latin_ok = any(p["profile"] == "latin" and p["ok"] for p in profiles)
+    ok = latin_ok and all(packages.values())
     result = {
         "ok": ok,
         "source": source,
         "texbin": str(bindir or Path(lua).parent),
         "lualatex": ver.splitlines()[0] if ver else None,
-        "texlive": int(year.group(1)) if year else None,
+        "texlive": tl_year,
         "packages": packages,
         "profiles": profiles,
         "passed": f"{passed}/{len(profiles)}",
         "seconds": round(time.monotonic() - t0, 1),
-        "next_action": None if ok else "fix the failing items (rosettex setup installs a TeX Live that passes)",
+        "next_action": None if ok else "Run next_argv (rosettex setup) to configure a working TeX Live.",
         "next_argv": [] if ok else _argv("setup"),
     }
     if ok:  # only a green result is cached; a failing one is rechecked next time

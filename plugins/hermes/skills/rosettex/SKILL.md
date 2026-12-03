@@ -3,7 +3,7 @@ name: rosettex
 description: Translate a scientific paper from its LaTeX source (a folder, an archive, or an arXiv ID/link) or a born-digital PDF into another language and build the translated PDF with the paper's own layout. Use when the user asks to translate a paper/article. You translate; the rosettex CLI prepares, checks and typesets.
 license: MIT
 metadata:
-  rosettex-version: "1.0.3"
+  rosettex-version: "1.0.4"
 ---
 
 # rosettex — translate a scientific paper
@@ -20,7 +20,13 @@ Flow:
 `rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, or local `.pdf`) → `rosettex prepare <work> --lang <code>` → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.
 
 How to run rosettex:
-`rosettex …` (installed on PATH with `uv tool install`; also accept a launcher given by the user).
+`rosettex …` (installed on PATH with `uv tool install`; also accept a launcher given by the user). When rosettex MCP tools are connected, call the tool of the same name instead of the shell command.
+Install and setup (reuse what the machine has, install the least):
+- CLI: `uv tool install rosettex` (a plugin may start the MCP server with `uvx` instead). If uv is missing, ask the user, then install it with uv's official installer. No sudo, no pip into the system Python.
+- TeX: never install TeX yourself (no apt/dnf/brew/tlmgr/MiKTeX or TeX Live installers). On first use, or when a result says TeX, a package or a font is missing, run `rosettex setup` and follow its `next_argv`: it reuses TeX already on the machine (also TinyTeX/TeX Live not on PATH), downloads only the packages it lacks, and installs a small private TeX only when none is usable. Ask the user before every download (`ask_user` gives the sizes).
+- Packages for a new target language or a paper install automatically during `build` (needs network); when a build returns `partial`, run it again.
+- `rosettex doctor` checks the toolchain; profiles listed as "installs on first use" need no action.
+- Everything rosettex adds stays in `~/.rosettex` (or `$ROSETTEX_HOME`); nothing else on the machine is changed.
 
 Translation loop in <work>:
 1. Read sheets (read/*.md) in <work>/read/.

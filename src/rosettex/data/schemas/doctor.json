@@ -40,7 +40,43 @@
     "required": [
      "profile",
      "ok"
-    ]
+    ],
+    "properties": {
+     "profile": {
+      "type": "string"
+     },
+     "lang": {
+      "type": "string"
+     },
+     "ok": {
+      "type": "boolean"
+     },
+     "missing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "installs_on_first_use": {
+      "type": "object",
+      "required": [
+       "packages",
+       "mb"
+      ],
+      "properties": {
+       "packages": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "mb": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     }
+    }
    }
   },
   "packages": {

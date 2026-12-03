@@ -137,12 +137,14 @@ for _, var in ipairs({
   end
 end
 
--- 3. ~/.rosettex/fonts (or $ROSETTEX_HOME/fonts)
+-- 3. ~/.rosettex/fonts and ~/.rosettex/texmf (or $ROSETTEX_HOME/{fonts,texmf})
 local rx_home = os.getenv("ROSETTEX_HOME")
 if rx_home and rx_home ~= "" then
   add_root(rx_home .. "/fonts")
+  add_root(rx_home .. "/texmf")
 else
   add_root("~/.rosettex/fonts")
+  add_root("~/.rosettex/texmf")
 end
 
 local function is_allowed(real)

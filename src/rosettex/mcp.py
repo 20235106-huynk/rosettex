@@ -37,9 +37,9 @@ TOOLS = {
                ("no_agent", "--no-agent", B, False, "no agent repair loop")]),
     "status": ("Where a work directory stands and what to run next.", [WORK]),
     "guide": ("The full rosettex workflow and rules. Read it first.", []),
-    "setup": ("Install the TeX toolchain rosettex needs (asks before downloading).",
-              [("yes", "--yes", B, False, "the user agreed to the download"),
-               ("tex", "--tex", S, False, "private (default) or system TeX")]),
+    "setup": ("Set up the TeX toolchain rosettex needs (reuses a working system TeX Live; asks before downloading a private one).",
+              [("yes", "--yes", B, False, "the user agreed to the private TeX Live download"),
+               ("tex", "--tex", S, False, "auto (default: reuse a working system TeX Live, else private), private, or system")]),
     "doctor": ("Check the toolchain.", [("force", "--force", B, False, "re-run all checks")]),
 }
 # MCP tool annotations: hosts use them to decide when to ask. Only `fix --drop` deletes (a copied source file).
@@ -48,6 +48,7 @@ OPEN_WORLD = {"fetch", "setup"}  # reach the network
 LONG = {"build", "setup"}  # always get --budget
 INSTRUCTIONS = (
     "rosettex translates a paper from its LaTeX source or a born-digital PDF. Call the `guide` tool first and follow it. "
+    "On first use, or when a result says TeX, a package or a font is missing, call `setup` and follow its `next_argv`: it reuses TeX already on the machine, downloads only what is missing, and installs a small private TeX only when none is usable; ask the user before any download. Never install TeX yourself (no apt/dnf/brew/tlmgr). "
     "Every result is the CLI's JSON envelope: do its `next_action`; its `next_argv` "
     "(`rosettex <cmd> …`) maps to the tool of the same name; ask the user when `ask_user` is set. "
     "A result with state \"partial\" stopped at its budget: call the same tool again."

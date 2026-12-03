@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from rosettex.build.guard import guard_lua_path, scan
-from rosettex.build.texbin import find_tex
+from rosettex.build.texbin import active_tl_year, find_tex, tex_env
 
 ENGINES = {"lua": "lualatex", "xe": "xelatex", "pdf": "pdflatex"}
 _RERUN = re.compile(
@@ -14,16 +14,37 @@ _RERUN = re.compile(
     r"(?:references|citations)|Rerun LaTeX"
 )
 _ERROR = re.compile(r"^(?:! .*|.+:\d+: .*)$", re.M)
+_FONTSPEC_CONT = re.compile(r"^\(fontspec\)\s+(.*)$")
 _GUARD_REFUSED = re.compile(r"^rosettex-guard: refused .*$", re.M)
-# Missing input files that a TeX Live package can provide (spec §9.7). Group 1 = file name, group 2 = font name.
+
+
+def _extract_errors(text: str) -> list[str]:
+    """Error lines from a TeX log, folding `(fontspec)` continuation lines onto `Package fontspec Error:`."""
+    lines = text.splitlines()
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        if not _ERROR.match(line):
+            continue
+        msg = line.rstrip()
+        if msg.endswith("Package fontspec Error:") and i + 1 < len(lines):
+            m = _FONTSPEC_CONT.match(lines[i + 1])
+            if m:
+                detail = m.group(1).split(";", 1)[0].strip()
+                msg = f"{msg} {detail}"
+        if msg not in out:
+            out.append(msg)
+    return out
+# Missing input files that a TeX Live package can provide (spec §9.7). Group 1 = file name, group 2 = font/file name.
 _MISSING = re.compile(
     r"LaTeX Error: File [`']([^'\s]+\.(?:sty|cls|bst|def|cfg|fd|clo|tex))' not found"
-    r"|Font \\?[^=\n]+=([^\s:\[\"]+)(?: at [^\n]*?)? not (?:loadable: (?:Metric \(TFM\)|metric data)|found)"
+    r"|Font \\?[^=\n]+=(?:\"|\[)?(?:file:|name:)?([^\s:\[\]\"]+)(?:[^\n]*?)? not (?:loadable: (?:Metric \(TFM\)|metric data)|found)"
     r"|The font \"([^\"]+)\" cannot be found"
-    r"|I couldn't open style file ([^\s]+\.bst)",
+    r"|I couldn't open style file ([^\s]+\.bst)"
+    r"|Unable to find TFM file \"([^\"]+)\"",
     re.M,
 )
-MAX_INSTALLS = 5
+# Per-build cap on auto-installed packages; minimal base installs language packs and paper packages on demand.
+MAX_INSTALLS = 30
 INSTALLED: list[dict] = []  # per build; pipeline.build clears it. ponytail: module state, one build per process
 SEARCHED: dict[str, str | None] = {}  # name → owning package, one tlmgr search per name per build (cleared with INSTALLED)
 # --budget (spec §3, §9.7): monotonic deadline of this command; pipeline.build sets it. WORKED records that this
@@ -41,10 +62,21 @@ def over_budget() -> bool:
 
 
 def missing_files(text: str) -> list[str]:
-    """Files (x.sty, x.tfm, a fontspec font name, x.bst) the log or .blg says could not be found, in order."""
+    """Files (x.sty, x.tfm, x.otf/.ttf, a fontspec font name, x.bst) the log or .blg says could not be found, in order."""
     out: list[str] = []
     for m in _MISSING.finditer(text):
-        name = m.group(1) or m.group(4) or m.group(3) or f"{m.group(2)}.tfm"
+        if m.group(1):
+            name = m.group(1)
+        elif m.group(4):
+            name = m.group(4)
+        elif m.group(3):
+            name = m.group(3)
+        elif m.group(5):
+            f = m.group(5)
+            name = f if f.lower().endswith(".tfm") else f"{f}.tfm"
+        else:
+            f = m.group(2)
+            name = f if re.search(r"\.(?:otf|ttf|ttc|tfm|pfb|afm)$", f, re.I) else f"{f}.tfm"
         if name not in out:
             out.append(name)
     return out
@@ -82,40 +114,95 @@ def _search(name: str, tlmgr: str) -> str | None:
 
 
 def _install_missing(text: str, tried: set[str], deadline: float) -> bool:
-    """Install the package of the first not-yet-tried missing file that has one, with the private tlmgr. Runs
-    between passes, never inside a TeX process; tlmgr install is never killed (a killed tlmgr can truncate
-    texlive.tlpdb), so none starts once the time budget is spent (the file is then diagnosed missing_package)."""
+    """Install all missing files found in this pass together, with the private tlmgr or the overlay
+    installer (reused TeX). Runs between passes, never inside a TeX process; respects MAX_INSTALLS
+    and the time budget."""
+    from rosettex import texpkg
     from rosettex.toolchain import _tlmgr_env, tlmgr_path
 
-    tlmgr = tlmgr_path()
     tried |= {i["file"] for i in INSTALLED}  # installed by an earlier compile of this build
     todo = [f for f in missing_files(text) if f not in tried]
-    if not tlmgr or len(INSTALLED) >= MAX_INSTALLS:
+    remaining = MAX_INSTALLS - len(INSTALLED)
+    if not todo or remaining <= 0:
         return False
-    for name in todo:
-        if time.monotonic() > deadline:
-            return False
-        tried.add(name)
-        t0 = time.monotonic()
-        pkg = owning_package(name, tlmgr)
-        if pkg:
-            break
-    else:
-        return False
-    lock = open(Path(tlmgr).parents[2] / "tlmgr.lock", "w")  # parallel builds share one tree
-    try:
-        if os.name == "posix":
-            import fcntl
 
-            fcntl.flock(lock, fcntl.LOCK_EX)  # ponytail: no lock on Windows
-        r = subprocess.run(
-            [tlmgr, "install", pkg],
-            capture_output=True, text=True, stdin=subprocess.DEVNULL, env=_tlmgr_env(),
-        )
-    finally:
-        lock.close()
-    ok = r.returncode == 0
-    INSTALLED.append({"file": name, "package": pkg, "seconds": round(time.monotonic() - t0, 1), "ok": ok})
+    tlmgr = tlmgr_path()
+    if tlmgr:
+        t0 = time.monotonic()
+        pkgs: dict[str, str] = {}  # package -> first triggering missing file
+        for name in todo:
+            if time.monotonic() > deadline or len(pkgs) >= remaining:
+                break
+            tried.add(name)
+            pkg = owning_package(name, tlmgr)
+            if pkg and pkg not in pkgs:
+                pkgs[pkg] = name
+        if not pkgs:
+            return False
+        lock = open(Path(tlmgr).parents[2] / "tlmgr.lock", "w")  # parallel builds share one tree
+        try:
+            if os.name == "posix":
+                import fcntl
+
+                fcntl.flock(lock, fcntl.LOCK_EX)  # ponytail: no lock on Windows
+            r = subprocess.run(
+                [tlmgr, "install", *pkgs.keys()],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL, env=_tlmgr_env(),
+            )
+        finally:
+            lock.close()
+        ok = r.returncode == 0
+        elapsed = round(time.monotonic() - t0, 1)
+        for pkg, name in pkgs.items():
+            INSTALLED.append({"file": name, "package": pkg, "seconds": elapsed, "ok": ok})
+        return ok
+
+    year = active_tl_year()
+    if year is None or time.monotonic() > deadline:
+        return False
+    tried.update(todo)
+    t0 = time.monotonic()
+    try:
+        res = texpkg.resolve(todo, year, deadline=deadline)
+    except (texpkg.RepoUnavailable, OSError):
+        return False
+    if not res.packages:
+        return False
+    to_install = res.packages
+    by_name = res.by_name
+    if len(to_install) > remaining:
+        to_install = []
+        by_name = {}
+        for name in todo:
+            if time.monotonic() > deadline:
+                break
+            try:
+                sub = texpkg.resolve([name], year, deadline=deadline)
+            except (texpkg.RepoUnavailable, OSError):
+                break
+            new_pkgs = [p for p in sub.packages if p not in to_install]
+            if new_pkgs and not sub.needs_binaries and len(to_install) + len(new_pkgs) <= remaining:
+                to_install.extend(new_pkgs)
+                by_name.update(sub.by_name)
+    if not to_install:
+        return False
+    err_msg: str | None = None
+    try:
+        inst = texpkg.install(to_install, year, deadline=deadline)
+        ok = bool(inst.get("ok"))
+        err_msg = inst.get("error")
+    except (texpkg.TexpkgError, OSError) as exc:
+        ok = False
+        err_msg = str(exc)
+    elapsed = round(time.monotonic() - t0, 1)
+    pkg_to_file: dict[str, str] = {}
+    for fname, pname in by_name.items():
+        pkg_to_file.setdefault(pname, fname)
+    for pkg in to_install:
+        rec = {"file": pkg_to_file.get(pkg, pkg), "package": pkg, "seconds": elapsed, "ok": ok}
+        if err_msg:
+            rec["error"] = err_msg
+        INSTALLED.append(rec)
     return ok
 
 
@@ -133,7 +220,7 @@ class BuildResult:
 
 
 def _env(extra: dict[str, str] | None = None, exe: str | None = None) -> dict:
-    env = dict(os.environ)
+    env = tex_env(os.environ)
     env.update({"openin_any": "p", "openout_any": "p", "max_print_line": "10000"})
     tex_exe = exe
     if not tex_exe:
@@ -150,22 +237,40 @@ def _env(extra: dict[str, str] | None = None, exe: str | None = None) -> dict:
     return env
 
 
-def _run(cmd: list[str], cwd: Path, timeout: int, extra_env: dict[str, str] | None = None) -> bool:
+_TEX_AUX_EXTS = (".toc", ".lof", ".lot", ".out", ".nav", ".snm", ".bcf", ".run.xml")
+
+
+def _clean_tex_aux(build_dir: Path, stem: str) -> None:
+    """Remove auxiliary files left by an aborted TeX pass before rerunning (never sources or .bbl)."""
+    for p in build_dir.rglob("*.aux"):
+        if p.is_file():
+            p.unlink(missing_ok=True)
+    for ext in _TEX_AUX_EXTS:
+        p = build_dir / f"{stem}{ext}"
+        if p.is_file():
+            p.unlink(missing_ok=True)
+
+
+def _run(
+    cmd: list[str], cwd: Path, timeout: int, extra_env: dict[str, str] | None = None
+) -> tuple[int, str] | None:
     exe = cmd[0] if cmd else None
     try:
-        subprocess.run(
+        r = subprocess.run(
             cmd,
             cwd=cwd,
             env=_env(extra_env, exe=exe),
             stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             check=False,
         )
-        return True
+        return r.returncode, r.stdout
     except subprocess.TimeoutExpired:
-        return False
+        return None
 
 
 def run_engine(
@@ -178,6 +283,7 @@ def run_engine(
     single_pass: bool = False,
     resume: dict | None = None,
     allow_lua_files: frozenset[str] | set[str] = frozenset(),
+    auto_install: bool = True,
 ) -> BuildResult:
     build_dir = Path(build_dir)
     exe = find_tex(ENGINES[engine])
@@ -206,24 +312,37 @@ def run_engine(
     else:
         cmd = [exe, "-interaction=nonstopmode", "-file-line-error", main]
     passes = 0
+    installs = 0
     if single_pass:
         max_passes = 1
     did_bib = single_pass or (build_dir / f"{stem}.bbl").exists()
     if resume:  # continue a budget-stopped compile in the same build dir (aux/bbl/log of earlier passes kept)
-        passes, did_bib = resume["passes"], resume["did_bib"]
+        passes, did_bib, installs = resume["passes"], resume["did_bib"], resume.get("installs", 0)
     started = time.monotonic()
     tried: set[str] = set()
+    last_rc = 0
+    last_out = ""
     while passes < max_passes:
         if over_budget():  # safe point: between passes, after a tlmgr install and after bibtex/biber (soft budget)
-            raise BudgetStop({"passes": passes, "did_bib": did_bib})
+            raise BudgetStop({"passes": passes, "did_bib": did_bib, "installs": installs})
         BUDGET["worked"] = True
-        if not _run(cmd, build_dir, timeout, extra_env):
+        run = _run(cmd, build_dir, timeout, extra_env)
+        if run is None:
             return BuildResult(
                 False, engine, passes + 1, None, str(log), None, True, ["timeout"], guard=guard_mode
             )
+        last_rc, last_out = run
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
-        if _install_missing(text, tried, started + timeout):
-            continue  # rerun the same pass with the package installed
+        if auto_install:
+            t_inst = time.monotonic()
+            # Combine .log with stdout/stderr: LuaTeX SIGABRT (e.g. do_vf on a missing TFM)
+            # leaves the .log stdio buffer unflushed, and xdvipdfmx writes missing-TFM errors to stderr.
+            installed = _install_missing(text + "\n" + last_out, tried, started + timeout)
+            started += time.monotonic() - t_inst
+            if installed:
+                installs += 1
+                _clean_tex_aux(build_dir, stem)
+                continue  # rerun the same pass cleanly with the package installed
         passes += 1
         if not did_bib:
             did_bib = True
@@ -236,15 +355,25 @@ def run_engine(
             if aux.exists() and "\\bibdata{" in aux.read_text(encoding="utf-8", errors="replace") and bibtex:
                 blg = build_dir / f"{stem}.blg"
                 _run([bibtex, stem], build_dir, timeout)
-                while blg.exists() and _install_missing(blg.read_text(encoding="utf-8", errors="replace"), tried, started + timeout):
+                while auto_install and blg.exists():
+                    t_inst = time.monotonic()
+                    installed = _install_missing(
+                        blg.read_text(encoding="utf-8", errors="replace"), tried, started + timeout
+                    )
+                    started += time.monotonic() - t_inst
+                    if not installed:
+                        break
+                    installs += 1
                     if over_budget():  # safe point after an install; the resumed pass reruns bibtex
-                        raise BudgetStop({"passes": passes, "did_bib": False})
+                        raise BudgetStop({"passes": passes, "did_bib": False, "installs": installs})
                     _run([bibtex, stem], build_dir, timeout)
                 continue
         if not _RERUN.search(text) or time.monotonic() - started > timeout:
             break
     text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
-    errors = _ERROR.findall(text)
+    errors = _extract_errors(text if last_rc == 0 else text + "\n" + last_out)
+    if last_rc < 0 and not errors:
+        errors.append(f"{ENGINES[engine]} exited with signal {-last_rc}")
     if guard and engine == "lua":
         refused = _GUARD_REFUSED.findall(text)
         if refused:

@@ -79,8 +79,10 @@ rosettex build work --out paper.vi.pdf    # may ask for shorter text (needs_repa
 
 ```text
 Install rosettex (https://github.com/20235106-huynk/rosettex) and connect it to yourself: install uv if it is
-missing, then `uv tool install rosettex`, `rosettex setup` (follow its next_argv), `rosettex doctor`, and the rosettex
-plugin for your harness from the README (or `rosettex install-skill`). No sudo; ask me before any download or installer.
+missing, then `uv tool install rosettex`, `rosettex setup` (follow its next_argv; it reuses the TeX already on this
+machine and downloads only what is missing), `rosettex doctor`, and the rosettex plugin for your harness from the README
+(if it is a `/plugin` or `/extensions` slash command, tell me to run it, or fall back to `rosettex install-skill`).
+Do not install TeX yourself. No sudo; ask me before any download or installer.
 ```
 
 Then just ask, for example: *"Translate arXiv 1512.03385 into Simplified Chinese and save it as ~/papers/resnet.zh.pdf."*
@@ -90,8 +92,8 @@ builds the PDF, shortens any text `build` reports as too long, and tells you whe
 ## 🔌 Connect Your Agent
 
 This repository is a plugin at its root: one skill (`skills/rosettex`) and one MCP server that `uvx` starts from the
-release on PyPI (`uvx rosettex==<version> mcp`), so [uv](https://docs.astral.sh/uv/) must be on PATH. The first run of `setup` installs TeX (the agent
-asks you first).
+release on PyPI (`uvx rosettex==<version> mcp`), so [uv](https://docs.astral.sh/uv/) must be on PATH. The first run of `setup` reuses your TeX or installs only
+what is missing (the agent asks you first).
 
 ### Install as a plugin
 
@@ -102,15 +104,15 @@ asks you first).
 | **Codex CLI / ChatGPT desktop** | `codex plugin marketplace add 20235106-huynk/rosettex`, then install `rosettex` from `/plugins` (or the app's Plugins directory) |
 | **GitHub Copilot CLI** | `copilot plugin install 20235106-huynk/rosettex` |
 | **VS Code (Copilot)** | *Chat: Install Plugin from Source* with the repository URL, or add `20235106-huynk/rosettex` to `chat.plugins.marketplaces` |
-| **Antigravity** | `agy plugin install https://github.com/20235106-huynk/rosettex` (or the strict-clean slim package in `plugins/antigravity`) |
+| **Antigravity** | `agy plugin install https://github.com/20235106-huynk/rosettex` |
 | **Gemini CLI** | `gemini extensions install https://github.com/20235106-huynk/rosettex` |
 | **Hermes** | `hermes plugins install 20235106-huynk/rosettex/plugins/hermes`, then `hermes plugins enable rosettex` |
 | **Devin** (Desktop, CLI, cloud) | `devin plugins install 20235106-huynk/rosettex`; cloud: Customize › Add plugin › From repository |
 | **Factory Droid** | `droid plugin marketplace add 20235106-huynk/rosettex`, then `droid plugin install rosettex@rosettex` |
-| **Auggie** | `auggie plugin marketplace add 20235106-huynk/rosettex` |
+| **Auggie** | `auggie plugin marketplace add 20235106-huynk/rosettex`, then enable `rosettex` in `/plugins` |
 | **Junie CLI** | `/extensions marketplace add 20235106-huynk/rosettex`, then `/extensions install rosettex` |
 | **Qwen Code** | `qwen extensions install 20235106-huynk/rosettex` |
-| **goose** | `goose plugin install https://github.com/20235106-huynk/rosettex.git` |
+| **goose** | `goose plugin install https://github.com/20235106-huynk/rosettex.git` (skill only; also add the `goose` entry to `config.yaml` from *Harnesses with their own MCP syntax* below) |
 | **Kiro IDE** | Powers › Add Custom Power › Import power from a repository URL |
 
 ### Skill + MCP server (every other harness)
@@ -151,12 +153,13 @@ use the skill and the CLI there. Without any integration, tell the agent: *"Run 
 
 ### Requirements
 - Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/).
-- LuaLaTeX: `rosettex setup` installs a private TinyTeX into `~/.rosettex` (asks first; retries flaky CTAN mirrors), or
-  `rosettex setup --tex system` uses an existing TeX Live.
+- LuaLaTeX: `rosettex setup` reuses the TeX Live/TinyTeX already on the machine (also off PATH) and downloads only the
+  packages it lacks into `~/.rosettex`; with no usable TeX it asks to install a small private TinyTeX there.
+  Packages for a new language or paper install on demand during `build`. Your own TeX is never modified, no sudo.
 
 ```bash
 uv tool install rosettex
-rosettex setup              # or: rosettex setup --tex system
+rosettex setup              # reuse existing TeX + top up, else a small private TeX (asks first)
 rosettex doctor
 rosettex install-skill
 ```
@@ -169,6 +172,7 @@ rosettex install-skill
 uv tool upgrade rosettex && rosettex install-skill --force
 rosettex install-skill --remove && uv tool uninstall rosettex   # then delete the folder ~/.rosettex
 ```
+Also uninstall any harness plugin or remove the `rosettex` MCP entry you added to your harness config.
 </details>
 
 ## 🌍 Languages
