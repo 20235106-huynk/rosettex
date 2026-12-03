@@ -429,6 +429,20 @@ def _reorder_movable_placeholders(tokens: list[str], rng: random.Random) -> list
     return tokens
 
 
+def _read_terms(work_path: Path) -> list[tuple[str, str]]:
+    p = work_path / "terms.md"
+    if not p.is_file():
+        return []
+    out: list[tuple[str, str]] = []
+    for line in p.read_text(encoding="utf-8-sig").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or cells[0] in ("term", "") or set(cells[0]) <= {"-"}:
+            continue
+        if cells[1]:
+            out.append((cells[0], cells[1]))
+    return out
+
+
 def pseudo_translate_segment(
     src: str,
     sid: str,
@@ -436,6 +450,7 @@ def pseudo_translate_segment(
     cfg: dict[str, Any],
     zwsp: bool = False,
     src_cfg: dict[str, Any] | None = None,
+    terms: list[tuple[str, str]] | None = None,
 ) -> str:
     """Produce deterministic pseudo-translation for a single segment."""
     words: list[str] = cfg["words"]
@@ -529,6 +544,18 @@ def pseudo_translate_segment(
     if seg_num % 7 == 0:
         text += " % & # _ $ { } ^"
 
+    # Honor filled terms.md rows (check_translation step 5)
+    if terms:
+        masked, tr_low = src.lower(), text.lower()
+        for term, target in sorted(terms, key=lambda kv: len(kv[0]), reverse=True):
+            pat = re.compile(rf"(?<![\w-]){re.escape(term.lower())}(?![\w-])")
+            if pat.search(masked):
+                masked = pat.sub(lambda m: "\x00" * len(m.group(0)), masked)
+                expect = term if target == "=" else target
+                if expect.lower() not in tr_low:
+                    text = f"{text} {expect}"
+                    tr_low = text.lower()
+
     return text
 
 
@@ -579,6 +606,7 @@ def pseudo_translate(
         except Exception:
             pass
     answered = set() if force else _existing_answered(out_dir)
+    terms = _read_terms(work_path)
 
     n = broken = 0
     for path in sorted(read_dir.glob("*.md")):
@@ -595,7 +623,7 @@ def pseudo_translate(
             if sid in answered:
                 continue
             n += 1
-            tr = pseudo_translate_segment(src, sid, n, cfg, zwsp=zwsp, src_cfg=src_cfg)
+            tr = pseudo_translate_segment(src, sid, n, cfg, zwsp=zwsp, src_cfg=src_cfg, terms=terms)
             if broken < brk and _PH.search(tr):
                 tr = _PH.sub("", tr, count=1)
                 broken += 1

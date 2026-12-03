@@ -50,7 +50,7 @@ from rosettex.postcheck import compare, page_ratio_for, parse_log, stats_of
 from rosettex.segment import Segment
 from rosettex.source import effective_dir, overlay_files, overlay_hash
 from rosettex.textio import read_source, write_text
-from rosettex.workspace import load_segments
+from rosettex.workspace import load_segments, read_kept_terms
 
 BISECT_CAP = 12
 _BUILD_JSON_KEYS = ("engine", "preamble_extra", "shim_off")
@@ -124,6 +124,7 @@ def prepare_tree(
     preamble_extra: list[str] | tuple[str, ...] = (),
     prof: dict | None = None,
     fallback_fonts: tuple[str, ...] = (),
+    kept_terms: tuple[str, ...] = (),
 ) -> dict:
     work, out = Path(work), Path(out)
     for rel in project["files"]:  # defence in depth: project.json names only files inside the build dir
@@ -165,7 +166,7 @@ def prepare_tree(
     if src_lines:
         pre_parts.append("\n".join(src_lines) + "\n")
     if lang is not None:
-        pre_parts.append(language_preamble(engine, lang, with_fallback=use_fb))
+        pre_parts.append(language_preamble(engine, lang, with_fallback=use_fb, kept_terms=kept_terms))
     elif engine != "pdf":
         pre_parts.append(baseline_preamble(engine))
     if preamble_extra:
@@ -232,6 +233,7 @@ def _compile(
     preamble_extra: list[str] | tuple[str, ...] = (),
     prof: dict | None = None,
     fallback_fonts: tuple[str, ...] = (),
+    kept_terms: tuple[str, ...] = (),
     _allow_fallback: bool = True,
 ) -> tuple[BuildResult, dict]:
     out = Path(work) / name
@@ -240,7 +242,7 @@ def _compile(
     # stopped compile in its kept build dir. The memo is deleted when a build finishes.
     key = _sha1(json.dumps(
         [name, engine, lang and lang["code"], sorted(translations.items()), sorted(keep), single_pass,
-         sorted(shim_off), list(preamble_extra), list(fallback_fonts),
+         sorted(shim_off), list(preamble_extra), list(fallback_fonts), list(kept_terms),
          project.get("effective_hash") or project.get("source_hash")],
         ensure_ascii=False,
     ))
@@ -277,6 +279,7 @@ def _compile(
                 preamble_extra=preamble_extra,
                 prof=prof,
                 fallback_fonts=fallback_fonts,
+                kept_terms=kept_terms,
             )
             extra_overlay = [rel for rel in overlay_files(work) if not rel.endswith(".tex")]
             if extra_overlay:
@@ -323,6 +326,7 @@ def _compile(
                 preamble_extra=preamble_extra,
                 prof=prof,
                 fallback_fonts=tuple(needed),
+                kept_terms=kept_terms,
                 _allow_fallback=False,
             )
             fb_log = (
@@ -353,6 +357,7 @@ def _compile(
                     preamble_extra=preamble_extra,
                     prof=prof,
                     fallback_fonts=(),
+                    kept_terms=kept_terms,
                     _allow_fallback=False,
                 )
     return res, pos_map
@@ -791,6 +796,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
     engines = [cfg["engine"]] if cfg["engine"] else source_ladder(prof, ladder(lang))
     first_engine = engines[0]
     tr = {k: v for k, v in translations.items() if v and v.strip()}
+    kept_terms = tuple(read_kept_terms(work))
 
     baseline = _baseline(work, project, segs, first_engine, shim_off=shim_off, prof=prof)
     base_guard = _guard_errors(baseline)
@@ -820,6 +826,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
             shim_off=shim_off,
             preamble_extra=preamble_extra,
             prof=prof,
+            kept_terms=kept_terms,
         )
         g_errs = _guard_errors(res0)
         if g_errs:
@@ -906,6 +913,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
                 shim_off=shim_off,
                 preamble_extra=preamble_extra,
                 prof=prof,
+                kept_terms=kept_terms,
             )
             g_errs = _guard_errors(res)
             if g_errs:
@@ -940,6 +948,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
             shim_off=shim_off,
             preamble_extra=preamble_extra,
             prof=prof,
+            kept_terms=kept_terms,
         )
         steps.append({"engine": engine, "ok": probe.ok, "stage": "probe"})
         if not probe.ok:
@@ -975,6 +984,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
                 shim_off=shim_off,
                 preamble_extra=preamble_extra,
                 prof=prof,
+                kept_terms=kept_terms,
             )
             failed = not r.ok
             cache[key] = failed
@@ -1006,6 +1016,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
             shim_off=shim_off,
             preamble_extra=preamble_extra,
             prof=prof,
+            kept_terms=kept_terms,
         )
         steps.append({"engine": engine, "ok": res.ok, "stage": "without_culprits"})
         final = res

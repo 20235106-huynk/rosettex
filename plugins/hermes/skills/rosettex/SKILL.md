@@ -3,7 +3,7 @@ name: rosettex
 description: Translate a scientific paper from its LaTeX source (a folder, an archive, or an arXiv ID/link) or a born-digital PDF into another language and build the translated PDF with the paper's own layout. Use when the user asks to translate a paper/article. You translate; the rosettex CLI prepares, checks and typesets.
 license: MIT
 metadata:
-  rosettex-version: "1.0.7"
+  rosettex-version: "1.0.8"
 ---
 
 # rosettex — translate a scientific paper
@@ -14,7 +14,13 @@ Hard rules:
 - `rosettex check` is the only validator you need — never write your own scripts to check or generate translations.
 - Always run the `next_argv` of the last result. If it contains a placeholder (`<code>`, `<source>` or `<candidate>`), replace <…> with the value `next_action` names; `build --out` may be changed to the path the user wants.
 - Every result has `state`: `partial` = the time budget ran out at a safe point, run `next_argv` again (it continues); `ask_user` = ask the user `ask_user.question` (offer `ask_user.options`) before running `next_argv`; `error` = read `message`.
-- Run one `rosettex … --json` command at a time.
+- Run one `rosettex … --json` command at a time (except `rosettex check <work> --file out/NN.txt`, which may run in parallel).
+
+Parallel sheets (when your harness has subagents and `prepare` produced ≥ 2 sheets):
+1. Main agent fills `field:` and `terms.md` first (read sheet headings/abstract).
+2. Spawn one subagent per sheet with: `<work>`, its `read/NN.md` and `out/NN.txt`, `terms.md` (read-only), and the full `instructions` from `prepare`.
+3. Each subagent writes only its own `out/NN.txt` (never `terms.md` or other files), checks it with `rosettex check <work> --file out/NN.txt`, and reports any new terms to the main agent.
+4. Main agent then runs `rosettex check <work>` and `rosettex build <work> --out <file.pdf>` as usual.
 
 Flow:
 `rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, or local `.pdf`) → `rosettex prepare <work> --lang <code>` → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.
@@ -35,6 +41,7 @@ Translation loop in <work>:
 2. Fill <work>/terms.md: set `field:` first (from title + abstract), fill key Terms, and add any figurative/field-specific expressions you meet to Expressions.
 3. Append answers (`sNNNN <translation>`) to <work>/out/NN.txt.
 4. Run `rosettex check <work>` until ok, then `rosettex build <work> --out <file.pdf>`.
+   (If using subagents for ≥ 2 sheets: fill `terms.md` first, give each subagent one `read/NN.md` → `out/NN.txt`, read-only `terms.md`, and these instructions; subagents may run `rosettex check <work> --file out/NN.txt`, then you run `check` and `build`.)
 
 Translation rules:
 - Placeholders (`⟦mN⟧`, `⟦rN⟧`, `⟦cN⟧`, `⟦sN⟧`, `⟦lN⟧`): keep each once; move freely. Keep `⟦bN⟧…⟦/bN⟧` ordered, nested, non-empty. Never copy `  ~ …` legends.
@@ -42,7 +49,8 @@ Translation rules:
 - Corrections: append a new `sNNNN <translation>` line to `out/*.txt` (later line wins; never rewrite whole files).
 - Numbers/dates: keep exact values; write them in the <lang> locale (decimal and thousands separators, date order).
 - Field & meaning: decide `field:` first. Translate by meaning in that field, never word for word. Render idioms, metaphors and figurative jargon with an equivalent expression in <lang> (e.g. "the workhorse of NLP" means the dominant/main model family, not a literal draft animal); prefer the field's established terms in <lang> over calques.
-- Terms & Expressions: in `terms.md`, `=` keeps a term unchanged, empty rows are ignored, and `check` enforces every filled row across both Terms and Expressions.
+- Terms & Expressions: in `terms.md`, `=` keeps a term unchanged, empty rows are ignored, and `check` enforces every filled row across both Terms and Expressions. Rows marked `seed` are defaults for ML/CS papers; after setting `field:`, change or clear (empty the translation cell) any `seed` row that does not fit this paper's field.
+- Style warnings: `style` warnings flag likely breaches of the language rules; fix the real ones (append a corrected line), ignore false positives.
 - PDF route (when `route: "pdf"`):
   - Formula without a placeholder: copy it verbatim (rosettex wraps it automatically).
   - Flagged placeholder `⟦mN?⟧`: drop `⟦mN?⟧` and translate it only when its preview in the `~` legend is clearly an ordinary word of the sentence; when unsure (e.g. `ETmiss`, `mmin`), keep `⟦mN⟧`.

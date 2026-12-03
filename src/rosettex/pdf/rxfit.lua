@@ -9,6 +9,8 @@ local SP = 65781.76 -- sp per bp
 local TEXPT = 72.27 / 72 -- TeX pt per bp
 local ASC, DESC = 0.8, 0.2 -- line box: baseline is ASC*pt below the box top, DESC*pt above the lowest point
 local HL = node.id("hlist")
+local WHAT = node.id("whatsit")
+local PDF_LIT = node.subtype("pdf_literal")
 local boxnum = rx_boxnum
 local floor, max, min = math.floor, math.max, math.min
 
@@ -130,29 +132,43 @@ end
 local function has_snips(seg) return next(seg.snips) ~= nil end
 
 -- finalize seg at scale: lines (final nodes) + counts
-local function settle(seg, scale, n)
-  local c, real, last = caps(seg, seg.size * scale, seg.lead * scale)
+local function settle(seg, scale, n, lead_override)
+  local pt = seg.size * scale
+  local lead = lead_override or (seg.lead * scale)
+  local c, real, last = caps(seg, pt, lead)
   if has_snips(seg) or not (rx.last and rx.last[1] == seg and rx.last[2] == scale) then
     n = typeset(seg, scale, true)
   end
-  local f = { scale = scale, pt = seg.size * scale, lead = seg.lead * scale, caps = c, last = last, lines = take_lines() }
+  local f = { scale = scale, pt = pt, lead = lead, caps = c, last = last, lines = take_lines() }
   f.n = #f.lines
   f.overflow = max(0, f.n - real)
   return f
 end
 
+local LEAD_FACTORS = { 1.0, 0.95, 0.9, 0.85 }
+
 local function fit_seg(seg)
   local list = {}
   for _, s in ipairs(D.scales) do list[#list + 1] = s end
   if D.fallback then for _, s in ipairs(D.fscales) do list[#list + 1] = s end end
-  local chosen, n
-  for i, s in ipairs(list) do
+  local chosen, chosen_lead, n
+  for _, s in ipairs(list) do
     n = typeset(seg, s, false)
-    local _, real = caps(seg, seg.size * s, seg.lead * s)
-    chosen = s
-    if n <= real then break end
+    local pt, base_lead = seg.size * s, seg.lead * s
+    chosen, chosen_lead = s, base_lead
+    local fit_ok = false
+    for _, lf in ipairs(LEAD_FACTORS) do
+      local lead = lf < 1.0 and min(base_lead, max(1.05 * pt, base_lead * lf)) or base_lead
+      local _, real = caps(seg, pt, lead)
+      if n <= real then
+        chosen_lead = lead
+        fit_ok = true
+        break
+      end
+    end
+    if fit_ok then break end
   end
-  seg.fit = settle(seg, chosen, n)
+  seg.fit = settle(seg, chosen, n, chosen_lead)
   seg.fit.fallback = D.fallback and (chosen < 0.8 - 1e-9 or seg.fit.overflow > 0)
 end
 
@@ -218,6 +234,47 @@ local function collect_links()
   end
 end
 
+function rx.at_start(hex)
+  local n = node.new("whatsit", "pdf_literal")
+  n.mode = 1
+  n.data = "/Span<</ActualText<FEFF" .. hex .. ">>>BDC"
+  node.write(n)
+end
+
+function rx.at_end()
+  local n = node.new("whatsit", "pdf_literal")
+  n.mode = 1
+  n.data = "EMC"
+  node.write(n)
+end
+
+local function flatten_actualtext(head, depth)
+  depth = depth or 0
+  local n = head
+  while n do
+    local nxt = n.next
+    if n.id == WHAT and n.subtype == PDF_LIT and n.data then
+      if n.data:find("/ActualText<FEFF", 1, true) then
+        if depth >= 1 then
+          head = node.remove(head, n)
+          node.free(n)
+        end
+        depth = depth + 1
+      elseif n.data == "EMC" and depth > 0 then
+        depth = depth - 1
+        if depth >= 1 then
+          head = node.remove(head, n)
+          node.free(n)
+        end
+      end
+    elseif n.id == HL and n.head then
+      n.head, depth = flatten_actualtext(n.head, depth)
+    end
+    n = nxt
+  end
+  return head, depth
+end
+
 local function mark_links(line, pt, pg)
   -- only glyph/box/rule nodes carry a run: glue, penalties and dir whatsits (which carry the attribute too) are transparent
   local carrier = { [node.id("glyph")] = true, [node.id("hlist")] = true, [node.id("vlist")] = true, [node.id("rule")] = true }
@@ -270,6 +327,7 @@ local function place_all()
         if not l then break end
         li = li + 1
         local base = b.y1 - ASC * f.pt - i * f.lead
+        l.head = flatten_actualtext(l.head)
         mark_links(l, f.pt, b.page)
         local it = items[b.page + 1]
         it[#it + 1] = { x = b.x0, base = base, node = l }

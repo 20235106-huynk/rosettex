@@ -332,17 +332,7 @@ def write_review(
     return out_path
 
 
-def write_terms(work: Path, candidates: list[str]) -> None:
-    p = Path(work) / "terms.md"
-    if p.exists():
-        return
-    rows = ["| term | translation | note |", "|---|---|---|"] + [f"| {c} |  |  |" for c in candidates]
-    p.write_text(
-        "<!-- fill the translation column; '=' keeps the term as is; empty rows are ignored -->\n\n"
-        + "\n".join(rows) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+_TEX_HYPH_WORD = re.compile(r"^[A-Za-z]{2,}$")
 
 
 def read_terms(work: Path) -> list[tuple[str, str]]:
@@ -356,6 +346,22 @@ def read_terms(work: Path) -> list[tuple[str, str]]:
             continue
         if cells[1]:
             out.append((cells[0], cells[1]))
+    return out
+
+
+def read_kept_terms(work: Path) -> list[str]:
+    """Single-word kept Latin terms from terms.md ('=' or unchanged rows), safe for TeX \\babelhyphenation."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for term, tr in read_terms(work):
+        if tr != "=" and tr.casefold() != term.casefold():
+            continue
+        for word in term.split():
+            if _TEX_HYPH_WORD.match(word):
+                low = word.lower()
+                if low not in seen:
+                    seen.add(low)
+                    out.append(word)
     return out
 
 

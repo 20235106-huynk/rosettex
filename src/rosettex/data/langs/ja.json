@@ -22,8 +22,6 @@
   "Follow MEXT Academic Terminology (学術用語集) and JSAI/IPSJ conventions; keep one consistent Japanese term per concept across the paper.",
   "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
   "Transliterate established loanwords in katakana with ー per Bunkacho/IT conventions (e.g. パラメータ, アーキテクチャ, アルゴリズム); gloss unfamiliar translated terms in （） on first mention.",
-  "Preferred terms (1/2): dataset → データセット; benchmark → ベンチマーク; baseline → ベースライン; ablation study → アブレーション実験; fine-tuning → ファインチューニング; pre-training → 事前学習; embedding → 埋め込み; attention → 注意機構; feature map → 特徴マップ; backbone → バックボーン.",
-  "Preferred terms (2/2): state-of-the-art → 最先端 (not 芸術の状態); robust → 頑健; accuracy → 正解率; precision → 適合率; recall → 再現率; significant (stat.) → 有意; convolution → 畳み込み; loss function → 損失関数; overfitting → 過学習; inference → 推論; token → トークン; encoder/decoder → エンコーダ/デコーダ.",
   "Watch false friends: accuracy vs precision (正解率 vs 適合率, do not conflate both as 精度 when contrasted); naive → 単純な (not ナイーブな); trivial → 自明な (not つまらない); argument → 引数/議論 (not 口論).",
   "Avoid calques like パフォーマンス for 性能, 仕事 for 研究/手法, or 一般化する when 汎化する is the ML term.",
   "Use full-width Japanese punctuation (、 。 「」 『』 （） ：) consistently; never use half-width ASCII commas or periods in Japanese prose.",
@@ -37,5 +35,147 @@
   "Keep Latin acronyms (CNN, NLP, MLP, GPU) unchanged without plural -s; expand on first mention as 日本語訳（Full Name, ACRONYM） or 日本語訳（ACRONYM）.",
   "Write section headings and captions as concise nominal phrases (体言止め) without trailing 。, using standard titles (要旨, はじめに, 関連研究, 提案手法, 実験, 考察, 結論, 参考文献)."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "データセット",
+   ""
+  ],
+  [
+   "benchmark",
+   "ベンチマーク",
+   ""
+  ],
+  [
+   "baseline",
+   "ベースライン",
+   ""
+  ],
+  [
+   "ablation study",
+   "アブレーション実験",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "ファインチューニング",
+   ""
+  ],
+  [
+   "pre-training",
+   "事前学習",
+   ""
+  ],
+  [
+   "embedding",
+   "埋め込み",
+   ""
+  ],
+  [
+   "attention",
+   "注意機構",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "特徴マップ",
+   ""
+  ],
+  [
+   "backbone",
+   "バックボーン",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "最先端",
+   "not 芸術の状態"
+  ],
+  [
+   "robust",
+   "頑健",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "正解率",
+   ""
+  ],
+  [
+   "precision",
+   "適合率",
+   ""
+  ],
+  [
+   "recall",
+   "再現率",
+   "",
+   false
+  ],
+  [
+   "significant",
+   "有意",
+   "stat.",
+   false
+  ],
+  [
+   "convolution",
+   "畳み込み",
+   ""
+  ],
+  [
+   "loss function",
+   "損失関数",
+   ""
+  ],
+  [
+   "overfitting",
+   "過学習",
+   ""
+  ],
+  [
+   "inference",
+   "推論",
+   ""
+  ],
+  [
+   "token",
+   "トークン",
+   ""
+  ],
+  [
+   "encoder",
+   "エンコーダ",
+   ""
+  ],
+  [
+   "decoder",
+   "デコーダ",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "(?:です|ます|でした|ました|ません|でしょう)(?:[。！？]|$)",
+   "msg": "use plain academic style (だ/である) instead of polite です/ます"
+  },
+  {
+   "re": "[\\u3040-\\u30ff\\u4e00-\\u9fff][,.;:?!]",
+   "msg": "use full-width Japanese punctuation"
+  },
+  {
+   "re": "[Ａ-Ｚａ-ｚ]",
+   "msg": "use half-width ASCII letters instead of full-width"
+  },
+  {
+   "re": "。\\s*$",
+   "msg": "no trailing period on headings",
+   "kinds": [
+    "heading"
+   ]
+  }
+ ]
 }

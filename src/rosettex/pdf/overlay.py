@@ -110,21 +110,71 @@ def _leading(block: dict) -> float:
 
 _LONG = re.compile(r"\S{24,}")
 _BRK = re.compile(r"(?<=[/.\-_:?=&,;])")
+_LATIN_WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ]{3,23}")
+_TERM_WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ]{3,}")
+# Indic two-part split vowel signs (Bengali, Oriya, Tamil, Kannada, Malayalam): luaotfload's HarfBuzz shaper
+# decomposes them across glyphs and relies on first-seen ToUnicode for the right half, corrupting copy/paste.
+_INDIC_SPLIT_V = re.compile(
+    r"(?:[\u0980-\u0d7f][\u09cd\u0b4d\u0bcd\u0ccd\u0d4d])*[\u0980-\u0d7f]"
+    r"[\u09cb\u09cc\u0b4b\u0b4c\u0bca-\u0bcc\u0cc7\u0cc8\u0cca-\u0ccc\u0d4a-\u0d4c]"
+)
 
 
-def _enc(s: str) -> str:
+def _wrap_split_vowels(s: str) -> str:
+    if not _INDIC_SPLIT_V.search(s):
+        return s
+    return _INDIC_SPLIT_V.sub(
+        lambda m: f"\\rxAT{{{m.group(0).encode('utf-16-be').hex().upper()}}}{{{m.group(0)}}}",
+        s,
+    )
+
+
+def _kept_terms_regex(kept_terms: set[str] | frozenset[str]) -> re.Pattern[str] | None:
+    words: set[str] = set()
+    for term in kept_terms:
+        for w in _TERM_WORD.findall(term):
+            if len(w) <= 24:
+                words.add(w)
+    if not words:
+        return None
+    alts = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    return re.compile(rf"(?<![A-Za-z0-9À-ÖØ-öø-ÿ])(?:{alts})(?![A-Za-z0-9À-ÖØ-öø-ÿ])")
+
+
+def _enc_chunk(s: str, no_hyph_re: re.Pattern[str] | None) -> str:
+    if no_hyph_re is None or not s:
+        return _wrap_split_vowels(encode_text(s))
+    parts: list[str] = []
+    pos = 0
+    for m in no_hyph_re.finditer(s):
+        if m.start() > pos:
+            parts.append(_wrap_split_vowels(encode_text(s[pos : m.start()])))
+        parts.append(f"\\rxNH{{{encode_text(m.group(0))}}}")
+        pos = m.end()
+    if pos < len(s):
+        parts.append(_wrap_split_vowels(encode_text(s[pos:])))
+    return "".join(parts)
+
+
+def _enc(s: str, *, no_hyph_re: re.Pattern[str] | None = None) -> str:
     """encode_text, with break opportunities inside long unspaced runs (URLs, DOIs) so they never overflow a box."""
     s = _LONG.sub(lambda m: "\x00".join(_BRK.split(m.group(0))), s)
-    return "\\allowbreak{}".join(encode_text(p) for p in s.split("\x00"))
+    return "\\allowbreak{}".join(_enc_chunk(p, no_hyph_re) for p in s.split("\x00"))
 
 
-def _body(text: str, ph: dict, snips: dict[int, dict]) -> str:
+def _body(
+    text: str,
+    ph: dict,
+    snips: dict[int, dict],
+    *,
+    no_hyph_re: re.Pattern[str] | None = None,
+) -> str:
     """Escaped TeX body: ``⟦mN⟧`` -> ``\\rxM{N}`` (snippet) or its escaped raw, ``⟦lN⟧`` -> ``\\rxL{link}{raw}``."""
     out: list[str] = []
     pos = 0
     text = _WS.sub(" ", text).strip()
     for m in _PH.finditer(text):
-        out.append(_enc(text[pos : m.start()]))
+        out.append(_enc(text[pos : m.start()], no_hyph_re=no_hyph_re))
         pos = m.end()
         code = f"{m.group(1)}{m.group(2)}"
         info = ph.get(code)
@@ -143,14 +193,19 @@ def _body(text: str, ph: dict, snips: dict[int, dict]) -> str:
             }
             out.append(f"\\rxM{{{n}}}")
         elif link is not None:
-            out.append(f"\\rxL{{{int(link)}}}{{{_enc(raw)}}}")
+            out.append(f"\\rxL{{{int(link)}}}{{{_enc(raw, no_hyph_re=_LATIN_WORD)}}}")
         else:
-            out.append(_enc(raw))
-    out.append(_enc(text[pos:]))
+            out.append(_enc(raw, no_hyph_re=no_hyph_re))
+    out.append(_enc(text[pos:], no_hyph_re=no_hyph_re))
     return "".join(out).replace("⟦", "").replace("⟧", "")
 
 
-def _segment_data(layout: dict, translations: dict[str, str]) -> tuple[list[dict], dict[str, str], dict[str, int]]:
+def _segment_data(
+    layout: dict,
+    translations: dict[str, str],
+    *,
+    no_hyph_re: re.Pattern[str] | None = None,
+) -> tuple[list[dict], dict[str, str], dict[str, int]]:
     blocks = {b["id"]: b for b in layout.get("blocks") or []}
     segs: list[dict] = []
     bodies: dict[str, str] = {}
@@ -172,7 +227,7 @@ def _segment_data(layout: dict, translations: dict[str, str]) -> tuple[list[dict
             ov = to_overlay(mats[b["page"]], [bx["x0"], bx["y0_min"], bx["x1"], bx["y1"]])
             boxes.append({"page": b["page"], "x0": ov[0], "y0": ov[1], "x1": ov[2], "y1": ov[3]})
         snips: dict[int, dict] = {}
-        body = _body(tr, seg.get("ph") or {}, snips)
+        body = _body(tr, seg.get("ph") or {}, snips, no_hyph_re=no_hyph_re)
         col = first.get("color") or [0, 0, 0]
         plain = _PH.sub(lambda m: str((seg.get("ph") or {}).get(f"{m.group(1)}{m.group(2)}", {}).get("raw", "")), tr)
         nchars[sid] = len(_WS.sub(" ", plain).strip())
@@ -221,6 +276,8 @@ def _overlay_tex(lang: dict, bodies: dict[str, str], chain: list[str], has_math:
         "\\makeatletter",
         "\\newbox\\rxbox\\newbox\\rxtmp",
         "\\newcommand\\rxsmash[1]{\\setbox\\rxtmp\\hbox{#1}\\ht\\rxtmp=0pt \\dp\\rxtmp=0pt \\box\\rxtmp}",
+        "\\newcommand\\rxAT[2]{{\\lefthyphenmin=64\\righthyphenmin=64\\directlua{rx.at_start(\"#1\")}#2\\directlua{rx.at_end()}}}",
+        "\\newcommand\\rxNH[1]{\\mbox{#1}}",
         "\\newcommand\\rxM[1]{\\directlua{rx.m(#1)}}",
         "\\newcommand\\rxL[2]{\\begingroup\\directlua{tex.attribute[rx.attr]=#1}#2\\endgroup}",
         "\\makeatother",
@@ -247,13 +304,20 @@ def overlay(
     pdf_dir: Path,
     *,
     fallback: bool = True,
+    kept_terms: set[str] | frozenset[str] = frozenset(),
 ) -> dict:
     """Typeset every translated segment into its boxes (one scale per segment) and write ``overlay.pdf`` and
     ``fit.json`` into ``pdf_dir``. Returns the fit dict."""
     pdf_dir = Path(pdf_dir)
     pdf_dir.mkdir(parents=True, exist_ok=True)
     lang = load_lang(lang_code)
-    segs, bodies, nchars = _segment_data(layout, translations)
+    profile = lang.get("profile") or {}
+    script = lang.get("script") or profile.get("id") or "latin"
+    if script not in ("latin", "cyrillic"):
+        no_hyph_re: re.Pattern[str] | None = _LATIN_WORD
+    else:
+        no_hyph_re = _kept_terms_regex(kept_terms)
+    segs, bodies, nchars = _segment_data(layout, translations, no_hyph_re=no_hyph_re)
     pages = layout["pages"]
     mats = [page_matrix(p) for p in pages]
     page_rows = []
@@ -263,7 +327,6 @@ def overlay(
         if int(p["rotate"]) % 360 in (90, 270):
             w, h = h, w
         page_rows.append({"w": w, "h": h, "m": m})
-    profile = lang.get("profile") or {}
     data = {
         "lang": lang_code,
         "rtl": profile.get("direction") == "rtl",

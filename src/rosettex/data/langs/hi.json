@@ -19,8 +19,6 @@
   "Keep hedging and claim strength exact: \"may\" → \"संभवतः/सकता है\", \"suggests\" → \"संकेत करता है\", \"significantly\" (stats) → \"सांख्यिकीय रूप से सार्थक\" (vs \"उल्लेखनीय रूप से\" for large), \"state-of-the-art\" → \"अत्याधुनिक/सर्वश्रेष्ठ वर्तमान प्रदर्शन\".",
   "Follow CSTT (वैज्ञानिक तथा तकनीकी शब्दावली आयोग) glossaries for established Hindi terms; use one consistent term per concept across the paper, and retain internationally accepted loanwords in Devanagari where CSTT adopts them.",
   "Add the English term in parentheses on first mention only when a translated term may be unclear (\"आत्म-ध्यान (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\", \"ImageNet\").",
-  "Preferred terms (1/2): dataset → डेटासेट/आँकड़ा-समूह; benchmark → मानदंड/बेंचमार्क; baseline → आधार-रेखा/आधार मॉडल; ablation study → विलोपन अध्ययन; fine-tuning → सूक्ष्म-समंजन (फ़ाइन-ट्यूनिंग); pre-training → पूर्व-प्रशिक्षण; embedding → एम्बेडिंग/अंतःस्थापन; attention → ध्यान; feature map → विशेषता मानचित्र; backbone → मुख्य नेटवर्क (not रीढ़ की हड्डी).",
-  "Preferred terms (2/2): robust → सुदृढ़/मज़बूत; accuracy → सटीकता; precision → परिशुद्धता; recall → पुनःप्राप्ति/प्रत्याह्वान; convolution → संवलन (कनवोल्यूशन); loss function → हानि फलन; overfitting → अति-समंजन (ओवरफ़िटिंग); inference → अनुमान/निष्कर्ष; token → टोकन; encoder/decoder → कूटलेखक/कूटवाचक (एनकोडर/डिकोडर).",
   "Avoid scientific false friends: \"significant\" (stats) → \"सार्थक\" (not \"महत्त्वपूर्ण\"); \"argument\" (math/code) → \"तर्कमान/आर्ग्युमेंट\" (not \"बहस\"); \"solution\" (chem vs math) → \"विलयन\" vs \"हल\"; \"field\" (physics/CS) → \"क्षेत्र\" (not \"मैदान\"); \"force\" → \"बल\" (not \"सेना\"); \"bias\" (ML) → \"अभिनति/बायस\" (not \"पक्षपात\").",
   "End declarative sentences with the Devanagari purna viram (\"।\", U+0964) attached to the preceding word with no leading space; use standard \",\", \";\", \":\", \"?\" with no leading space and one following space, never ASCII \".\" for Hindi sentence ends.",
   "Enclose direct quotations and newly introduced terms in double quotation marks (\"“...”\") with no inner spaces, placing sentence-ending \"।\" outside unless it belongs to the quote.",
@@ -33,5 +31,129 @@
   "Follow Central Hindi Directorate orthography: prefer anusvara (\"ं\") over half-nasal panchamakshara (\"संबंध\", \"संकलन\"), use explicit halant (\"्\") for non-vertical-stem conjuncts (\"चिह्न\", \"लट्टू\"), apply nukta consistently in loanwords (\"फ़\", \"ज़\"), and hyphenate copulative compounds (\"इनपुट-आउटपुट\").",
   "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Devanagari characters and postpositions with a single space (\"ViT के विपरीत\", \"ImageNet पर\"), ensure postposition gender-number agreement with the head noun, and transliterate author names with Latin surname on first mention (\"हे (He) एवं अन्य\")."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "डेटासेट",
+   "or आँकड़ा-समूह"
+  ],
+  [
+   "benchmark",
+   "मानदंड",
+   "or बेंचमार्क"
+  ],
+  [
+   "baseline",
+   "आधार-रेखा",
+   "or आधार मॉडल"
+  ],
+  [
+   "ablation study",
+   "विलोपन अध्ययन",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "सूक्ष्म-समंजन",
+   "फ़ाइन-ट्यूनिंग"
+  ],
+  [
+   "pre-training",
+   "पूर्व-प्रशिक्षण",
+   ""
+  ],
+  [
+   "embedding",
+   "एम्बेडिंग",
+   "or अंतःस्थापन"
+  ],
+  [
+   "attention",
+   "ध्यान",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "विशेषता मानचित्र",
+   ""
+  ],
+  [
+   "backbone",
+   "मुख्य नेटवर्क",
+   "not रीढ़ की हड्डी"
+  ],
+  [
+   "robust",
+   "सुदृढ़",
+   "or मज़बूत",
+   false
+  ],
+  [
+   "accuracy",
+   "सटीकता",
+   ""
+  ],
+  [
+   "precision",
+   "परिशुद्धता",
+   ""
+  ],
+  [
+   "recall",
+   "पुनःप्राप्ति",
+   "or प्रत्याह्वान",
+   false
+  ],
+  [
+   "convolution",
+   "संवलन",
+   "कनवोल्यूशन"
+  ],
+  [
+   "loss function",
+   "हानि फलन",
+   ""
+  ],
+  [
+   "overfitting",
+   "अति-समंजन",
+   "ओवरफ़िटिंग"
+  ],
+  [
+   "inference",
+   "अनुमान",
+   "or निष्कर्ष"
+  ],
+  [
+   "token",
+   "टोकन",
+   ""
+  ],
+  [
+   "encoder",
+   "कूटलेखक",
+   "एनकोडर"
+  ],
+  [
+   "decoder",
+   "कूटवाचक",
+   "डिकोडर"
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u0900-\\u0963]\\.(?!\\.)",
+   "msg": "use purna viram (।) instead of ASCII period"
+  },
+  {
+   "re": " [।,;:?]",
+   "msg": "no space before punctuation"
+  },
+  {
+   "re": "[\\u0900-\\u0963][A-Za-z0-9]|[A-Za-z0-9][\\u0900-\\u0963]",
+   "msg": "insert a space between Devanagari and Latin letters or digits"
+  }
+ ]
 }

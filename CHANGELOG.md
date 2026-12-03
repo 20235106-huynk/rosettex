@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.8 — 2026-12-04
+- Disable hyphenation for embedded Latin runs across all non-Latin-script TeX targets (LuaLaTeX `babel` `onchar=ids`/`kana` and XeLaTeX `xeCJK`/`polyglossia`/plain paths), and emit `\babelhyphenation` exceptions for single-word kept terms from `terms.md` on Latin/Cyrillic/Greek TeX targets.
+- PDF route: wrap Indic two-part split vowel signs in `/ActualText` (and flatten nested `/ActualText` spans in `rxfit.lua`) so copy/search preserves Bengali, Kannada, and Tamil split vowels across both PDFium and Poppler.
+- PDF route: prevent line-end hyphenation of kept Latin terms (`terms.md` `=`/identity rows for Latin/Cyrillic targets, all Latin runs for non-Latin targets, and link texts).
+- PDF route: deduplicate inline-math `/Form` XObject `/Resources` and `/Group` dictionaries in `merge.py` to avoid PDF size bloat on math-heavy papers.
+- PDF route: tighten leading slightly (down to 0.85×, floor 1.05× font size) within available box height in `rxfit.lua` before shrinking font size.
+- PDF route: classify standalone `"Keywords"` headings (including footnote markers such as `"Keywords 1"`) as translatable `heading` blocks instead of `front_matter`.
+- Skip writing `translations.json` on `rosettex check --file`, and document parallel subagent sheet translation in the skill and `prepare` instructions.
+- Move per-language `Preferred terms` rules from `style` into structured `terms` lists across 19 languages, generate the prompt rule from `terms`, and pre-seed matching rows in `terms.md`.
+- Add data-driven per-language style lint warnings (`style`) to `rosettex check` via optional `lint` rules in `data/langs/*.json` (71 rules across 19 languages).
+
 ## 1.0.7 — 2026-12-03
 - Rewrite the per-language style rules for all 19 languages (18–24 rules each, from national terminology bodies, language academies and journal style guides): register and tense, avoiding English calques, terminology policy with preferred terms, false friends, punctuation, numbers and units, cross-references and citations, acronyms, headings, and script-specific issues.
 - The skill now tells the agent to report, after a successful build, where the PDF is and that the work folder keeps the translation for later fixes and can be deleted when no longer needed.

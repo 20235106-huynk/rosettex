@@ -19,8 +19,6 @@
   "Omit dummy English subjects (\"It is shown that...\" → \"結果顯示……\") and verbose calques (\"當……的時候\" → \"……時\"); keep hedging and claim strength exact (\"may\" → \"可能\", statistical \"significant\" → \"具統計顯著性\", \"state-of-the-art\" → \"最先進（SOTA）\").",
   "Follow Taiwan NAER (樂詞網) academic terminology (\"演算法\", \"資料集\", \"類神經網路\", \"最佳化\", \"電腦視覺\") consistently; never mix in Mainland China terms (\"算法\", \"數據集\", \"神經網絡\", \"優化\", \"計算機視覺\").",
   "Keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, Vaswani et al.); add English in parentheses on first mention of an unfamiliar translated term and stay consistent.",
-  "Preferred terms: dataset → 資料集 (not \"數據集\"); benchmark → 基準測試; baseline → 基準模型/方法; ablation study → 消融實驗 (or \"消融研究\"); fine-tuning → 微調; pre-training → 預訓練; embedding → 嵌入 (or \"詞嵌入\"); attention → 注意力機制; feature map → 特徵圖; backbone → 主幹網路 (or \"骨幹網路\").",
-  "Preferred terms (cont.): state-of-the-art → 最先進 (SOTA); robust → 強健/穩健 (not \"魯棒\"); accuracy → 準確率; precision → 精確率 (vs 召回率); convolution → 捲積; loss function → 損失函數; overfitting → 過度擬合; inference → 推論 (not \"推理\"); token → 詞元; encoder/decoder → 編碼器/解碼器.",
   "Avoid English→Chinese traps and Mainland variants: \"regularization\" → \"正規化/正則化\", \"ground truth\" → \"真實標註/真值\", \"memory\" → \"記憶體\" (not \"內存\"), \"network\" → \"網路\" (not \"網絡\"), \"information\" → \"資訊\", \"video\" → \"視訊/影片\".",
   "Use Traditional Chinese corner brackets (「...」) for outer quotes, double corner brackets (『...』) for nested quotes, \"《》\" for books/journals, and \"〈〉\" for articles; never use Mainland curly quotes (“...”).",
   "Use full-width punctuation (，。、；：？！（）) in Chinese sentences, \"、\" for parallel items, \"——\" for parenthetical breaks, and \"~\" or \"–\" for ranges (\"5–10\"); place periods outside closing quotes for partial quotes.",
@@ -32,5 +30,135 @@
   "Always insert a half-width space between Han characters and Latin words or ASCII numbers (\"基於 Transformer 模型\", \"共 5 個階段\", \"87.3% 的準確率\"), but never add spaces before or after full-width Chinese punctuation.",
   "Use strictly Traditional Chinese (Taiwan standard glyphs, e.g. \"著\", \"裡\", \"為\") without mixing Simplified characters, and use the middle dot (\"·\", U+00B7) between transliterated foreign given and family names when transliteration is required."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "資料集",
+   "not 數據集"
+  ],
+  [
+   "benchmark",
+   "基準測試",
+   ""
+  ],
+  [
+   "baseline",
+   "基準模型",
+   "or 方法"
+  ],
+  [
+   "ablation study",
+   "消融實驗",
+   "or 消融研究"
+  ],
+  [
+   "fine-tuning",
+   "微調",
+   ""
+  ],
+  [
+   "pre-training",
+   "預訓練",
+   ""
+  ],
+  [
+   "embedding",
+   "嵌入",
+   "or 詞嵌入"
+  ],
+  [
+   "attention",
+   "注意力機制",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "特徵圖",
+   ""
+  ],
+  [
+   "backbone",
+   "主幹網路",
+   "or 骨幹網路"
+  ],
+  [
+   "state-of-the-art",
+   "最先進",
+   "SOTA"
+  ],
+  [
+   "robust",
+   "強健",
+   "or 穩健; not 魯棒",
+   false
+  ],
+  [
+   "accuracy",
+   "準確率",
+   ""
+  ],
+  [
+   "precision",
+   "精確率",
+   "vs 召回率"
+  ],
+  [
+   "convolution",
+   "捲積",
+   ""
+  ],
+  [
+   "loss function",
+   "損失函數",
+   ""
+  ],
+  [
+   "overfitting",
+   "過度擬合",
+   ""
+  ],
+  [
+   "inference",
+   "推論",
+   "not 推理"
+  ],
+  [
+   "token",
+   "詞元",
+   ""
+  ],
+  [
+   "encoder",
+   "編碼器",
+   ""
+  ],
+  [
+   "decoder",
+   "解碼器",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u4e00-\\u9fff][,;:?!]|[\\u4e00-\\u9fff]\\.(?!\\.)",
+   "msg": "use full-width Chinese punctuation"
+  },
+  {
+   "re": "[“”‘’]",
+   "msg": "use corner brackets 「」/『』 instead of curly quotes"
+  },
+  {
+   "re": "[\\u4e00-\\u9fff][A-Za-z]|[A-Za-z][\\u4e00-\\u9fff]",
+   "msg": "insert a space between Han characters and Latin letters"
+  },
+  {
+   "re": "。\\s*$",
+   "msg": "no trailing period on headings",
+   "kinds": [
+    "heading"
+   ]
+  }
+ ]
 }

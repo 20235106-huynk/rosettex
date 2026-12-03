@@ -26,8 +26,6 @@
   "Keep model, dataset, benchmark, and software names (Transformer, ResNet, ImageNet, PyTorch) and standard abbreviations (NLP, GPU, BLEU) in English without Vietnamese phonetic spelling.",
   "On first mention of a technical term whose Vietnamese translation may be unfamiliar, add the English term in parentheses once (e.g. \"nghiên cứu cắt bỏ (ablation study)\"), then use one consistent Vietnamese term throughout.",
   "Write foreign person names in their original Latin form (e.g. \"Vaswani et al.\", \"Fourier\") instead of hyphenated Vietnamese transliterations.",
-  "Preferred terms: dataset → tập dữ liệu; benchmark → bộ chuẩn đánh giá; baseline → mô hình cơ sở; ablation study → nghiên cứu cắt bỏ; fine-tuning → tinh chỉnh; pre-training → tiền huấn luyện; embedding → biểu diễn nhúng; attention → chú ý; feature map → bản đồ đặc trưng; backbone → mạng xương sống.",
-  "Preferred terms (cont.): state-of-the-art → tiên tiến nhất; robust → bền vững; accuracy → độ chính xác; precision → độ chuẩn xác (not \"độ chính xác\"); convolution → tích chập; loss function → hàm mất mát; overfitting → quá khớp; inference → suy luận; token → token; encoder/decoder → bộ mã hóa/giải mã.",
   "Avoid English→Vietnamese scientific traps: \"evidence\" → \"bằng chứng\" (not \"hiển nhiên\"), \"actual\" → \"thực tế\" (not \"hiện tại\"), \"consistent\" → \"nhất quán\", \"novel\" → \"mới\", \"argument\" → \"đối số/lập luận\", \"regularization\" → \"chính quy hóa\".",
   "Use standard Vietnamese spacing: no space before \",\", \".\", \";\", \":\", \"?\", \"!\", one space after; keep quotes (\"...\") and parentheses tight to inner text, with periods outside closing quotes unless quoting a full sentence.",
   "Use en-dash (\"–\") without spaces for numeric ranges (\"8–16\") and em-dash (\"—\") with spaces for parenthetical breaks; after a colon inside a sentence or title, keep the next word lowercase unless it is a proper noun or acronym.",
@@ -84,5 +82,135 @@
  },
  "babel_aliases": [
   "vietnam"
+ ],
+ "terms": [
+  [
+   "dataset",
+   "tập dữ liệu",
+   ""
+  ],
+  [
+   "benchmark",
+   "bộ chuẩn đánh giá",
+   ""
+  ],
+  [
+   "baseline",
+   "mô hình cơ sở",
+   ""
+  ],
+  [
+   "ablation study",
+   "nghiên cứu cắt bỏ",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "tinh chỉnh",
+   ""
+  ],
+  [
+   "pre-training",
+   "tiền huấn luyện",
+   ""
+  ],
+  [
+   "embedding",
+   "biểu diễn nhúng",
+   ""
+  ],
+  [
+   "attention",
+   "chú ý",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "bản đồ đặc trưng",
+   ""
+  ],
+  [
+   "backbone",
+   "mạng xương sống",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "tiên tiến nhất",
+   ""
+  ],
+  [
+   "robust",
+   "bền vững",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "độ chính xác",
+   ""
+  ],
+  [
+   "precision",
+   "độ chuẩn xác",
+   "not độ chính xác"
+  ],
+  [
+   "convolution",
+   "tích chập",
+   ""
+  ],
+  [
+   "loss function",
+   "hàm mất mát",
+   ""
+  ],
+  [
+   "overfitting",
+   "quá khớp",
+   ""
+  ],
+  [
+   "inference",
+   "suy luận",
+   ""
+  ],
+  [
+   "token",
+   "=",
+   ""
+  ],
+  [
+   "encoder",
+   "bộ mã hóa",
+   ""
+  ],
+  [
+   "decoder",
+   "bộ giải mã",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "(?<=\\S) [,.;:?!]",
+   "msg": "no space before punctuation"
+  },
+  {
+   "re": "\\( | \\)",
+   "msg": "no space inside parentheses"
+  },
+  {
+   "re": "\\b(?:nhé|ạ)\\b",
+   "msg": "avoid spoken particles in academic prose"
+  },
+  {
+   "re": "\\.\\s*$",
+   "msg": "no trailing period on headings",
+   "kinds": [
+    "heading"
+   ]
+  }
  ]
 }

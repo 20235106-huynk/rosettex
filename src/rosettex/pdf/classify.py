@@ -85,6 +85,10 @@ _KEYWORDS_START_RE = re.compile(
     r"^\s*(?:Index\s+Terms|Key\s*words?|CCS\s+Concepts|MSC|Subject\s+areas?|PACS)\s*[:.\-–—]?",
     re.I,
 )
+_KEYWORDS_HEAD_RE = re.compile(
+    r"^\s*(?:Index\s+Terms|Key\s*words?)\s*(?:\d|[*∗†‡§])?\s*$",
+    re.I,
+)
 _VENUE_BADGE_RE = re.compile(
     r"^\s*(?:RESEARCH\s+ARTICLE|ORIGINAL\s+ARTICLE|REVIEW\s+ARTICLE|OPEN\s+ACCESS|"
     r"ARTICLE|LETTER|REPORT|COMMUNICATION|SHORT\s+PAPER|BRIEF\s+REPORT|TECHNICAL\s+NOTE|"
@@ -3500,7 +3504,7 @@ def classify(
                 and not _NON_HEAD_RE.match(txt)
                 and not _BULLET_START_RE.match(txt)
                 and not _FRONT_HINT_RE.search(txt)
-                and not _KEYWORDS_START_RE.match(txt)
+                and (not _KEYWORDS_START_RE.match(txt) or bool(_KEYWORDS_HEAD_RE.match(txt)))
                 and not _AUTHOR_INIT_RE.match(txt)
                 and not txt.startswith("[")
                 and (
@@ -3691,12 +3695,15 @@ def classify(
                 b["kind"] = "front_matter"
                 b["confidence"] = 0.93
             # Page-0 front-matter hints / sidebar metadata / copyright / keywords
-            elif _KEYWORDS_START_RE.match(t) or (
-                _FRONT_HINT_RE.search(t)
-                and (
-                    b["size"] <= 0.96 * body_size
-                    or _y_top_frac(b["bbox"][3], p0) >= 0.72
-                    or (b["bbox"][2] - b["bbox"][0]) < 0.32 * p0["width"]
+            elif (
+                (_KEYWORDS_START_RE.match(t) and not _KEYWORDS_HEAD_RE.match(t))
+                or (
+                    _FRONT_HINT_RE.search(t)
+                    and (
+                        b["size"] <= 0.96 * body_size
+                        or _y_top_frac(b["bbox"][3], p0) >= 0.72
+                        or (b["bbox"][2] - b["bbox"][0]) < 0.32 * p0["width"]
+                    )
                 )
             ):
                 b["kind"] = "front_matter"
@@ -3711,9 +3718,13 @@ def classify(
                 b["kind"] = "front_matter"
                 b["confidence"] = 0.90
 
-    # Key words / Index Terms on page 0 or 1 -> front_matter
+    # Key words / Index Terms on page 0 or 1 -> front_matter (standalone "Keywords" heading stays heading/translated)
     for b in blocks:
-        if b["page"] <= 1 and b["kind"] in ("paragraph", "heading") and _KEYWORDS_START_RE.match(b["text"].strip()):
+        t_kw = b["text"].strip()
+        if b["page"] <= 1 and _KEYWORDS_HEAD_RE.match(t_kw) and len(b["lines"]) == 1:
+            b["kind"] = "heading"
+            b["confidence"] = 0.95
+        elif b["page"] <= 1 and b["kind"] in ("paragraph", "heading") and _KEYWORDS_START_RE.match(t_kw):
             b["kind"] = "front_matter"
             b["confidence"] = 0.95
 

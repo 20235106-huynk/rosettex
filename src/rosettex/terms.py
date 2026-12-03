@@ -236,7 +236,31 @@ def candidates(segs: list[Segment], src_lang: dict, limit: int = 40) -> list[str
     return [term for _, term in scored[:limit]]
 
 
-def write_terms(work: Path, term_candidates: list[str]) -> None:
+def _matched_seeds(
+    seed_terms: list[list] | list[tuple] | None,
+    segs: list[Segment] | None,
+) -> list[tuple[str, str, str]]:
+    if not seed_terms or not segs:
+        return []
+    src_low = "\n".join(s.text.lower() for s in segs)
+    matched: list[tuple[str, str, str]] = []
+    for entry in seed_terms:
+        if len(entry) >= 4 and entry[3] is False:
+            continue
+        term, tr, note = entry[0], entry[1], entry[2]
+        pat = re.compile(rf"(?<![\w-]){re.escape(term.lower())}(?![\w-])")
+        if pat.search(src_low):
+            full_note = f"seed; {note}" if note else "seed"
+            matched.append((term, tr, full_note))
+    return matched
+
+
+def write_terms(
+    work: Path,
+    term_candidates: list[str],
+    seed_terms: list[list] | list[tuple] | None = None,
+    segs: list[Segment] | None = None,
+) -> None:
     """Write terms.md with field header, Terms table, and empty Expressions table (read_terms-compatible)."""
     p = Path(work) / "terms.md"
     if p.exists():
@@ -252,8 +276,13 @@ def write_terms(work: Path, term_candidates: list[str]) -> None:
         "| term | translation | note |",
         "|---|---|---|",
     ]
+    seeded = _matched_seeds(seed_terms, segs)
+    seeded_low = {term.lower() for term, _, _ in seeded}
+    for term, tr, note in seeded:
+        lines.append(f"| {term} | {tr} | {note} |")
     for c in term_candidates:
-        lines.append(f"| {c} |  |  |")
+        if c.lower() not in seeded_low:
+            lines.append(f"| {c} |  |  |")
     lines.extend(
         [
             "",

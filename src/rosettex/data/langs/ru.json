@@ -20,8 +20,6 @@
   "Preserve hedging and claim strength: \"may\" → \"может\", \"suggests\" → \"свидетельствует о\", statistical \"significant\" → \"статистически значимый\" (use \"существенный\" otherwise), \"state-of-the-art\" → \"передовой (SOTA)\".",
   "Translate technical terms into established Russian equivalents (\"нейронная сеть\", \"набор данных\"); keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, PyTorch, Vaswani et al.).",
   "On first mention of a translated term that may be ambiguous, give the English term in parentheses once (e.g. \"абляционное исследование (ablation study)\"), then use one consistent Russian term throughout the paper.",
-  "Preferred terms: dataset → набор данных (not \"датасет\"); benchmark → эталонный тест; baseline → базовый метод; ablation study → абляционное исследование; fine-tuning → дообучение; pre-training → предобучение; embedding → векторное представление; attention → механизм внимания; feature map → карта признаков; backbone → базовая сеть.",
-  "Preferred terms (cont.): state-of-the-art → передовой (SOTA); robust → устойчивый; accuracy → общая точность; precision → точность (vs \"полнота\"); convolution → свёртка; loss function → функция потерь; overfitting → переобучение; inference → инференс/вывод; token → токен; encoder/decoder → кодировщик/декодировщик.",
   "Avoid Russian false friends: \"actual\" → \"фактический\" (not \"актуальный\"), \"accurate\" → \"точный\" (not \"аккуратный\"), \"data\" → \"данные\" (not \"дата\"), \"evidence\" → \"доказательства\" (not \"очевидность\"), \"consistent\" → \"согласованный\", \"decade\" → \"десятилетие\".",
   "Use French guillemets («...») for outer quotes and German quotes („...“) for nested quotes, placing sentence-final periods outside closing quotes; never use straight ASCII quotes (\"...\") in Russian prose.",
   "Use em-dash (\"—\") with spaces on both sides for clause/predicate breaks, en-dash (\"–\") without spaces for numeric ranges (\"5–10\"), and hyphen (\"-\") without spaces in compounds; place commas before \"что\", \"который\", \"где\", \"так как\", and \"однако\".",
@@ -56,5 +54,132 @@
  },
  "babel_aliases": [
   "russianb"
+ ],
+ "terms": [
+  [
+   "dataset",
+   "набор данных",
+   "not датасет"
+  ],
+  [
+   "benchmark",
+   "эталонный тест",
+   ""
+  ],
+  [
+   "baseline",
+   "базовый метод",
+   ""
+  ],
+  [
+   "ablation study",
+   "абляционное исследование",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "дообучение",
+   ""
+  ],
+  [
+   "pre-training",
+   "предобучение",
+   ""
+  ],
+  [
+   "embedding",
+   "векторное представление",
+   ""
+  ],
+  [
+   "attention",
+   "механизм внимания",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "карта признаков",
+   ""
+  ],
+  [
+   "backbone",
+   "базовая сеть",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "передовой",
+   "SOTA"
+  ],
+  [
+   "robust",
+   "устойчивый",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "общая точность",
+   ""
+  ],
+  [
+   "precision",
+   "точность",
+   "vs полнота"
+  ],
+  [
+   "convolution",
+   "свёртка",
+   ""
+  ],
+  [
+   "loss function",
+   "функция потерь",
+   ""
+  ],
+  [
+   "overfitting",
+   "переобучение",
+   ""
+  ],
+  [
+   "inference",
+   "инференс",
+   "or вывод"
+  ],
+  [
+   "token",
+   "токен",
+   ""
+  ],
+  [
+   "encoder",
+   "кодировщик",
+   ""
+  ],
+  [
+   "decoder",
+   "декодировщик",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use guillemets «...» instead of straight quotes"
+  },
+  {
+   "re": " - ",
+   "msg": "use em-dash ' — ' instead of spaced hyphen"
+  },
+  {
+   "re": "(?<!\\w)(?:млн|млрд|трлн)\\.",
+   "msg": "no period after contracted abbreviations млн/млрд/трлн"
+  },
+  {
+   "re": "(?<=\\d)%",
+   "msg": "insert a space before '%'"
+  }
  ]
 }

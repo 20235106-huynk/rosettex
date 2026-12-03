@@ -21,8 +21,6 @@
   "Preserve hedging and claim strength: \"may\" → \"peut/pourrait\", \"suggests\" → \"suggère\", statistical \"significant\" → \"statistiquement significatif\" (use \"notable/marqué\" otherwise), \"state-of-the-art\" → \"à l'état de l'art\".",
   "Use established French scientific terminology following FranceTerme and OQLF (\"apprentissage automatique\", \"jeu de données\") over raw English borrowings; keep model, dataset, benchmark, and software names (Transformer, ImageNet, PyTorch) unchanged.",
   "On first mention of a translated term that may be unfamiliar to readers, add the English term in parentheses once (e.g. \"étude d'ablation (*ablation study*)\") and use one consistent French term throughout the paper.",
-  "Preferred terms: dataset → jeu de données (not \"dataset\"); benchmark → banc d'essai; baseline → modèle de référence; ablation study → étude d'ablation; fine-tuning → réglage fin; pre-training → préentraînement; embedding → plongement; attention → attention; feature map → carte de caractéristiques; backbone → réseau dorsal.",
-  "Preferred terms (cont.): state-of-the-art → état de l'art; robust → robuste; accuracy → exactitude; precision → précision (contrast with \"rappel\"); convolution → convolution; loss function → fonction de perte; overfitting → surapprentissage; inference → inférence; token → jeton; encoder/decoder → encodeur/décodeur.",
   "Avoid French false friends: \"actually\" → \"en fait\" (not \"actuellement\"), \"eventually\" → \"finalement/à terme\" (not \"éventuellement\"), \"evidence\" → \"preuve\" (not \"évidence\"), \"data\" → \"données\" (plural), \"consistent\" → \"cohérent\", \"library\" → \"bibliothèque\".",
   "Put a space before double punctuation (\":\", \";\", \"?\", \"!\") and inside French guillemets (\"« ... »\"), and no space before \",\" or \".\"; use double quotes (\"...\") only for nested quotes inside guillemets.",
   "Place sentence-final punctuation outside closing guillemets unless the quote is a complete standalone sentence; use en-dash (\"–\") without spaces for numeric ranges (\"8–16\") and em-dash (\"—\") or parentheses for parenthetical clauses.",
@@ -76,5 +74,132 @@
   "frenchb",
   "acadian",
   "canadien"
+ ],
+ "terms": [
+  [
+   "dataset",
+   "jeu de données",
+   "not dataset"
+  ],
+  [
+   "benchmark",
+   "banc d'essai",
+   ""
+  ],
+  [
+   "baseline",
+   "modèle de référence",
+   ""
+  ],
+  [
+   "ablation study",
+   "étude d'ablation",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "réglage fin",
+   ""
+  ],
+  [
+   "pre-training",
+   "préentraînement",
+   ""
+  ],
+  [
+   "embedding",
+   "plongement",
+   ""
+  ],
+  [
+   "attention",
+   "attention",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "carte de caractéristiques",
+   ""
+  ],
+  [
+   "backbone",
+   "réseau dorsal",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "état de l'art",
+   ""
+  ],
+  [
+   "robust",
+   "robuste",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "exactitude",
+   ""
+  ],
+  [
+   "precision",
+   "précision",
+   "contrast with rappel"
+  ],
+  [
+   "convolution",
+   "convolution",
+   ""
+  ],
+  [
+   "loss function",
+   "fonction de perte",
+   ""
+  ],
+  [
+   "overfitting",
+   "surapprentissage",
+   ""
+  ],
+  [
+   "inference",
+   "inférence",
+   ""
+  ],
+  [
+   "token",
+   "jeton",
+   ""
+  ],
+  [
+   "encoder",
+   "encodeur",
+   ""
+  ],
+  [
+   "decoder",
+   "décodeur",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "(?<=[a-zà-öø-ÿ0-9»\\)])(?:[;?!]|:(?=\\s|$))",
+   "msg": "insert a space before ':', ';', '?', or '!'"
+  },
+  {
+   "re": "(?<=\\d)%",
+   "msg": "insert a space before '%'"
+  },
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use French guillemets « ... » instead of straight quotes"
+  },
+  {
+   "re": "\\b\\d+(?:[.,]\\d+)?\\s?(?:kgs|kms|cms|mms)\\b",
+   "msg": "SI unit symbols do not take plural '-s'"
+  }
  ]
 }

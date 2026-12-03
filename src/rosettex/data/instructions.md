@@ -3,6 +3,7 @@ Translation loop in {work}:
 2. Fill {work}/terms.md: set `field:` first (from title + abstract), fill key Terms, and add any figurative/field-specific expressions you meet to Expressions.
 3. Append answers (`sNNNN <translation>`) to {work}/out/NN.txt.
 4. Run `rosettex check {work}` until ok, then `rosettex build {work} --out <file.pdf>`.
+   (If using subagents for ≥ 2 sheets: fill `terms.md` first, give each subagent one `read/NN.md` → `out/NN.txt`, read-only `terms.md`, and these instructions; subagents may run `rosettex check {work} --file out/NN.txt`, then you run `check` and `build`.)
 
 Translation rules:
 - Placeholders (`⟦mN⟧`, `⟦rN⟧`, `⟦cN⟧`, `⟦sN⟧`, `⟦lN⟧`): keep each once; move freely. Keep `⟦bN⟧…⟦/bN⟧` ordered, nested, non-empty. Never copy `  ~ …` legends.
@@ -10,7 +11,8 @@ Translation rules:
 - Corrections: append a new `sNNNN <translation>` line to `out/*.txt` (later line wins; never rewrite whole files).
 - Numbers/dates: keep exact values; write them in the {lang} locale (decimal and thousands separators, date order).
 - Field & meaning: decide `field:` first. Translate by meaning in that field, never word for word. Render idioms, metaphors and figurative jargon with an equivalent expression in {lang} (e.g. "the workhorse of NLP" means the dominant/main model family, not a literal draft animal); prefer the field's established terms in {lang} over calques.
-- Terms & Expressions: in `terms.md`, `=` keeps a term unchanged, empty rows are ignored, and `check` enforces every filled row across both Terms and Expressions.
+- Terms & Expressions: in `terms.md`, `=` keeps a term unchanged, empty rows are ignored, and `check` enforces every filled row across both Terms and Expressions. Rows marked `seed` are defaults for ML/CS papers; after setting `field:`, change or clear (empty the translation cell) any `seed` row that does not fit this paper's field.
+- Style warnings: `style` warnings flag likely breaches of the language rules; fix the real ones (append a corrected line), ignore false positives.
 - PDF route (when `route: "pdf"`):
   - Formula without a placeholder: copy it verbatim (rosettex wraps it automatically).
   - Flagged placeholder `⟦mN?⟧`: drop `⟦mN?⟧` and translate it only when its preview in the `~` legend is clearly an ordinary word of the sentence; when unsure (e.g. `ETmiss`, `mmin`), keep `⟦mN⟧`.

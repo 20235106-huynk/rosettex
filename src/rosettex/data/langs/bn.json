@@ -19,8 +19,6 @@
   "Preserve exact claim strength and hedging: \"may\" → \"পারে/সম্ভবত\", \"suggests\" → \"ইঙ্গিত করে\", \"significantly\" (stats) → \"পরিসংখ্যানগতভাবে তাৎপর্যপূর্ণভাবে\" (vs \"উল্লেখযোগ্যভাবে\" for large), \"state-of-the-art\" → \"সর্বাধুনিক/বর্তমান সেরা\".",
   "Follow Bangla Academy and Paschimbanga Bangla Akademi glossaries (পরিভাষা) for established scientific terms; use one consistent Bengali equivalent per concept throughout the paper and avoid archaic Sanskrit coinages where accepted loanwords prevail.",
   "Add the English term in parentheses on first mention only when a translated term may be unclear (\"স্ব-মনোযোগ (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\", \"ImageNet\").",
-  "Preferred terms (1/2): dataset → ডেটাসেট/উপাত্ত-সমষ্টি; benchmark → মানদণ্ড/বেঞ্চমার্ক; baseline → ভিত্তি মডেল/ভিত্তিরেখা; ablation study → বিয়োজন পরীক্ষা/অ্যাবলেশন অধ্যয়ন; fine-tuning → সূক্ষ্ম-সমন্বয় (ফাইন-টিউনিং); pre-training → প্রাক-প্রশিক্ষণ; embedding → এম্বেডিং; attention → মনোযোগ; feature map → বৈশিষ্ট্য মানচিত্র; backbone → মূল নেটওয়ার্ক (not মেরুদণ্ড).",
-  "Preferred terms (2/2): robust → সুদৃঢ়/স্থিতিশীল; accuracy → নির্ভুলতা; precision → যথার্থতা/সূক্ষ্মতা; recall → প্রত্যাহ্বান/রিকল; convolution → কনভোলিউশন/সংবর্তন; loss function → ক্ষতি অপেক্ষক/লস ফাংশন; overfitting → অতি-সমন্বয় (ওভারফিটিং); inference → অনুমান/ইনফারেন্স; token → টোকেন; encoder/decoder → এনকোডার/ডিকোডার.",
   "Avoid scientific false friends: \"significant\" (stats) → \"তাৎপর্যপূর্ণ\" (not \"গুরুত্বপূর্ণ\"); \"argument\" (math/code) → \"আর্গুমেন্ট/চলক\" (not \"তর্ক\"); \"solution\" (chem vs math) → \"দ্রবণ\" vs \"সমাধান\"; \"field\" (physics/CS) → \"ক্ষেত্র\" (not \"মাঠ\"); \"bias\" (ML) → \"বায়াস/পক্ষপাত\" (not social prejudice in weights).",
   "End declarative sentences with the Bengali dari (\"।\", U+0964) attached to the preceding word with no leading space; follow \",\", \";\", \":\", \"?\" with a single space, and never use ASCII \".\" for Bengali sentence ends.",
   "Enclose direct quotations and newly introduced terms in double quotation marks (\"“...”\") with no inner spaces, placing sentence-ending \"।\" outside unless it belongs to the quote.",
@@ -33,5 +31,129 @@
   "Follow Bangla Academy Pramita spelling for non-tatsama and loanwords: use short vowels (\"ি\", \"ু\") and dental \"ন\"/\"স\" instead of \"ী\", \"ূ\", \"ণ\", \"ষ\" (\"একাডেমি\", \"শ্রেণি\", \"রিপ্রেজেন্টেশন\"), and use \"ং\" at word end (\"বাংলা\", \"রং\").",
   "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Bengali characters with a single space, attach Bengali case endings and enclitics to Latin tokens or numbers with a hyphen (\"ViT-এর\", \"ResNet-এ\", \"1-এ\"), and transliterate author names with Latin surname on first mention (\"হে (He) এবং অন্যান্য\")."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "ডেটাসেট",
+   "or উপাত্ত-সমষ্টি"
+  ],
+  [
+   "benchmark",
+   "মানদণ্ড",
+   "or বেঞ্চমার্ক"
+  ],
+  [
+   "baseline",
+   "ভিত্তি মডেল",
+   "or ভিত্তিরেখা"
+  ],
+  [
+   "ablation study",
+   "বিয়োজন পরীক্ষা",
+   "or অ্যাবলেশন অধ্যয়ন"
+  ],
+  [
+   "fine-tuning",
+   "সূক্ষ্ম-সমন্বয়",
+   "ফাইন-টিউনিং"
+  ],
+  [
+   "pre-training",
+   "প্রাক-প্রশিক্ষণ",
+   ""
+  ],
+  [
+   "embedding",
+   "এম্বেডিং",
+   ""
+  ],
+  [
+   "attention",
+   "মনোযোগ",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "বৈশিষ্ট্য মানচিত্র",
+   ""
+  ],
+  [
+   "backbone",
+   "মূল নেটওয়ার্ক",
+   "not মেরুদণ্ড"
+  ],
+  [
+   "robust",
+   "সুদৃঢ়",
+   "or স্থিতিশীল",
+   false
+  ],
+  [
+   "accuracy",
+   "নির্ভুলতা",
+   ""
+  ],
+  [
+   "precision",
+   "যথার্থতা",
+   "or সূক্ষ্মতা"
+  ],
+  [
+   "recall",
+   "প্রত্যাহ্বান",
+   "or রিকল",
+   false
+  ],
+  [
+   "convolution",
+   "কনভোলিউশন",
+   "or সংবর্তন"
+  ],
+  [
+   "loss function",
+   "ক্ষতি অপেক্ষক",
+   "or লস ফাংশন"
+  ],
+  [
+   "overfitting",
+   "অতি-সমন্বয়",
+   "ওভারফিটিং"
+  ],
+  [
+   "inference",
+   "অনুমান",
+   "or ইনফারেন্স"
+  ],
+  [
+   "token",
+   "টোকেন",
+   ""
+  ],
+  [
+   "encoder",
+   "এনকোডার",
+   ""
+  ],
+  [
+   "decoder",
+   "ডিকোডার",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u0980-\\u09e3]\\.(?!\\.)",
+   "msg": "use dari (।) instead of ASCII period"
+  },
+  {
+   "re": " [।,;:?]",
+   "msg": "no space before punctuation"
+  },
+  {
+   "re": "[\\u0980-\\u09e3][A-Za-z0-9]|[A-Za-z][\\u0980-\\u09e3]",
+   "msg": "insert a space between Bengali and Latin letters or digits"
+  }
+ ]
 }

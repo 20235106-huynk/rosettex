@@ -31,8 +31,6 @@
   "Split overly nested English sentences (>35 words) into two clear Gujarati sentences, and preserve hedging and claim strength exactly: may → શકે છે, significantly → નોંધપાત્ર રીતે, state-of-the-art → અત્યાધુનિક.",
   "Follow Gujarat University Granth Nirman Board and CSTT glossaries for established science terms; transliterate modern ML terms when no standard coinage exists, avoiding ad-hoc Sanskritizations.",
   "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Gujarati term in English (...) on first mention only (e.g., વિલોપન અભ્યાસ (ablation study)), using one term per concept.",
-  "Preferred terms: dataset → ડેટાસેટ; benchmark → બેન્ચમાર્ક; baseline → બેઝલાઇન (not આધારરેખા); ablation study → વિલોપન અભ્યાસ; fine-tuning → ફાઇન-ટ્યુનિંગ; pre-training → પૂર્વ-તાલીમ; embedding → એમ્બેડિંગ; attention → ધ્યાન (self-attention → સ્વ-ધ્યાન); feature map → ફીચર મેપ; backbone → બેકબોન.",
-  "Preferred terms: state-of-the-art → અત્યાધુનિક; robust → મજબૂત (not સશક્ત); accuracy → ચોકસાઈ; precision → પરિશુદ્ધતા; significant (statistical) → આંકડાકીય રીતે નોંધપાત્ર; convolution → કોન્વોલ્યુશન; loss function → લોસ ફંક્શન; overfitting → ઓવરફિટિંગ; inference → અનુમાન; token → ટોકન; encoder/decoder → એન્કોડર/ડિકોડર.",
   "Avoid false friends: \"significant\" (statistical) → આંકડાકીય રીતે નોંધપાત્ર (not મહત્વપૂર્ણ); \"precision\" → પરિશુદ્ધતા (not ચોકસાઈ); \"inference\" → અનુમાન (not નિષ્કર્ષ); \"scale\" → માપક્રમ (not ભીંગડું); \"layer\" → સ્તર (not પડ).",
   "Translate domain polysemes by sense: \"train\" (model) → તાલીમ આપવી; \"weight\" (parameter) → ભાર/વેઇટ (not વજન); \"bias\" → પૂર્વગ્રહ/બાયસ; \"current\" (electrical) → વિદ્યુત પ્રવાહ (not વર્તમાન); \"solution\" (chem/math) → દ્રાવણ/ઉકેલ.",
   "Use Western punctuation (., ; : ? !) with no space before and one space after, never Devanagari danda (। or ॥); use a colon in subtitles as \"શીર્ષક: ઉપશીર્ષક\".",
@@ -46,5 +44,138 @@
   "Write Gujarati headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions); keep Latin proper names in their original capitalization.",
   "Use precomposed Unicode vowels (આ, એ, ઓ) and standard Sartha spelling with correct anusvara (ં) and conjuncts, avoiding stray zero-width chars; attach Gujarati case suffixes after Latin words with a hyphen (ImageNet-1K-પર)."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "ડેટાસેટ",
+   ""
+  ],
+  [
+   "benchmark",
+   "બેન્ચમાર્ક",
+   ""
+  ],
+  [
+   "baseline",
+   "બેઝલાઇન",
+   "not આધારરેખા"
+  ],
+  [
+   "ablation study",
+   "વિલોપન અભ્યાસ",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "ફાઇન-ટ્યુનિંગ",
+   ""
+  ],
+  [
+   "pre-training",
+   "પૂર્વ-તાલીમ",
+   ""
+  ],
+  [
+   "embedding",
+   "એમ્બેડિંગ",
+   ""
+  ],
+  [
+   "attention",
+   "ધ્યાન",
+   "self-attention → સ્વ-ધ્યાન",
+   false
+  ],
+  [
+   "feature map",
+   "ફીચર મેપ",
+   ""
+  ],
+  [
+   "backbone",
+   "બેકબોન",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "અત્યાધુનિક",
+   ""
+  ],
+  [
+   "robust",
+   "મજબૂત",
+   "not સશક્ત",
+   false
+  ],
+  [
+   "accuracy",
+   "ચોકસાઈ",
+   ""
+  ],
+  [
+   "precision",
+   "પરિશુદ્ધતા",
+   ""
+  ],
+  [
+   "significant",
+   "આંકડાકીય રીતે નોંધપાત્ર",
+   "statistical",
+   false
+  ],
+  [
+   "convolution",
+   "કોન્વોલ્યુશન",
+   ""
+  ],
+  [
+   "loss function",
+   "લોસ ફંક્શન",
+   ""
+  ],
+  [
+   "overfitting",
+   "ઓવરફિટિંગ",
+   ""
+  ],
+  [
+   "inference",
+   "અનુમાન",
+   ""
+  ],
+  [
+   "token",
+   "ટોકન",
+   ""
+  ],
+  [
+   "encoder",
+   "એન્કોડર",
+   ""
+  ],
+  [
+   "decoder",
+   "ડિકોડર",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[।॥]",
+   "msg": "use ASCII period '.' instead of Devanagari danda"
+  },
+  {
+   "re": "\\u0a85[\\u0abe\\u0ac7\\u0ac8\\u0acb\\u0acc]|\\u0a8f\\u0ac7",
+   "msg": "use precomposed Gujarati vowel character"
+  },
+  {
+   "re": " [.,;:?!]|\\( | \\)",
+   "msg": "no space before punctuation or inside parentheses"
+  },
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use curly quotes “…” instead of straight quotes"
+  }
+ ]
 }

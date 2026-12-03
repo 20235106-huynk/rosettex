@@ -19,8 +19,6 @@
   "Keep hedging and claim strength exact: \"may\" → \"ممکن است\", \"suggests\" → \"نشان می‌دهد/حاکی از آن است\", \"significantly\" (stats) → \"به‌طور معنادار\" (vs \"به‌طور چشمگیر\" for large), \"state-of-the-art\" → \"پیشروترین/بهترین عملکرد کنونی\".",
   "Follow Academy of Persian Language and Literature (فرهنگستان) approved terms where widely adopted in CS/science; use one consistent Persian equivalent per concept across the entire paper.",
   "Translate established scientific terms into Persian and put the English term in parentheses on first mention only (\"خودتوجهی (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\"، \"ImageNet\").",
-  "Preferred terms (1/2): dataset → مجموعه‌داده; benchmark → معیار ارزیابی/بنچمارک; baseline → مدل پایه/خط مبنا; ablation study → مطالعهٔ حذف/آزمایش جداسازی; fine-tuning → تنظیم دقیق; pre-training → پیش‌آموزش; embedding → تعبیه/نگاشت برداری; attention → توجه; feature map → نقشهٔ ویژگی; backbone → شبکهٔ پایه (not ستون فقرات).",
-  "Preferred terms (2/2): robust → مقاوم/استوار (not قوی); accuracy → دقت; precision → صحت/دقت مثبت; recall → بازخوانی; convolution → پیچش/کانولوشن; loss function → تابع زیان; overfitting → بیش‌برازش; inference → استنتاج; token → توکن/نشانه; encoder/decoder → رمزگذار/رمزگشا.",
   "Avoid scientific false friends: \"significant\" (stats) → \"معنادار\" (not \"مهم\"); \"argument\" (math/code) → \"آرگومان/شناسه\" (not \"استدلال\"); \"bias\" (ML) → \"بایاس/سوگیری\"; \"sample\" → \"نمونه\" (not \"مدل\"); \"regularization\" → \"منظم‌سازی\" (not \"قانونمندسازی\").",
   "Use Persian comma (\"،\"), semicolon (\"؛\"), and question mark (\"؟\") attached directly to the preceding word with one following space; never use ASCII \",\", \";\", \"?\" in Persian prose.",
   "Enclose quotations and newly introduced terms in guillemets (\"«...»\") with no inner spaces, placing sentence-ending punctuation outside (\"آن را «پنجرهٔ جابه‌جاشده» می‌نامیم.\").",
@@ -33,5 +31,133 @@
   "Use ZWNJ (\"U+200C\", نیم‌فاصله)—never a full space or direct join—for verbal prefixes (\"می‌شود\"، \"نمی‌کند\"), plural suffix (\"لایه‌ها\"), comparatives (\"بهتر\"، \"سریع‌تر\"، \"بالاترین\"), and compound words (\"چندمقیاسی\"، \"بیش‌برازش\").",
   "Use Persian \"ی\" (\"U+06CC\") and \"ک\" (\"U+06A9\")—never Arabic \"ي\"/\"ك\"—mark ezafe on silent-he words with \"هٔ\" (\"مجموعهٔ داده‌ها\"، \"شبکهٔ عصبی\"), separate Latin tokens from Persian letters with a space, and transliterate author names with Latin surname on first mention (\"هه (He) و همکاران\")."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "مجموعه‌داده",
+   ""
+  ],
+  [
+   "benchmark",
+   "معیار ارزیابی",
+   "or بنچمارک"
+  ],
+  [
+   "baseline",
+   "مدل پایه",
+   "or خط مبنا"
+  ],
+  [
+   "ablation study",
+   "مطالعهٔ حذف",
+   "or آزمایش جداسازی"
+  ],
+  [
+   "fine-tuning",
+   "تنظیم دقیق",
+   ""
+  ],
+  [
+   "pre-training",
+   "پیش‌آموزش",
+   ""
+  ],
+  [
+   "embedding",
+   "تعبیه",
+   "or نگاشت برداری"
+  ],
+  [
+   "attention",
+   "توجه",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "نقشهٔ ویژگی",
+   ""
+  ],
+  [
+   "backbone",
+   "شبکهٔ پایه",
+   "not ستون فقرات"
+  ],
+  [
+   "robust",
+   "مقاوم",
+   "or استوار; not قوی",
+   false
+  ],
+  [
+   "accuracy",
+   "دقت",
+   ""
+  ],
+  [
+   "precision",
+   "صحت",
+   "or دقت مثبت"
+  ],
+  [
+   "recall",
+   "بازخوانی",
+   "",
+   false
+  ],
+  [
+   "convolution",
+   "پیچش",
+   "or کانولوشن"
+  ],
+  [
+   "loss function",
+   "تابع زیان",
+   ""
+  ],
+  [
+   "overfitting",
+   "بیش‌برازش",
+   ""
+  ],
+  [
+   "inference",
+   "استنتاج",
+   ""
+  ],
+  [
+   "token",
+   "توکن",
+   "or نشانه"
+  ],
+  [
+   "encoder",
+   "رمزگذار",
+   ""
+  ],
+  [
+   "decoder",
+   "رمزگشا",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "(?<![\\u0600-\\u06ff])ن?می [\\u0621-\\u06cc]|[\\u0621-\\u06cc] (?:ها|های|هایی|تر|ترین)(?![\\u0600-\\u06ff])",
+   "msg": "use ZWNJ (U+200C) instead of space with می/نمی/ها/تر/ترین"
+  },
+  {
+   "re": "[\\u0600-\\u06ff][,;?]",
+   "msg": "use Persian punctuation (، ؛ ؟) instead of ASCII"
+  },
+  {
+   "re": "[\\u0621-\\u064a\\u067e\\u0686\\u0698\\u06a9\\u06af\\u06cc][A-Za-z0-9]|[A-Za-z0-9][\\u0621-\\u064a\\u067e\\u0686\\u0698\\u06a9\\u06af\\u06cc]",
+   "msg": "insert a space between Persian letters and Latin letters or digits"
+  },
+  {
+   "re": " [،؛؟.:]",
+   "msg": "no space before punctuation"
+  }
+ ]
 }

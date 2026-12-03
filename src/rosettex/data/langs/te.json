@@ -20,8 +20,6 @@
   "Split overly nested English sentences (>35 words) into two clear Telugu sentences, and preserve hedging and claim strength exactly: may → కావచ్చు/వీలుంది, significantly → గణనీయంగా, state-of-the-art → అత్యాధునిక.",
   "Follow Telugu Akademi Paribhashika Padakosam, CSTT, and Mozilla Telugu style guidelines for established science terms; transliterate modern ML terms consistently without inventing ad-hoc coinages.",
   "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Telugu term in English (...) on first mention only (e.g., తొలగింపు అధ్యయనం (ablation study)), using one term per concept.",
-  "Preferred terms: dataset → డేటాసెట్ (or దత్తాంశ సమితి); benchmark → బెంచ్‌మార్క్; baseline → బేస్‌లైన్ (not ఆధారరేఖ); ablation study → తొలగింపు అధ్యయనం; fine-tuning → ఫైన్-ట్యూనింగ్; pre-training → పూర్వ-శిక్షణ; embedding → ఎంబెడింగ్; attention → శ్రద్ధ (self-attention → స్వీయ-శ్రద్ధ); feature map → ఫీచర్ మ్యాప్; backbone → బ్యాక్‌బోన్.",
-  "Preferred terms: state-of-the-art → అత్యాధునిక; robust → దృఢమైన (not బలమైన); accuracy → ఖచ్చితత్వం; precision → సూక్ష్మత; significant (statistical) → గణాంకపరంగా గణనీయమైన; convolution → కన్వల్యూషన్; loss function → నష్ట ఫలనం; overfitting → ఓవర్‌ఫిట్టింగ్; inference → అనుమానం; token → టోకెన్; encoder/decoder → ఎన్‌కోడర్/డీకోడర్.",
   "Avoid false friends: \"significant\" (statistical) → గణాంకపరంగా గణనీయమైన (not ముఖ్యమైన); \"precision\" → సూక్ష్మత (not ఖచ్చితత్వం); \"inference\" → అనుమానం (not నిర్ధారణ); \"layer\" → పొర (not అంతస్తు); \"scale\" → ప్రమాణం/స్థాయి (not పొలుసు).",
   "Translate domain polysemes by sense: \"train\" (model) → శిక్షణ ఇవ్వు; \"weight\" (parameter) → భారం/వెయిట్ (not బరువు); \"current\" (electrical) → విద్యుత్ ప్రవాహం (not ప్రస్తుత); \"solution\" (chem/math) → ద్రావణం/సాధన; \"power\" (phys/math) → సామర్థ్యం/ఘాతం.",
   "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); format title colons as \"శీర్షిక: ఉపశీర్షిక\", and prefer hyphens (-) or source en dashes (–) cleanly without extra spaces.",
@@ -35,5 +33,138 @@
   "Write Telugu headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions), keeping Latin proper names in their original capitalization.",
   "End -mu nouns with anusvara -ం (ప్రపంచం, విధానం — not ప్రపంచము), form plurals as -ఆలు (విధానాలు), use precomposed Unicode vowels (ఓ, ఔ, ే, ో), and attach case suffixes after Latin words or placeholders with a hyphen (ImageNet-1K-లో)."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "డేటాసెట్",
+   "or దత్తాంశ సమితి"
+  ],
+  [
+   "benchmark",
+   "బెంచ్‌మార్క్",
+   ""
+  ],
+  [
+   "baseline",
+   "బేస్‌లైన్",
+   "not ఆధారరేఖ"
+  ],
+  [
+   "ablation study",
+   "తొలగింపు అధ్యయనం",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "ఫైన్-ట్యూనింగ్",
+   ""
+  ],
+  [
+   "pre-training",
+   "పూర్వ-శిక్షణ",
+   ""
+  ],
+  [
+   "embedding",
+   "ఎంబెడింగ్",
+   ""
+  ],
+  [
+   "attention",
+   "శ్రద్ధ",
+   "self-attention → స్వీయ-శ్రద్ధ",
+   false
+  ],
+  [
+   "feature map",
+   "ఫీచర్ మ్యాప్",
+   ""
+  ],
+  [
+   "backbone",
+   "బ్యాక్‌బోన్",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "అత్యాధునిక",
+   ""
+  ],
+  [
+   "robust",
+   "దృఢమైన",
+   "not బలమైన",
+   false
+  ],
+  [
+   "accuracy",
+   "ఖచ్చితత్వం",
+   ""
+  ],
+  [
+   "precision",
+   "సూక్ష్మత",
+   ""
+  ],
+  [
+   "significant",
+   "గణాంకపరంగా గణనీయమైన",
+   "statistical",
+   false
+  ],
+  [
+   "convolution",
+   "కన్వల్యూషన్",
+   ""
+  ],
+  [
+   "loss function",
+   "నష్ట ఫలనం",
+   ""
+  ],
+  [
+   "overfitting",
+   "ఓవర్‌ఫిట్టింగ్",
+   ""
+  ],
+  [
+   "inference",
+   "అనుమానం",
+   ""
+  ],
+  [
+   "token",
+   "టోకెన్",
+   ""
+  ],
+  [
+   "encoder",
+   "ఎన్‌కోడర్",
+   ""
+  ],
+  [
+   "decoder",
+   "డీకోడర్",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[।॥]",
+   "msg": "use ASCII period '.' instead of Devanagari danda"
+  },
+  {
+   "re": "\\u0c12[\\u0c55\\u0c4c]|[\\u0c3f\\u0c46\\u0c4a]\\u0c55",
+   "msg": "use precomposed Telugu vowel/sign character"
+  },
+  {
+   "re": " [.,;:?!]|\\( | \\)",
+   "msg": "no space before punctuation or inside parentheses"
+  },
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use curly quotes “…” instead of straight quotes"
+  }
+ ]
 }

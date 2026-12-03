@@ -19,8 +19,6 @@
   "Preserve exact claim strength and hedging: \"may\" → \"قد\", \"suggests\" → \"يشير إلى\", \"significantly\" (stats) → \"بدلالة إحصائية\" (vs \"بشكل ملحوظ\" for large), \"state-of-the-art\" → \"الأفضل حالياً\" or \"أحدث ما توصل إليه العلم\".",
   "Follow Cairo Arabic Language Academy, ALECSO, and ArabTerm for established scientific terms; use one Arabic equivalent consistently per concept throughout the paper.",
   "Translate established concepts into Arabic and add the English term in parentheses on first mention only (\"الانتباه الذاتي (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\"، \"ImageNet\").",
-  "Preferred terms (1/2): dataset → مجموعة بيانات; benchmark → معيار قياس; baseline → نموذج مرجعي/خط أساس; ablation study → دراسة استئصال; fine-tuning → الضبط الدقيق; pre-training → التدريب المسبق; embedding → تضمين; attention → انتباه; feature map → خريطة سمات; backbone → شبكة أساسية (not عمود فقري).",
-  "Preferred terms (2/2): robust → متين/صامد (not قوي); accuracy → الدقة الكلية/الصحة; precision → الضبط/الدقة الإيجابية; recall → الاستدعاء; convolution → التفاف (not تلافيف for singular); loss function → دالة الخسارة; overfitting → فرط التخصيص/التكيّف الزائد; inference → استدلال; token → رمز/وحدة رمزية; encoder/decoder → مُرمِّز/مُفكِّك ترميز.",
   "Avoid scientific false friends: \"significant\" (stats) → \"دال إحصائياً\" (not \"مهم\"); \"argument\" (math/code) → \"معامل/وسيط\" (not \"جدال\"); \"sensitivity\" (stats) → \"الحساسية\"; \"distribution\" (stats) → \"توزيع\"; \"bias\" (ML) → \"انحياز\" (not \"تحيّز\" for weight bias); \"sample\" → \"عيّنة\" (not \"نموذج\").",
   "Use Arabic comma (\"،\"), semicolon (\"؛\"), and question mark (\"؟\") attached to the preceding word with no leading space and one following space; never use ASCII \",\", \";\", \"?\" in Arabic prose.",
   "Enclose quotations and newly introduced terms in guillemets (\"«...»\") with no inner spaces, placing sentence-ending punctuation outside (\"نسمّيها «النوافذ المزاحة».\").",
@@ -33,5 +31,133 @@
   "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Arabic letters with a single space; attach Arabic prepositions or \"ال\" to an Arabic head noun rather than directly to a Latin token (\"بواسطة ViT\"، \"نموذج ResNet\" not \"بـViT\" or \"الـResNet\").",
   "Transliterate foreign author names into Arabic with the Latin surname in parentheses on first mention (\"هِه (He) وآخرون\"), and use minimal diacritics (تشكيل) only where needed to resolve passive/lexical ambiguity (\"يُظهر\"، \"مُرمِّز\")."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "مجموعة بيانات",
+   ""
+  ],
+  [
+   "benchmark",
+   "معيار قياس",
+   ""
+  ],
+  [
+   "baseline",
+   "نموذج مرجعي",
+   "or خط أساس"
+  ],
+  [
+   "ablation study",
+   "دراسة استئصال",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "الضبط الدقيق",
+   ""
+  ],
+  [
+   "pre-training",
+   "التدريب المسبق",
+   ""
+  ],
+  [
+   "embedding",
+   "تضمين",
+   ""
+  ],
+  [
+   "attention",
+   "انتباه",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "خريطة سمات",
+   ""
+  ],
+  [
+   "backbone",
+   "شبكة أساسية",
+   "not عمود فقري"
+  ],
+  [
+   "robust",
+   "متين",
+   "or صامد; not قوي",
+   false
+  ],
+  [
+   "accuracy",
+   "الدقة الكلية",
+   "or الصحة"
+  ],
+  [
+   "precision",
+   "الضبط",
+   "or الدقة الإيجابية"
+  ],
+  [
+   "recall",
+   "الاستدعاء",
+   "",
+   false
+  ],
+  [
+   "convolution",
+   "التفاف",
+   "not تلافيف for singular"
+  ],
+  [
+   "loss function",
+   "دالة الخسارة",
+   ""
+  ],
+  [
+   "overfitting",
+   "فرط التخصيص",
+   "or التكيّف الزائد"
+  ],
+  [
+   "inference",
+   "استدلال",
+   ""
+  ],
+  [
+   "token",
+   "رمز",
+   "or وحدة رمزية"
+  ],
+  [
+   "encoder",
+   "مُرمِّز",
+   ""
+  ],
+  [
+   "decoder",
+   "مُفكِّك ترميز",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u0600-\\u06ff][,;?]",
+   "msg": "use Arabic punctuation (، ؛ ؟) instead of ASCII"
+  },
+  {
+   "re": "[\\u0621-\\u064a]{2}[A-Za-z0-9]|[A-Za-z0-9][\\u0621-\\u064a]",
+   "msg": "insert a space between Arabic letters and Latin letters or digits"
+  },
+  {
+   "re": " [،؛؟.:]",
+   "msg": "no space before punctuation"
+  },
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use guillemets «...» instead of straight quotes"
+  }
+ ]
 }

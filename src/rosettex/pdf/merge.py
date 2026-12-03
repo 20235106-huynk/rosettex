@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import time
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from pypdf.generic import (
     IndirectObject,
     NameObject,
     NumberObject,
+    StreamObject,
 )
 
 from rosettex.pdf.stream import open_writer
@@ -291,7 +293,7 @@ def merge(
         else:
             form[NameObject("/Resources")] = DictionaryObject()
         form.set_data(ov_data)
-        form_ref = writer._add_object(form.flate_encode())
+        form_ref = writer._add_object(form.flate_encode(level=9))
 
         priv_xo = _ensure_private_xobject_dict(base_page, writer)
         ov_name = "/RxOv"
@@ -412,9 +414,32 @@ def merge(
         ref = _clone_link_annot(template_annot, new_rect, page, writer)
         _ensure_private_annots(page).append(ref)
 
-    writer.compress_identical_objects(
-        remove_duplicates=True, remove_unreferenced=True
-    )
+    # Pass 1 deduplicates leaf objects (fonts, ExtGStates, XObjects) so /Form /Resources dicts share identical refs.
+    writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
+
+    # Deduplicate direct /Resources and /Group dicts on /Form XObjects (e.g. hundreds of inline-math snippets)
+    # by sharing a single indirect object per identical serialized dictionary.
+    seen_dicts: dict[bytes, IndirectObject] = {}
+    for obj in list(writer._objects):
+        if isinstance(obj, StreamObject) and obj.get("/Subtype") == "/Form":
+            for ptex_key in ("/PTEX.PageNumber", "/PTEX.FileName", "/PTEX.InfoDict"):
+                if ptex_key in obj:
+                    del obj[ptex_key]
+            for key in ("/Resources", "/Group"):
+                val = obj.raw_get(key) if key in obj else None
+                if isinstance(val, DictionaryObject):
+                    if key == "/Resources" and "/ProcSet" in val:
+                        del val["/ProcSet"]
+                    buf = io.BytesIO()
+                    val.write_to_stream(buf)
+                    sig = buf.getvalue()
+                    ref = seen_dicts.get(sig)
+                    if ref is None:
+                        ref = writer._add_object(val)
+                        seen_dicts[sig] = ref
+                    obj[NameObject(key)] = ref
+
+    writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "wb") as fh:

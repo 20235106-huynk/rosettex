@@ -22,8 +22,6 @@
   "Follow NIKL orthographic and loanword norms (한글 맞춤법, 외래어 표기법) and KIISE/KMS/KPS terms; keep one consistent Korean term per concept.",
   "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
   "Transliterate established loanwords per NIKL (e.g. 알고리즘, 파라미터, not 알고리듬/파라메터) and gloss key English terms in parentheses without a preceding space on first mention, e.g. 자기 주의(self-attention).",
-  "Preferred terms (1/2): dataset → 데이터셋; benchmark → 벤치마크; baseline → 베이스라인; ablation study → 제거 연구; fine-tuning → 미세 조정; pre-training → 사전 학습; embedding → 임베딩; attention → 어텐션 (or 주의); feature map → 특징 맵; backbone → 백본.",
-  "Preferred terms (2/2): state-of-the-art → 최신 최고 성능 (not 최첨단 예술); robust → 강건한; accuracy → 정확도; precision → 정밀도; recall → 재현율; significant (stat.) → 유의한; convolution → 합성곱; loss function → 손실 함수; overfitting → 과적합; inference → 추론; token → 토큰; encoder/decoder → 인코더/디코더.",
   "Watch false friends: accuracy vs precision (정확도 vs 정밀도); naive → 단순한 (not 순진한); trivial → 자명한 (not 사소한); argument → 인수/논거 (not 말다툼).",
   "Avoid translating 'work' as 작업 when 연구/논문 is meant, and never translate English plural '-s' indiscriminately as -들.",
   "Insert spaces between words (어절) and before dependent nouns (수, 것, 등, 중, 바), while attaching particles (조사) directly to the preceding word, digit, or Latin acronym.",
@@ -68,5 +66,147 @@
   "한다",
   "된다",
   "되는"
+ ],
+ "terms": [
+  [
+   "dataset",
+   "데이터셋",
+   ""
+  ],
+  [
+   "benchmark",
+   "벤치마크",
+   ""
+  ],
+  [
+   "baseline",
+   "베이스라인",
+   ""
+  ],
+  [
+   "ablation study",
+   "제거 연구",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "미세 조정",
+   ""
+  ],
+  [
+   "pre-training",
+   "사전 학습",
+   ""
+  ],
+  [
+   "embedding",
+   "임베딩",
+   ""
+  ],
+  [
+   "attention",
+   "어텐션",
+   "or 주의",
+   false
+  ],
+  [
+   "feature map",
+   "특징 맵",
+   ""
+  ],
+  [
+   "backbone",
+   "백본",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "최신 최고 성능",
+   "not 최첨단 예술"
+  ],
+  [
+   "robust",
+   "강건한",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "정확도",
+   ""
+  ],
+  [
+   "precision",
+   "정밀도",
+   ""
+  ],
+  [
+   "recall",
+   "재현율",
+   "",
+   false
+  ],
+  [
+   "significant",
+   "유의한",
+   "stat.",
+   false
+  ],
+  [
+   "convolution",
+   "합성곱",
+   ""
+  ],
+  [
+   "loss function",
+   "손실 함수",
+   ""
+  ],
+  [
+   "overfitting",
+   "과적합",
+   ""
+  ],
+  [
+   "inference",
+   "추론",
+   ""
+  ],
+  [
+   "token",
+   "토큰",
+   ""
+  ],
+  [
+   "encoder",
+   "인코더",
+   ""
+  ],
+  [
+   "decoder",
+   "디코더",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "(?:습니다|ㅂ니다|합니다|됩니다|입니다|세요|해요)(?:[.!?]|$)",
+   "msg": "use plain academic endings (한다/이다) instead of polite style"
+  },
+  {
+   "re": "[A-Za-z0-9\\)] (?:은|는|이|가|을|를|에서|으로)(?=[\\s.,;:?!]|$)",
+   "msg": "no space before Korean particles after digits or Latin tokens"
+  },
+  {
+   "re": "\\.\\s*$",
+   "msg": "no trailing period on headings",
+   "kinds": [
+    "heading"
+   ]
+  },
+  {
+   "re": "[\\uac00-\\ud7a3] \\(",
+   "msg": "no space before opening parenthesis '('"
+  }
  ]
 }

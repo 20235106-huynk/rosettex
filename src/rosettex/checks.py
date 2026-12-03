@@ -17,6 +17,7 @@ _WORD = re.compile(r"[^\W\d_]+")
 _COVERAGE: dict[str, list[list[int]]] | None = None
 _COVERED_RANGES_CACHE: dict[str, tuple[list[int], list[tuple[int, int]]]] = {}
 _PARSED_BLOCKS_CACHE: dict[str, list[tuple[int, int]]] = {}
+_LINT_RULES_CACHE: dict[str, list[tuple[re.Pattern[str], str, frozenset[str] | None]]] = {}
 
 
 @dataclass
@@ -105,6 +106,26 @@ def _get_parsed_blocks(profile: dict) -> list[tuple[int, int]]:
 def _in_blocks(c: str, parsed_blocks: list[tuple[int, int]]) -> bool:
     o = ord(c)
     return any(lo <= o <= hi for lo, hi in parsed_blocks)
+
+
+def _get_lint_rules(tgt_lang: dict) -> list[tuple[re.Pattern[str], str, frozenset[str] | None]]:
+    raw = tgt_lang.get("lint")
+    if not raw:
+        return []
+    code = tgt_lang.get("code", "")
+    if code in _LINT_RULES_CACHE:
+        return _LINT_RULES_CACHE[code]
+    compiled = [
+        (
+            re.compile(rule["re"]),
+            rule["msg"],
+            frozenset(rule["kinds"]) if rule.get("kinds") else None,
+        )
+        for rule in raw
+    ]
+    if code:
+        _LINT_RULES_CACHE[code] = compiled
+    return compiled
 
 
 def _placeholders(seg: Segment, tr: str) -> list[Issue]:
@@ -340,6 +361,17 @@ def check_translation(
                     level="warning",
                 )
             )
+
+    # 8. Per-language style lint warnings (data-driven regexes in data/langs/*.json)
+    lint_rules = _get_lint_rules(tgt_lang)
+    if lint_rules:
+        masked_dst = _TOKEN.sub("\ufffc", tr)
+        for pat, msg, kinds in lint_rules:
+            if kinds is not None and seg.kind not in kinds:
+                continue
+            m = pat.search(masked_dst)
+            if m:
+                issues.append(Issue(seg.id, "style", f"{msg}: '{m.group(0)}'", level="warning"))
 
     return issues
 

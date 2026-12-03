@@ -29,8 +29,6 @@
   "Split overly nested English sentences (>35 words) into two clear Tamil sentences, and preserve hedging and claim strength exactly: may → கூடும்/வாய்ப்புள்ளது, significantly → கணிசமாக, state-of-the-art → மிகச்சிறந்த/அதிநவீன.",
   "Follow Sorkuvai, Tamil Virtual Academy (அறிவியல் தமிழ்), and CSTT glossaries for established science terms; transliterate modern ML terms with standard Tamil or Grantha letters (ஜ, ஷ, ஸ, ஹ, க்ஷ), never superscript digits.",
   "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Tamil term in English (...) on first mention only (e.g., நீக்க ஆய்வு (ablation study)), using one term per concept.",
-  "Preferred terms: dataset → தரவுத்தொகுப்பு; benchmark → தரநிலை; baseline → அடிப்படை மாதிரி (not அடிப்படைக் கோடு); ablation study → நீக்க ஆய்வு; fine-tuning → நுண்-சீரமைப்பு; pre-training → முன்-பயிற்சி; embedding → உட்பொதிவு; attention → கவனம் (self-attention → சுய-கவனம்); feature map → பண்பு வரைபடம்; backbone → முதுகெலும்பு.",
-  "Preferred terms: state-of-the-art → அதிநவீன; robust → வலுவான; accuracy → துல்லியம்; precision → நுண்துல்லியம்; significant (statistical) → புள்ளியியல் ரீதியாகக் குறிப்பிடத்தக்க; convolution → சுருளல்; loss function → இழப்புச் சார்பு; overfitting → மிகைப்பொருத்தம்; inference → அனுமானம்; token → டோக்கன்; encoder/decoder → குறியாக்கி/குறிவிலக்கி.",
   "Avoid false friends: \"significant\" (statistical) → புள்ளியியல் ரீதியாகக் குறிப்பிடத்தக்க (not முக்கியமான); \"precision\" → நுண்துல்லியம் (not துல்லியம்); \"inference\" → அனுமானம் (not முடிவு); \"layer\" → அடுக்கு (not தட்டு); \"scale\" → அளவுகோல்/நிலை (not செதில்).",
   "Translate domain polysemes by sense: \"train\" (model) → பயிற்சி அளி; \"weight\" (parameter) → எடைமதிப்பு/எடை; \"current\" (electrical) → மின்னோட்டம் (not தற்போதைய); \"solution\" (chem/math) → கரைசல்/தீர்வு; \"power\" (phys/math) → திறன்/அடுக்கு.",
   "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); format title colons as \"தலைப்பு: துணைத்தலைப்பு\".",
@@ -44,5 +42,138 @@
   "Write Tamil headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions), keeping Latin proper names in their original capitalization.",
   "Apply standard Tamil sandhi doubling (வல்லினம் மிகுதல், e.g., \"இந்தக் கட்டுரை\"), separate words with spaces instead of over-concatenating, and attach Tamil case suffixes after Latin words or placeholders with a hyphen (ImageNet-1K-இல், ⟦r1⟧-இல்)."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "தரவுத்தொகுப்பு",
+   ""
+  ],
+  [
+   "benchmark",
+   "தரநிலை",
+   ""
+  ],
+  [
+   "baseline",
+   "அடிப்படை மாதிரி",
+   "not அடிப்படைக் கோடு"
+  ],
+  [
+   "ablation study",
+   "நீக்க ஆய்வு",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "நுண்-சீரமைப்பு",
+   ""
+  ],
+  [
+   "pre-training",
+   "முன்-பயிற்சி",
+   ""
+  ],
+  [
+   "embedding",
+   "உட்பொதிவு",
+   ""
+  ],
+  [
+   "attention",
+   "கவனம்",
+   "self-attention → சுய-கவனம்",
+   false
+  ],
+  [
+   "feature map",
+   "பண்பு வரைபடம்",
+   ""
+  ],
+  [
+   "backbone",
+   "முதுகெலும்பு",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "அதிநவீன",
+   ""
+  ],
+  [
+   "robust",
+   "வலுவான",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "துல்லியம்",
+   ""
+  ],
+  [
+   "precision",
+   "நுண்துல்லியம்",
+   ""
+  ],
+  [
+   "significant",
+   "புள்ளியியல் ரீதியாகக் குறிப்பிடத்தக்க",
+   "statistical",
+   false
+  ],
+  [
+   "convolution",
+   "சுருளல்",
+   ""
+  ],
+  [
+   "loss function",
+   "இழப்புச் சார்பு",
+   ""
+  ],
+  [
+   "overfitting",
+   "மிகைப்பொருத்தம்",
+   ""
+  ],
+  [
+   "inference",
+   "அனுமானம்",
+   ""
+  ],
+  [
+   "token",
+   "டோக்கன்",
+   ""
+  ],
+  [
+   "encoder",
+   "குறியாக்கி",
+   ""
+  ],
+  [
+   "decoder",
+   "குறிவிலக்கி",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[।॥²³⁴]",
+   "msg": "avoid Devanagari danda and superscript digits"
+  },
+  {
+   "re": " [.,;:?!]|\\( | \\)",
+   "msg": "no space before punctuation or inside parentheses"
+  },
+  {
+   "re": "[\\u0b80-\\u0bff]\\(",
+   "msg": "insert a space before '('"
+  },
+  {
+   "re": "\"[^\"\\n\\ufffc]{1,80}\"",
+   "msg": "use curly quotes “…” instead of straight quotes"
+  }
+ ]
 }

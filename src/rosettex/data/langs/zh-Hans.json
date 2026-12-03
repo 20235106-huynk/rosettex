@@ -19,8 +19,6 @@
   "Preserve hedging and claim strength accurately: \"may\" → \"可能\", \"suggests\" → \"表明/提示\", statistically \"significant\" → \"具有统计显著性\" (use \"显著\" for strong empirical gains), and \"state-of-the-art\" → \"当前最优（SOTA）\".",
   "Follow CNTERM (术语在线) and Mainland China national standards (GB/T 41867) for scientific terms (\"算法\", \"数据集\", \"神经网络\", \"准确率\") rather than Taiwan/Hong Kong variants (\"演算法\", \"资料集\", \"类神经网路\").",
   "Keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, Vaswani 等); add English in parentheses on first mention of an unfamiliar translated term and stay consistent.",
-  "Preferred terms: dataset → 数据集 (not \"资料集\"); benchmark → 基准测试; baseline → 基线模型/方法; ablation study → 消融实验; fine-tuning → 微调; pre-training → 预训练; embedding → 嵌入 (or \"词嵌入/特征嵌入\"); attention → 注意力机制; feature map → 特征图; backbone → 主干网络 (not \"骨干/脊椎\").",
-  "Preferred terms (cont.): state-of-the-art → 当前最优 (SOTA); robust → 鲁棒/稳健; accuracy → 准确率; precision → 精确率 (vs 召回率); convolution → 卷积; loss function → 损失函数; overfitting → 过拟合; inference → 推理; token → 词元; encoder/decoder → 编码器/解码器.",
   "Avoid English→Chinese scientific traps: \"robust\" → \"鲁棒/稳健\" (not \"强壮\"), \"regularization\" → \"正则化\" (not \"规范化\"), \"ground truth\" → \"真实标注/真值\", \"representation\" → \"表征/表示\", \"normal distribution\" → \"正态分布\".",
   "Use full-width Chinese punctuation (，。、；：？！（）《》) in Chinese prose, using \"、\" between parallel items, \"《》\" for book/journal titles, curly double quotes (“...”) for outer quotes, and single quotes (‘...’) for nested quotes (never corner brackets 「」).",
   "Use two-em dash (\"——\") for parenthetical explanations and \"~\" or en-dash (\"–\") for numeric ranges (\"5~10\" or \"5–10\"); place sentence-final punctuation outside closing quotes when the quote is only part of a sentence.",
@@ -35,5 +33,135 @@
  "tested": "pipeline",
  "babel_aliases": [
   "chinese"
+ ],
+ "terms": [
+  [
+   "dataset",
+   "数据集",
+   "not 资料集"
+  ],
+  [
+   "benchmark",
+   "基准测试",
+   ""
+  ],
+  [
+   "baseline",
+   "基线模型",
+   "or 方法"
+  ],
+  [
+   "ablation study",
+   "消融实验",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "微调",
+   ""
+  ],
+  [
+   "pre-training",
+   "预训练",
+   ""
+  ],
+  [
+   "embedding",
+   "嵌入",
+   "or 词嵌入/特征嵌入"
+  ],
+  [
+   "attention",
+   "注意力机制",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "特征图",
+   ""
+  ],
+  [
+   "backbone",
+   "主干网络",
+   "not 骨干/脊椎"
+  ],
+  [
+   "state-of-the-art",
+   "当前最优",
+   "SOTA"
+  ],
+  [
+   "robust",
+   "鲁棒",
+   "or 稳健",
+   false
+  ],
+  [
+   "accuracy",
+   "准确率",
+   ""
+  ],
+  [
+   "precision",
+   "精确率",
+   "vs 召回率"
+  ],
+  [
+   "convolution",
+   "卷积",
+   ""
+  ],
+  [
+   "loss function",
+   "损失函数",
+   ""
+  ],
+  [
+   "overfitting",
+   "过拟合",
+   ""
+  ],
+  [
+   "inference",
+   "推理",
+   ""
+  ],
+  [
+   "token",
+   "词元",
+   ""
+  ],
+  [
+   "encoder",
+   "编码器",
+   ""
+  ],
+  [
+   "decoder",
+   "解码器",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u4e00-\\u9fff][,;:?!]|[\\u4e00-\\u9fff]\\.(?!\\.)",
+   "msg": "use full-width Chinese punctuation"
+  },
+  {
+   "re": "[「」『』]",
+   "msg": "use curly quotes “”/‘’ instead of corner brackets"
+  },
+  {
+   "re": "[\\u4e00-\\u9fff][A-Za-z]|[A-Za-z][\\u4e00-\\u9fff]",
+   "msg": "insert a space between Han characters and Latin letters"
+  },
+  {
+   "re": "。\\s*$",
+   "msg": "no trailing period on headings",
+   "kinds": [
+    "heading"
+   ]
+  }
  ]
 }

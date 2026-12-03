@@ -29,6 +29,7 @@ from rosettex.pdf.overlay import overlay
 from rosettex.pdf.reconcile import Recon, apply as d14_apply, reconcile as d14_reconcile
 from rosettex.pdf.snippets import snippets
 from rosettex.pdf.strip import strip
+from rosettex.workspace import read_terms
 
 REPORT_SCHEMA = "rosettex.pdf-report/1"
 _PH_TOKEN = re.compile(r"⟦([a-z])(\d+)⟧")
@@ -195,9 +196,10 @@ def _run_overlay_checked(
     pdf_dir: Path,
     *,
     fallback: bool,
+    kept_terms: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[dict[str, Any] | None, str | None]:
     try:
-        fit = overlay(layout, translations, lang_code, pdf_dir, fallback=fallback)
+        fit = overlay(layout, translations, lang_code, pdf_dir, fallback=fallback, kept_terms=kept_terms)
     except Exception as exc:  # noqa: BLE001
         return None, f"{type(exc).__name__}: {exc}"
     if not _overlay_ok(fit, pdf_dir / "overlay.pdf", len(layout.get("pages") or [])):
@@ -213,6 +215,7 @@ def _bisect_overlay_culprits(
     pdf_dir: Path,
     *,
     fallback: bool,
+    kept_terms: set[str] | frozenset[str] = frozenset(),
 ) -> list[str]:
     """Find culprit segment ids causing overlay LuaLaTeX failure (capped at 12 probes)."""
     seg_ids = [s["id"] for s in layout.get("segments") or []]
@@ -234,7 +237,9 @@ def _bisect_overlay_culprits(
         if math_pdf.is_file() and not (bisect_dir / "inline_math.pdf").exists():
             shutil.copyfile(math_pdf, bisect_dir / "inline_math.pdf")
         sub_tr = {sid: translations[sid] for sid in subset if sid in translations}
-        fit, err = _run_overlay_checked(layout, sub_tr, lang_code, bisect_dir, fallback=fallback)
+        fit, err = _run_overlay_checked(
+            layout, sub_tr, lang_code, bisect_dir, fallback=fallback, kept_terms=kept_terms
+        )
         failed = err is not None or fit is None
         if failed and len(subset) < len(smallest_failing):
             smallest_failing = set(subset)
@@ -376,6 +381,12 @@ def build(
 
     # 0. D14 reconcile + apply before validation/strip
     kept_set = set(kept_terms)
+    if not kept_set and (work / "terms.md").is_file():
+        kept_set = {
+            term
+            for term, tr in read_terms(work)
+            if tr == "=" or tr.strip().lower() == term.strip().lower()
+        }
     recons: dict[str, Recon] = {}
     reconciled_translations = dict(translations)
     for seg in layout.get("segments") or []:
@@ -462,9 +473,13 @@ def build(
 
     # 3. Overlay (with bisect + R1 demotion on LuaLaTeX failure)
     t_ov0 = time.perf_counter()
-    fit, ov_err = _run_overlay_checked(layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback)
+    fit, ov_err = _run_overlay_checked(
+        layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback, kept_terms=kept_set
+    )
     if ov_err is not None or fit is None:
-        culprits = _bisect_overlay_culprits(layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback)
+        culprits = _bisect_overlay_culprits(
+            layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback, kept_terms=kept_set
+        )
         if culprits:
             warnings.append(f"overlay failed ({ov_err}); bisected and demoted: {', '.join(culprits)}")
             for sid in culprits:
@@ -473,7 +488,9 @@ def build(
             # Re-strip and re-snip so demoted culprit segments stay original in stripped.pdf
             re_pre_hash = _cache_hash(orig_sha, layout, sorted(set(pre_demotions.keys()) | set(culprits)))
             _run_strip_and_snippets(re_pre_hash)
-            fit, ov_err2 = _run_overlay_checked(layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback)
+            fit, ov_err2 = _run_overlay_checked(
+                layout, reconciled_translations, lang_code, pdf_dir, fallback=use_fallback, kept_terms=kept_set
+            )
             if ov_err2 is not None or fit is None:
                 raise RuntimeError(f"overlay build failed after demoting {culprits}: {ov_err2}")
         else:

@@ -129,8 +129,16 @@ def _build_instructions(work: Path, tgt_lang: dict, sheets: list[str]) -> str:
     sheet_list = ", ".join(sheets) if sheets else "read/01.md"
     text = tmpl.format(lang=tgt_lang["code"], work=str(work), sheets=sheet_list).rstrip()
     style = tgt_lang.get("style")
-    if style:
-        lines = "\n".join(f"- {rule}" for rule in style)
+    terms = tgt_lang.get("terms")
+    rules = list(style) if style else []
+    if terms:
+        entries = [
+            f"{e[0]} → {e[0] if e[1] == '=' else e[1]}" + (f" ({e[2]})" if e[2] else "")
+            for e in terms
+        ]
+        rules.append("Preferred terms: " + "; ".join(entries) + ".")
+    if rules:
+        lines = "\n".join(f"- {rule}" for rule in rules)
         text += f"\n\nRules for {tgt_lang['name']} ({tgt_lang['code']}):\n{lines}"
     return text
 
@@ -344,7 +352,7 @@ def cmd_prepare(a) -> int:
             ws.save_translations(work, segs, tr)
 
         sheets = ws.write_sheets(work, segs, tgt_lang["code"], pdf_meta=pdf_meta)
-        terms_mod.write_terms(work, terms_mod.candidates(segs, src_lang))
+        terms_mod.write_terms(work, terms_mod.candidates(segs, src_lang), tgt_lang.get("terms"), segs)
 
         proj.update({"route": "pdf", "lang": tgt_lang["code"], "from": src_lang["code"]})
         proj.setdefault("stem", Path(proj["main"]).stem if proj.get("main") else "orig")
@@ -402,7 +410,7 @@ def cmd_prepare(a) -> int:
         ws.save_translations(work, segs, tr)
 
     sheets = ws.write_sheets(work, segs, tgt_lang["code"])
-    terms_mod.write_terms(work, terms_mod.candidates(segs, src_lang))
+    terms_mod.write_terms(work, terms_mod.candidates(segs, src_lang), tgt_lang.get("terms"), segs)
     ws.write_unknown(work, unknown)
 
     proj.update({"route": "tex", "lang": tgt_lang["code"], "from": src_lang["code"]})
@@ -478,7 +486,8 @@ def _check(work: Path, only_file: str | None):
     issues = check_all(
         check_segs, check_tr, hashes, load_lang(proj["from"]), load_lang(proj["lang"]), terms, budgets=budgets
     )
-    ws.save_translations(work, all_segs, tr)
+    if not only_file:
+        ws.save_translations(work, all_segs, tr)
     return proj, all_segs, segs, tr, issues, parse_errors, d14
 
 

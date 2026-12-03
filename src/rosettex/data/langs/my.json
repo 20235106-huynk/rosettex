@@ -34,8 +34,6 @@
   "Follow Myanmar Language Commission (MLC) spelling and established academic/IT terminology; keep one consistent Burmese term per concept across the paper.",
   "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
   "When a Burmese technical term or transliteration may be unfamiliar, place the English term in parentheses on first mention, e.g. အာရုံစိုက်မှု (attention), then use the Burmese term alone.",
-  "Preferred terms (1/2): dataset → ဒေတာအစု; benchmark → စံညွှန်း; baseline → အခြေခံမော်ဒယ်; ablation study → အစိတ်အပိုင်းဖယ်ရှားစမ်းသပ်မှု; fine-tuning → အနုစိတ်ချိန်ညှိခြင်း; pre-training → ကြိုတင်လေ့ကျင့်ခြင်း; embedding → မြှုပ်သွင်းကိုယ်စားပြုမှု; attention → အာရုံစိုက်မှုယန္တရား; feature map → လက္ခဏာမြေပုံ; backbone → ကျောရိုးကွန်ရက်.",
-  "Preferred terms (2/2): state-of-the-art → ခေတ်မီအဆင့်အမြင့်ဆုံး; robust → ကြံ့ခိုင်သော; accuracy → မှန်ကန်မှုနှုန်း; precision → တိကျမှုနှုန်း; recall → ပြန်လည်ဖော်ထုတ်နိုင်မှုနှုန်း; significant (stat.) → စာရင်းအင်းအရသိသာသော; convolution → ကွန်ဗိုလူးရှင်း; loss function → ဆုံးရှုံးမှုဖန်ရှင်; overfitting → အလွန်အကျွံကိုက်ညီခြင်း; inference → ကောက်ချက်ချတွက်ချက်မှု; token → တိုကင်; encoder/decoder → ကုဒ်သွင်းစက်/ကုဒ်ဖော်စက်.",
   "Watch false friends: accuracy vs precision (မှန်ကန်မှုနှုန်း vs တိကျမှုနှုန်း, do not conflate both as တိကျမှု); naive → ရိုးရှင်းသော (not ရိုးအသော); trivial → သိသာလွယ်ကူသော (not အရေးမကြီးသော); argument → ကိန်းရှင်တန်ဖိုး/အကြောင်းပြချက် (not ငြင်းခုံမှု).",
   "Use native Myanmar punctuation ၊ (U+104A) for commas/pauses and ။ (U+104B) for sentence stops; never substitute ASCII |, ||, or . for Burmese sentence stops.",
   "Use ASCII parentheses () and curly quotes “ ” without extra inner spaces, and place a visible space before/after Latin words or numbers.",
@@ -48,5 +46,140 @@
   "Insert zero-width spaces (U+200B) at word or syllable-group boundaries so no space-free Myanmar run exceeds 20 characters, and use visible spaces only between phrases or clauses.",
   "Always encode Myanmar text in standard Unicode NFC logical order (per UTN #11); never use legacy Zawgyi encoding."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "ဒေတာအစု",
+   ""
+  ],
+  [
+   "benchmark",
+   "စံညွှန်း",
+   ""
+  ],
+  [
+   "baseline",
+   "အခြေခံမော်ဒယ်",
+   ""
+  ],
+  [
+   "ablation study",
+   "အစိတ်အပိုင်းဖယ်ရှားစမ်းသပ်မှု",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "အနုစိတ်ချိန်ညှိခြင်း",
+   ""
+  ],
+  [
+   "pre-training",
+   "ကြိုတင်လေ့ကျင့်ခြင်း",
+   ""
+  ],
+  [
+   "embedding",
+   "မြှုပ်သွင်းကိုယ်စားပြုမှု",
+   ""
+  ],
+  [
+   "attention",
+   "အာရုံစိုက်မှုယန္တရား",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "လက္ခဏာမြေပုံ",
+   ""
+  ],
+  [
+   "backbone",
+   "ကျောရိုးကွန်ရက်",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "ခေတ်မီအဆင့်အမြင့်ဆုံး",
+   ""
+  ],
+  [
+   "robust",
+   "ကြံ့ခိုင်သော",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "မှန်ကန်မှုနှုန်း",
+   ""
+  ],
+  [
+   "precision",
+   "တိကျမှုနှုန်း",
+   ""
+  ],
+  [
+   "recall",
+   "ပြန်လည်ဖော်ထုတ်နိုင်မှုနှုန်း",
+   "",
+   false
+  ],
+  [
+   "significant",
+   "စာရင်းအင်းအရသိသာသော",
+   "stat.",
+   false
+  ],
+  [
+   "convolution",
+   "ကွန်ဗိုလူးရှင်း",
+   ""
+  ],
+  [
+   "loss function",
+   "ဆုံးရှုံးမှုဖန်ရှင်",
+   ""
+  ],
+  [
+   "overfitting",
+   "အလွန်အကျွံကိုက်ညီခြင်း",
+   ""
+  ],
+  [
+   "inference",
+   "ကောက်ချက်ချတွက်ချက်မှု",
+   ""
+  ],
+  [
+   "token",
+   "တိုကင်",
+   ""
+  ],
+  [
+   "encoder",
+   "ကုဒ်သွင်းစက်",
+   ""
+  ],
+  [
+   "decoder",
+   "ကုဒ်ဖော်စက်",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u1000-\\u109f\\u200b]\\s*\\|{1,2}",
+   "msg": "use Myanmar punctuation ၊/။ instead of ASCII |"
+  },
+  {
+   "re": "(?:တယ်|မယ်|ဘူး)။",
+   "msg": "use formal written endings (သည်/မည်/မ...ပါ) instead of spoken endings"
+  },
+  {
+   "re": "(?:^|[\\s\\u200b])\\u1031[\\u1000-\\u1021]|[\\u1060-\\u1097]",
+   "msg": "Zawgyi codepoint or visual-order sequence detected; use Unicode"
+  }
+ ]
 }

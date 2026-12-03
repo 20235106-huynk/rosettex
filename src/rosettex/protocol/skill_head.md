@@ -14,7 +14,13 @@ Hard rules:
 - `rosettex check` is the only validator you need — never write your own scripts to check or generate translations.
 - Always run the `next_argv` of the last result. If it contains a placeholder (`<code>`, `<source>` or `<candidate>`), replace <…> with the value `next_action` names; `build --out` may be changed to the path the user wants.
 - Every result has `state`: `partial` = the time budget ran out at a safe point, run `next_argv` again (it continues); `ask_user` = ask the user `ask_user.question` (offer `ask_user.options`) before running `next_argv`; `error` = read `message`.
-- Run one `rosettex … --json` command at a time.
+- Run one `rosettex … --json` command at a time (except `rosettex check <work> --file out/NN.txt`, which may run in parallel).
+
+Parallel sheets (when your harness has subagents and `prepare` produced ≥ 2 sheets):
+1. Main agent fills `field:` and `terms.md` first (read sheet headings/abstract).
+2. Spawn one subagent per sheet with: `<work>`, its `read/NN.md` and `out/NN.txt`, `terms.md` (read-only), and the full `instructions` from `prepare`.
+3. Each subagent writes only its own `out/NN.txt` (never `terms.md` or other files), checks it with `rosettex check <work> --file out/NN.txt`, and reports any new terms to the main agent.
+4. Main agent then runs `rosettex check <work>` and `rosettex build <work> --out <file.pdf>` as usual.
 
 Flow:
 `rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, or local `.pdf`) → `rosettex prepare <work> --lang <code>` → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.

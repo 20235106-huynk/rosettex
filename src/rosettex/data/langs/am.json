@@ -22,8 +22,6 @@
   "Follow standardized Amharic scientific terminology (Academy of Ethiopian Languages / STTTP) when established; keep one consistent Amharic term per concept across the paper.",
   "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
   "When a translated or transliterated technical term may be unfamiliar, include the English term in parentheses on first mention, e.g. የትኩረት ዘዴ (attention), then use the Amharic term alone.",
-  "Preferred terms (1/2): dataset → የውሂብ ስብስብ (or ዳታሴት); benchmark → መመዘኛ; baseline → መነሻ ሞዴል; ablation study → የክፍሎች ቅነሳ ጥናት; fine-tuning → ጥልቅ ማስተካከያ; pre-training → ቅድመ-ስልጠና; embedding → ውህድ ውክልና; attention → የትኩረት ዘዴ; feature map → የባህሪ ካርታ; backbone → ዋና መዋቅር.",
-  "Preferred terms (2/2): state-of-the-art → ዘመናዊ ከፍተኛ አፈጻጸም; robust → ጠንካራ; accuracy → ትክክለኛነት; precision → ጥንቃቄያዊ ትክክለኛነት (or ፕሪሲዥን); recall → መልሶ ማግኘት; significant (stat.) → በስታቲስቲክስ ጉልህ; convolution → ኮንቮሉሽን; loss function → የኪሳራ ተግባር; overfitting → ከመጠን ያለፈ መላመድ; inference → ትንበያ; token → ቶከን; encoder/decoder → ኢንኮደር/ዲኮደር.",
   "Watch false friends: accuracy vs precision (do not render both as plain ትክክለኛነት when contrasted); naive → ቀላል/መሠረታዊ (not የዋህ); trivial → ግልጽ/ቀላል (not ዋጋ ቢስ); argument → መለኪያ/መከራከሪያ (not ጭቅጭቅ).",
   "Use standard ASCII spaces between words (never archaic Ethiopic wordspace ፡ U+1361) and place no space before Ethiopic punctuation.",
   "Use native Ethiopic punctuation: ። (U+1362) for full stops, ፣ (U+1363) for commas, ፤ (U+1364) for semicolons, and ፦ (U+1366) to introduce lists or explanations.",
@@ -37,5 +35,147 @@
   "Separate Amharic prepositions and genitive prefixes from following Latin words or ASCII digits with a space (e.g. በ ImageNet ላይ, ለ 100 ዙሮች, ለ CNN).",
   "Use consistent standard spelling for homophonous Ethiopic characters (ሀ/ሐ/ኀ, ሰ/ሠ, አ/ዐ, ጸ/ፀ) throughout the paper (e.g. always ሥርዓት or ስርዓት)."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "የውሂብ ስብስብ",
+   "or ዳታሴት"
+  ],
+  [
+   "benchmark",
+   "መመዘኛ",
+   ""
+  ],
+  [
+   "baseline",
+   "መነሻ ሞዴል",
+   ""
+  ],
+  [
+   "ablation study",
+   "የክፍሎች ቅነሳ ጥናት",
+   ""
+  ],
+  [
+   "fine-tuning",
+   "ጥልቅ ማስተካከያ",
+   ""
+  ],
+  [
+   "pre-training",
+   "ቅድመ-ስልጠና",
+   ""
+  ],
+  [
+   "embedding",
+   "ውህድ ውክልና",
+   ""
+  ],
+  [
+   "attention",
+   "የትኩረት ዘዴ",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "የባህሪ ካርታ",
+   ""
+  ],
+  [
+   "backbone",
+   "ዋና መዋቅር",
+   ""
+  ],
+  [
+   "state-of-the-art",
+   "ዘመናዊ ከፍተኛ አፈጻጸም",
+   ""
+  ],
+  [
+   "robust",
+   "ጠንካራ",
+   "",
+   false
+  ],
+  [
+   "accuracy",
+   "ትክክለኛነት",
+   ""
+  ],
+  [
+   "precision",
+   "ጥንቃቄያዊ ትክክለኛነት",
+   "or ፕሪሲዥን"
+  ],
+  [
+   "recall",
+   "መልሶ ማግኘት",
+   "",
+   false
+  ],
+  [
+   "significant",
+   "በስታቲስቲክስ ጉልህ",
+   "stat.",
+   false
+  ],
+  [
+   "convolution",
+   "ኮንቮሉሽን",
+   ""
+  ],
+  [
+   "loss function",
+   "የኪሳራ ተግባር",
+   ""
+  ],
+  [
+   "overfitting",
+   "ከመጠን ያለፈ መላመድ",
+   ""
+  ],
+  [
+   "inference",
+   "ትንበያ",
+   ""
+  ],
+  [
+   "token",
+   "ቶከን",
+   ""
+  ],
+  [
+   "encoder",
+   "ኢንኮደር",
+   ""
+  ],
+  [
+   "decoder",
+   "ዲኮደር",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u1200-\\u135a]\\u1361[\\u1200-\\u135a]|[\\u1369-\\u137c]",
+   "msg": "avoid archaic Ethiopic wordspace (፡) and Ethiopic numerals"
+  },
+  {
+   "re": "[\\u1200-\\u135a][.,]",
+   "msg": "use Ethiopic punctuation (።/፣) instead of ASCII '.' or ','"
+  },
+  {
+   "re": " [።፣፤፦]",
+   "msg": "no space before Ethiopic punctuation"
+  },
+  {
+   "re": "።\\s*$",
+   "msg": "no trailing ። on headings",
+   "kinds": [
+    "heading"
+   ]
+  }
+ ]
 }

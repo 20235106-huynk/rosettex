@@ -19,8 +19,6 @@
   "Preserve exact claim strength and hedging: \"may\" → \"ممکن ہے/سکتا ہے\", \"suggests\" → \"اشارہ کرتا ہے/ظاہر کرتا ہے\", \"significantly\" (stats) → \"شماریاتی طور پر نمایاں\" (vs \"نمایاں طور پر\" for large), \"state-of-the-art\" → \"جدید ترین/بہترین موجودہ کارکردگی\".",
   "Follow NLPD (مقتدرہ قومی زبان) and NCPUL standards for established scientific terms; where no widely understood Urdu coinage exists, use accepted phonetic transliteration consistently rather than obscure archaisms.",
   "Add the English term in parentheses on first mention only (\"خود توجہ (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\"، \"ImageNet\").",
-  "Preferred terms (1/2): dataset → ڈیٹاسیٹ/مجموعۂ اعداد و شمار; benchmark → معیارِ جانچ/بینچ مارک; baseline → بنیادی ماڈل/بنیادی خط; ablation study → اخراجی مطالعہ/ایبلیشن مطالعہ; fine-tuning → باریک تطبیق/فائن ٹیوننگ; pre-training → پیش تربیت; embedding → ایمبیڈنگ/تضمین; attention → توجہ; feature map → خصوصیات کا نقشہ; backbone → بنیادی نیٹ ورک (not ریڑھ کی ہڈی).",
-  "Preferred terms (2/2): robust → مضبوط/پائیدار; accuracy → درستگی; precision → صحت/دقت; recall → بازیافت; convolution → کنولوشن/التفاف; loss function → نقصان کا تفاعل; overfitting → زائد مطابقت/اوور فٹنگ; inference → استنباط/استدلال; token → ٹوکن; encoder/decoder → انکوڈر/ڈیکوڈر.",
   "Avoid scientific false friends: \"significant\" (stats) → \"شماریاتی طور پر نمایاں/معنی خیز\" (not \"اہم\"); \"argument\" (math/code) → \"آرگومنٹ/مقدار\" (not \"دلیل/بحث\"); \"bias\" (ML) → \"بائس/جھکاؤ\" (not \"تعصب\"); \"sample\" → \"نمونہ\" (not \"مثال\"); \"train\" (ML) → \"تربیت دینا\" (not \"ریل گاڑی\").",
   "End declarative sentences with the Urdu full stop (khatma, \"۔\"), and attach Urdu comma (\"،\"), semicolon (\"؛\"), and question mark (\"؟\") to the preceding word with one following space; never use ASCII \".\" or \",\" in Urdu prose.",
   "Enclose direct quotes and newly introduced terms in Urdu quotation marks (\"”...“\" or \"«...»\") with no inner spaces, and place sentence-ending \"۔\" outside unless it belongs to the quote.",
@@ -33,5 +31,129 @@
   "Use Urdu-specific characters (\"ی\"، \"ے\"، \"ک\"، \"ہ\"، \"ھ\") rather than Arabic equivalents (\"ي\"، \"ك\"), avoid unnecessary diacritics (aerab) except to disambiguate homographs, and use ZWNJ (\"U+200C\") to prevent unintended joining in compounds (\"خوب‌صورت\"، \"مجموعۂ\").",
   "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Urdu letters with a single space (\"ViT کے مقابلے میں\"), ensure Urdu verb/postposition gender-number agreement with the head noun, and transliterate author names with Latin surname on first mention (\"ہے (He) اور ساتھی\")."
  ],
- "tested": "pipeline"
+ "tested": "pipeline",
+ "terms": [
+  [
+   "dataset",
+   "ڈیٹاسیٹ",
+   "or مجموعۂ اعداد و شمار"
+  ],
+  [
+   "benchmark",
+   "معیارِ جانچ",
+   "or بینچ مارک"
+  ],
+  [
+   "baseline",
+   "بنیادی ماڈل",
+   "or بنیادی خط"
+  ],
+  [
+   "ablation study",
+   "اخراجی مطالعہ",
+   "or ایبلیشن مطالعہ"
+  ],
+  [
+   "fine-tuning",
+   "باریک تطبیق",
+   "or فائن ٹیوننگ"
+  ],
+  [
+   "pre-training",
+   "پیش تربیت",
+   ""
+  ],
+  [
+   "embedding",
+   "ایمبیڈنگ",
+   "or تضمین"
+  ],
+  [
+   "attention",
+   "توجہ",
+   "",
+   false
+  ],
+  [
+   "feature map",
+   "خصوصیات کا نقشہ",
+   ""
+  ],
+  [
+   "backbone",
+   "بنیادی نیٹ ورک",
+   "not ریڑھ کی ہڈی"
+  ],
+  [
+   "robust",
+   "مضبوط",
+   "or پائیدار",
+   false
+  ],
+  [
+   "accuracy",
+   "درستگی",
+   ""
+  ],
+  [
+   "precision",
+   "صحت",
+   "or دقت"
+  ],
+  [
+   "recall",
+   "بازیافت",
+   "",
+   false
+  ],
+  [
+   "convolution",
+   "کنولوشن",
+   "or التفاف"
+  ],
+  [
+   "loss function",
+   "نقصان کا تفاعل",
+   ""
+  ],
+  [
+   "overfitting",
+   "زائد مطابقت",
+   "or اوور فٹنگ"
+  ],
+  [
+   "inference",
+   "استنباط",
+   "or استدلال"
+  ],
+  [
+   "token",
+   "ٹوکن",
+   ""
+  ],
+  [
+   "encoder",
+   "انکوڈر",
+   ""
+  ],
+  [
+   "decoder",
+   "ڈیکوڈر",
+   ""
+  ]
+ ],
+ "lint": [
+  {
+   "re": "[\\u0600-\\u06ff][.,;?]",
+   "msg": "use Urdu punctuation (۔ ، ؛ ؟) instead of ASCII"
+  },
+  {
+   "re": "[\\u0621-\\u064a\\u0679-\\u06d3][A-Za-z0-9]|[A-Za-z0-9][\\u0621-\\u064a\\u0679-\\u06d3]",
+   "msg": "insert a space between Urdu letters and Latin letters or digits"
+  },
+  {
+   "re": " [۔،؛؟:]",
+   "msg": "no space before punctuation"
+  }
+ ]
 }
