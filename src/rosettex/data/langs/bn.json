@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal, impersonal Cholitobhasha using third-person or passive constructions; never mix Sadhubhasha.",
+  "End declarative sentences with the Bengali dari (`।`) with no leading space, and follow standard punctuation with one space.",
+  "Follow Bangla Academy loanword spelling: use short vowels (`ি`, `ু`) and dental `ন` in transliterated foreign words.",
+  "Use ASCII digits (`0-9`) for all numbers and years, with standard Latin unit symbols separated by a space.",
+  "Translate established scientific terms into standard Bengali, adding the English term in parentheses on first mention only.",
+  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
+  "Separate embedded Latin words or numbers from adjacent Bengali characters with a space, and attach Bengali case endings with a hyphen."
+ ],
  "tested": "pipeline"
 }

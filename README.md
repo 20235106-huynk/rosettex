@@ -24,6 +24,8 @@ translating; rosettex does everything around it:
 
 - it splits the paper into small numbered sheets and replaces formulas, citations, references and links with
   placeholders, so the agent only sees prose;
+- it tells the agent how to write in the target language: register, punctuation and spacing, how to handle
+  technical terms, names and numbers, following published style guides for that language;
 - it checks every translated line before anything is built: placeholders kept, numbers unchanged, glossary terms
   respected, nothing left untranslated, nothing much longer than the original;
 - it builds the PDF in the paper's own layout and tells the agent exactly which lines to shorten if the text does not
@@ -194,6 +196,7 @@ end:
 | Southeast Asian | Thai, Burmese |
 | Ethiopic | Amharic |
 
+Each of these languages has its own style rules for scientific writing (in its file in `src/rosettex/data/langs/`).
 Fonts for these scripts (Noto and Vazirmatn) come with rosettex, and the output PDF can be searched and copied in the
 target language.
 

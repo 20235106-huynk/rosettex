@@ -12,6 +12,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Use formal Russian scientific style (научный стиль речи) with impersonal or passive constructions (\"показано\", \"используется\") or authorial \"мы\".",
+  "Use French guillemets («...») for outer quotes and German quotes („...“) for nested quotes, placing sentence-final periods outside closing quotes.",
+  "Use em-dash (\"—\") with spaces on both sides for clause/predicate breaks, en-dash (\"–\") without spaces for numeric ranges (\"5–10\"), and hyphen (\"-\") without spaces in compounds.",
+  "Use an ordinary ASCII space before \"%\" and SI units and for thousands grouping in numbers; put dots after truncated abbreviations (\"др.\", \"рис.\") but not contracted ones (\"млн\", \"млрд\").",
+  "Capitalize only the first word and proper nouns in section headings; write unit names in lowercase (\"ватт\") and acronyms without periods (\"МГУ\").",
+  "Translate technical terms into established Russian equivalents (\"нейронная сеть\", \"набор данных\"); keep model, dataset, and author names in Latin script."
+ ],
  "tested": "pipeline",
  "function_words": [
   "и",

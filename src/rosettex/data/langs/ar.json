@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal Modern Standard Arabic using impersonal third-person or passive constructions; avoid colloquialisms.",
+  "Use Arabic punctuation (`،`, `؛`, `؟`) attached to the preceding word with no leading space, followed by one space.",
+  "Enclose quotes or newly introduced terms in guillemets (`«...»`) with sentence-ending punctuation outside.",
+  "Use ASCII digits (`0-9`) for all numbers, percentages, and years, with standard Latin unit symbols separated by a space.",
+  "Translate established scientific terms into standard Arabic, adding the English term or acronym in parentheses on first mention only.",
+  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
+  "Separate embedded Latin words or numbers from adjacent Arabic letters with a single space."
+ ],
  "tested": "pipeline"
 }

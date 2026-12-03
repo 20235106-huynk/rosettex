@@ -21,6 +21,7 @@
 rosettex 是專為 AI 程式開發代理（Claude Code、Codex、Copilot、Gemini CLI、Antigravity 等）設計的工具。你只需將論文（TeX 原始碼、arXiv ID 或 PDF）交給代理，並指定目標語言。代理負責翻譯，其餘工作都交由 rosettex 處理：
 
 - 將論文拆分為帶有編號的小頁，並以佔位符取代公式、引文、交叉引用與連結，讓代理只處理純文字；
+- 告知代理如何以目標語言撰寫：語域、標點與空格、專業術語、人名及數字的處理方式，遵循該語言已出版的風格指南；
 - 在建置前逐行檢查譯文：佔位符是否完整保留、數字是否未變、是否遵循術語表、有無遺漏未譯之處，以及長度是否比原文過長；
 - 依照論文自身的版面編譯產出 PDF，並在文字超出範圍時精確告知代理需要縮短哪些行。
 
@@ -177,7 +178,7 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 | 東南亞文字 | 泰語、緬甸語 |
 | 衣索比亞文字 | 阿姆哈拉語 |
 
-這些文字對應的字型（Noto 與 Vazirmatn）皆隨 rosettex 附帶，產出的 PDF 也支援以目標語言進行搜尋與複製。
+每種語言都有其各自的學術寫作風格規則（位於 `src/rosettex/data/langs/` 中對應的檔案內）。這些文字對應的字型（Noto 與 Vazirmatn）皆隨 rosettex 附帶，產出的 PDF 也支援以目標語言進行搜尋與複製。
 
 ## 限制
 

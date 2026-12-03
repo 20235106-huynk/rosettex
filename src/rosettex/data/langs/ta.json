@@ -20,5 +20,15 @@
   "also": "மேலும் பார்க்க",
   "glossary": "சொற்களஞ்சியம்"
  },
+ "style": [
+  "Write in formal scientific Tamil and prefer active or impersonal verbs (e.g., காட்டுகிறது) over English-calqued passives (-ப்பட்டது).",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥).",
+  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
+  "Always use ASCII digits (0-9), never Tamil numerals, and keep SI units and symbols in Latin script after a space.",
+  "Prefer established Tamil scientific terms; transliterate loanwords with standard Tamil or Grantha letters without superscript digits.",
+  "Keep standard acronyms (CNN, NLP) and model or dataset names in Latin script, attaching Tamil case suffixes with a hyphen.",
+  "Apply standard Tamil sandhi doubling (வல்லினம் மிகுதல்) and separate words with spaces rather than over-concatenating.",
+  "Write dates with Tamil month names and ASCII digits (e.g., திசம்பர் 2018 or டிசம்பர் 2018)."
+ ],
  "tested": "pipeline"
 }

@@ -23,5 +23,14 @@
   "part": "အပိုင်း",
   "page": "စာမျက်နှာ"
  },
+ "style": [
+  "Use formal written academic Burmese register (e.g. ဖြစ်သည်, ပြသထားသည်, ဖော်ပြသည်) rather than spoken colloquial endings (တယ်, မယ်, ပါ).",
+  "Insert zero-width spaces (U+200B) at word or syllable-group boundaries so no space-free Myanmar run exceeds 20 characters, and use visible spaces only between phrases or clauses.",
+  "Use native Myanmar punctuation ၊ (U+104A) for commas/pauses and ။ (U+104B) for sentence-ending periods; never substitute ASCII | or ||.",
+  "Use ASCII digits (0-9) rather than Myanmar digits (၀-၉) and write units in ASCII (e.g. 10 ms, 50%) with a space before the unit.",
+  "Keep model, dataset, benchmark, and software names in Latin script (e.g. Swin Transformer, ResNet), and place English technical terms in parentheses on first mention if transliterated.",
+  "Use the built-in Burmese caption labels (ပုံ, ဇယား, အခန်း, အကျဉ်းချုပ်) with ASCII numbers and no trailing ။ on section headings.",
+  "Use Unicode NFC encoding (never Zawgyi) and place standard ASCII parentheses () or quotation marks “ ” cleanly around enclosed text without extra inner spaces."
+ ],
  "tested": "pipeline"
 }

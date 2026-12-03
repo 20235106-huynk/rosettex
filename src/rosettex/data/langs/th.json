@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Use formal academic Thai register (e.g. การศึกษาครั้งนี้, แสดงให้เห็นว่า, ดังนี้); avoid colloquial particles (ครับ, ค่ะ, นะ) and casual contractions.",
+  "Do not put spaces between words; use a single space only between clauses, sentences, list items, and before/after parentheses, numbers, or Latin words.",
+  "Place a space before and after ๆ (mai yamok), ฯลฯ, and =, and never place a space before a comma or closing parenthesis.",
+  "Use Royal Society (ORST) coined Thai terms when established (e.g. ขั้นตอนวิธี, ชุดข้อมูล); otherwise transliterate without tone marks unless needed to avoid ambiguity.",
+  "Keep model, dataset, benchmark, and software names in Latin script (e.g. Swin Transformer, ImageNet), with a brief Thai gloss on first mention if helpful.",
+  "Use ASCII digits (0-9) and Western punctuation (., (), “ ”) rather than Thai digits (๐-๙) or traditional Thai sentence marks.",
+  "Use standard academic Thai labels with ASCII numbers and no period after headings (e.g. ภาพที่ 1, ตารางที่ 2, บทที่ 3)."
+ ],
  "tested": "pipeline"
 }

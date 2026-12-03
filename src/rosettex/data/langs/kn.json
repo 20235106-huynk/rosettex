@@ -11,5 +11,15 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal, standard written Kannada using third-person descriptive verbs, avoiding colloquialisms and English passive calques.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never traditional danda (। or ॥).",
+  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
+  "Always use ASCII digits (0-9), never Kannada digits (೦-೯), and keep SI units and symbols in Latin script after a space.",
+  "Prefer established Kannada scientific terms; transliterate newer terms consistently with halanta (್) and gloss in English (...) on first mention if needed.",
+  "Keep standard acronyms (CNN, GPU) and model or dataset names in Latin script, attaching Kannada case suffixes cleanly with a hyphen.",
+  "Use precomposed Unicode vowel letters and signs rather than decomposed sequences, and join native case suffixes directly to Kannada stems.",
+  "Write dates with Kannada month names and ASCII digits (e.g., ಡಿಸೆಂಬರ್ 2018)."
+ ],
  "tested": "pipeline"
 }

@@ -21,6 +21,7 @@
 rosettex là công cụ dành cho các tác nhân lập trình AI (Claude Code, Codex, Copilot, Gemini CLI, Antigravity và các công cụ khác). Bạn đưa cho tác nhân một bài báo dưới dạng mã nguồn TeX, mã arXiv hoặc tệp PDF, rồi chỉ định ngôn ngữ muốn dịch. Tác nhân thực hiện việc dịch; rosettex lo toàn bộ phần còn lại:
 
 - chia bài báo thành các trang nhỏ đánh số và thay thế công thức, trích dẫn, tham chiếu và liên kết bằng phần giữ chỗ, để tác nhân chỉ thấy văn bản thuần;
+- hướng dẫn tác nhân cách viết bằng ngôn ngữ đích: văn phong, dấu câu và khoảng cách, cách xử lý thuật ngữ chuyên ngành, tên riêng và chữ số, tuân theo các cẩm nang văn phong đã xuất bản cho ngôn ngữ đó;
 - kiểm tra từng dòng đã dịch trước khi dựng PDF: giữ nguyên phần giữ chỗ, không sai lệch số liệu, tuân thủ bảng thuật ngữ, không bỏ sót phần chưa dịch và không dài hơn quá nhiều so với bản gốc;
 - dựng tệp PDF theo đúng bố cục của bài báo gốc và chỉ rõ cho tác nhân những dòng cần rút gọn nếu văn bản bị tràn.
 
@@ -177,7 +178,7 @@ Hiện có dữ liệu cho khoảng 50 ngôn ngữ đích (`src/rosettex/data/la
 | Đông Nam Á | Tiếng Thái, Tiếng Miến Điện |
 | Ethiopia | Tiếng Amhara |
 
-Phông chữ cho các hệ chữ này (Noto và Vazirmatn) được đóng gói sẵn cùng rosettex, và tệp PDF đầu ra có thể tìm kiếm cũng như sao chép văn bản bằng ngôn ngữ đích.
+Mỗi ngôn ngữ này đều có bộ quy tắc văn phong riêng cho văn viết khoa học (trong tệp tương ứng tại `src/rosettex/data/langs/`). Phông chữ cho các hệ chữ này (Noto và Vazirmatn) được đóng gói sẵn cùng rosettex, và tệp PDF đầu ra có thể tìm kiếm cũng như sao chép văn bản bằng ngôn ngữ đích.
 
 ## Giới hạn
 

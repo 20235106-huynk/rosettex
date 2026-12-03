@@ -15,6 +15,17 @@
   1.6
  ],
  "sample": "dịch mô hình dữ liệu kết quả phương pháp huấn luyện mạng thử nghiệm độ chính xác tối ưu giảm tăng biểu diễn ngữ cảnh học máy phân tích đánh giá nghiên cứu hệ thống thuật toán tham số thực nghiệm cấu trúc tập dữ liệu hiệu năng",
+ "style": [
+  "Use formal, impersonal academic register (e.g. \"nghiên cứu này\", \"chúng tôi\"); avoid spoken particles (\"nhé\", \"ạ\", \"thì là\") and colloquialisms.",
+  "Capitalize only the first word of a sentence or heading and proper nouns; never use English Title Case in section headings.",
+  "Translate established CS/scientific terms into Vietnamese (e.g. \"mạng nơ-ron\", \"tập dữ liệu\", \"độ chính xác\") rather than leaving English words.",
+  "Keep model, dataset, and benchmark names (e.g. Transformer, ResNet, ImageNet) and standard abbreviations (NLP, GPU, BLEU) in English without Vietnamese phonetic spelling.",
+  "Write foreign person names in their original Latin form (e.g. Vaswani et al.) instead of hyphenated Vietnamese transliterations.",
+  "Use standard Vietnamese spacing: no space before \",\", \".\", \";\", \":\", \"?\", \"!\", and one space after; keep quotes (\"...\") tight to inner text.",
+  "Write numbers in Vietnamese format: decimal comma and dot for thousands (0,5; 1.000), and separate numbers in a list with semicolons ((1; 2)).",
+  "Write dates in Vietnamese order with numeric months (e.g. \"December 2018\" becomes \"tháng 12 năm 2018\").",
+  "Write plural English acronyms without the plural -s (CNN, not CNNs)."
+ ],
  "tested": "pipeline",
  "function_words": [
   "của",

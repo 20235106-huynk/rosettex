@@ -8,7 +8,7 @@ Translation rules:
 - Placeholders (`⟦mN⟧`, `⟦rN⟧`, `⟦cN⟧`, `⟦sN⟧`, `⟦lN⟧`): keep each once; move freely. Keep `⟦bN⟧…⟦/bN⟧` ordered, nested, non-empty. Never copy `  ~ …` legends.
 - `sNNNN = sMMMM` lines are auto-filled; do NOT answer them.
 - Corrections: append a new `sNNNN <translation>` line to `out/*.txt` (later line wins; never rewrite whole files).
-- Numbers/dates: keep exact values in the {lang} locale (e.g. decimal-comma locales like vi: `0,5`, `1.000`, lists `(1; 2)`). Dates like `December 2018` allow numeric months (`tháng 12 năm 2018`).
+- Numbers/dates: keep exact values; write them in the {lang} locale (decimal and thousands separators, date order).
 - Field & meaning: decide `field:` first. Translate by meaning in that field, never word for word. Render idioms, metaphors and figurative jargon with an equivalent expression in {lang} (e.g. "the workhorse of NLP" means the dominant/main model family, not a literal draft animal); prefer the field's established terms in {lang} over calques.
 - Terms & Expressions: in `terms.md`, `=` keeps a term unchanged, empty rows are ignored, and `check` enforces every filled row across both Terms and Expressions.
 - PDF route (when `route: "pdf"`):

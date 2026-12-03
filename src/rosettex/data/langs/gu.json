@@ -22,5 +22,15 @@
   "preface": "પ્રસ્તાવના",
   "glossary": "શબ્દકોશ"
  },
+ "style": [
+  "Write in formal, standard Gujarati using direct active or impersonal verbs, avoiding colloquialisms and heavy passive calques.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never Devanagari danda (। or ॥).",
+  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
+  "Always use ASCII digits (0-9), never Gujarati digits (૦-૯), and keep SI units and symbols in Latin script after a space.",
+  "Use established Gujarati scientific terms or transliterate modern terms; gloss an unfamiliar term in English (...) on first mention only if needed.",
+  "Keep standard acronyms (CNN, NLP) and model or dataset names in Latin script, attaching Gujarati suffixes cleanly with a hyphen.",
+  "Use precomposed Unicode vowel characters (આ, એ, ઓ) rather than decomposed sequences, and avoid stray zero-width characters.",
+  "Write dates with Gujarati month names and ASCII digits (e.g., ડિસેમ્બર 2018)."
+ ],
  "tested": "pipeline"
 }

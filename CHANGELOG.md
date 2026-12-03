@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.6 — 2026-12-03
+- Disable hyphenation on the embedded `english` babel locale (`hyphenrules=nohyphenation`) for LuaLaTeX RTL targets so Latin words inside Arabic-script paragraphs never break across lines with a hyphen.
+- Append per-language academic style rules from optional `style` entries in `data/langs/*.json` (19 languages populated) to `prepare` instructions, and make the generic Numbers/dates prompt bullet language-neutral.
 - Emit `\setlocalecaption` (and polyglossia caption overrides) from optional `captions` in `data/langs/*.json`, filling in missing babel locale captions for Gujarati (`gu`), Tamil (`ta`), Nepali (`ne`), Maithili (`mai`), Sanskrit (`sa`), and Sindhi (`sd`) so captions like `\figurename` do not render as `?figurename?`.
 - Drop `layout=sectioning` from LuaLaTeX RTL `babel` options so 1-argument `\section` wrappers (such as `iccv.sty`/`cvpr.sty`) do not consume `[` and duplicate headings.
 - Switch author `tabular` blocks inside `\maketitle` to LTR (`english`) and isolate `\@textsuperscript` contents in `\babelsublr` for LuaLaTeX RTL builds so trailing author marks do not jump across the line or reverse order.

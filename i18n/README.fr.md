@@ -21,6 +21,7 @@
 rosettex est un outil pour les agents de code IA (Claude Code, Codex, Copilot, Gemini CLI, Antigravity et d'autres). Vous donnez à votre agent un article — sous forme de sources TeX, d'identifiant arXiv ou de PDF — et vous indiquez la langue souhaitée. L'agent se charge de la traduction ; rosettex gère tout le reste :
 
 - il découpe l'article en petites feuilles numérotées et remplace formules, citations, références et liens par des marqueurs, afin que l'agent ne voie que le texte ;
+- il indique à l'agent comment rédiger dans la langue cible : registre, ponctuation et espacement, traitement des termes techniques, des noms et des nombres, selon les guides de style publiés pour cette langue ;
 - il vérifie chaque ligne traduite avant toute compilation : marqueurs conservés, nombres inchangés, termes du glossaire respectés, rien de laissé non traduit, rien de beaucoup plus long que l'original ;
 - il génère le PDF selon la mise en page propre à l'article et indique précisément à l'agent quelles lignes raccourcir si le texte ne tient pas.
 
@@ -177,7 +178,7 @@ Des données linguistiques existent pour environ 50 langues cibles (`src/rosette
 | Asie du Sud-Est | Thaï, Birman |
 | Éthiopienne | Amharique |
 
-Les polices pour ces écritures (Noto et Vazirmatn) sont fournies avec rosettex, et le PDF produit permet de rechercher et de copier le texte dans la langue cible.
+Chacune de ces langues dispose de ses propres règles de style pour la rédaction scientifique (dans son fichier sous `src/rosettex/data/langs/`). Les polices pour ces écritures (Noto et Vazirmatn) sont fournies avec rosettex, et le PDF produit permet de rechercher et de copier le texte dans la langue cible.
 
 ## Limites
 

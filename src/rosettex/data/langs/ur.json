@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal, scholarly Urdu using impersonal third-person or passive constructions; avoid colloquialisms and unnecessary diacritics.",
+  "End sentences with the Urdu full stop (`۔`) and use Urdu `،`, `؛`, `؟` attached to the preceding word with a following space.",
+  "Enclose quotes or newly introduced terms in Urdu quotation marks (`”...”` or `«...»`).",
+  "Use ASCII digits (`0-9`) for all numbers and years, with standard Latin unit symbols separated by a space.",
+  "Translate established scientific concepts into standard Urdu or transliterate accepted loanwords, adding the English term in parentheses on first mention only.",
+  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
+  "Separate embedded Latin words or numbers from adjacent Urdu letters with a single space."
+ ],
  "tested": "pipeline"
 }

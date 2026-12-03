@@ -12,5 +12,14 @@
   1.5
  ],
  "sample": "圖 表 參考文獻 摘要 關鍵詞 附錄 致謝 引言 相關工作 方法 實驗 結果 討論 結論 資料集 數據集 模型 參數 訓練 測試 效能 性能 準確率 評估 提出 本文 系統 架構 最佳化 優化 演算法 算法 特徵 學習 分析 比較 研究",
+ "style": [
+  "Use formal academic Traditional Chinese (書面語); avoid colloquialisms and Mainland China-specific terms (\"算法\", \"數據集\", \"優化\").",
+  "Use Traditional Chinese corner brackets (「...」) for outer quotes and double corner brackets (『...』) for nested quotes, plus \"《》\" for book/journal titles.",
+  "Use full-width punctuation (，。、；：？！（）) in Chinese sentences, with \"、\" for parallel items and the middle dot (\"·\", U+00B7) between translated foreign given and family names.",
+  "Insert a half-width space between Chinese characters and Latin words (e.g. \"基於 Transformer 模型\"), but no space before Chinese punctuation.",
+  "Use Arabic digits (0-9) for measurements and counts, with a half-width space before English units (\"5 kg\") and no space before Chinese counters (\"5個\") or \"%\".",
+  "Use standard Taiwan/NAER academic terminology (e.g. \"演算法\", \"資料集\", \"類神經網路\", \"最佳化\", \"準確率\") consistently.",
+  "Keep model, dataset, and author names in English (e.g. Transformer, ImageNet, Vaswani et al.); optionally add the English term in parentheses on first mention."
+ ],
  "tested": "pipeline"
 }

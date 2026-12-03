@@ -11,5 +11,14 @@
   0.2,
   1.5
  ],
+ "style": [
+  "Use plain academic register (である/だ form, e.g. 提案する, 示す); avoid polite です/ます forms.",
+  "Use full-width Japanese punctuation (、 。 「」 （）) consistently, not half-width ASCII commas or periods.",
+  "Write ASCII letters and digits in half-width without extra spaces around Latin words or numbers inside Japanese text.",
+  "Transliterate established loanwords in katakana with ー for long vowels (e.g. パラメータ, アルゴリズム), and give the English term in （） on first mention if needed.",
+  "Keep proper names of models, datasets, benchmarks, and software in their original Latin spelling (e.g. Swin Transformer, ImageNet).",
+  "Keep SI units and symbols in half-width ASCII without spaces before % or ° (e.g. 50%, 10 ms) and use Japanese date/counter suffixes (年, 月, 日, 章, 図, 表).",
+  "Use 「…」 for inline quotations or specialized terms and 『…』 for book, journal, or paper titles."
+ ],
  "tested": "pipeline"
 }

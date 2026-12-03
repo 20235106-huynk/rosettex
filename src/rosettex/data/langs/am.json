@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Use formal academic Amharic register in third-person impersonal or passive constructions (e.g. ያሳያል, ይቀርባል, ተገምግሟል); avoid colloquial contractions.",
+  "Use standard ASCII spaces between words (never the archaic Ethiopic wordspace ፡ U+1361) and avoid spaces before Ethiopic punctuation.",
+  "Use native Ethiopic punctuation: ። (U+1362) for full stops, ፣ (U+1363) for commas, ፤ (U+1364) for semicolons, and ፦ (U+1366) to introduce lists or explanations.",
+  "Use ASCII question marks (?) and parentheses () or guillemets/quotes (« », “ ”) for inline citations and glosses; omit ። on section headings.",
+  "Use ASCII digits (0-9) rather than Ethiopic numerals (፩-፲) for all measurements, counts, years, and section/figure numbers.",
+  "Keep model, dataset, benchmark, and software names in Latin script, and give established English technical terms in parentheses on first mention when transliterating.",
+  "Use consistent Amharic labels for structural elements (ምስል for Figure, ሰንጠረዥ for Table, ክፍል for Section) followed by ASCII numbers."
+ ],
  "tested": "pipeline"
 }

@@ -11,5 +11,15 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in clear modern standard Telugu (వ్యావహారిక భాష), avoiding archaic గ్రాంథికం forms and spoken colloquialisms.",
+  "Prefer active or impersonal constructions (కర్తరి ప్రయోగం) over English-calqued passive voice (కర్మణి ప్రయోగం).",
+  "End -mu nouns with anusvara -ం (e.g., ప్రపంచం, విధానం) instead of -ము, and form plurals as -ఆలు (విధానాలు).",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); prefer hyphens (-) over em/en dashes unless in source.",
+  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
+  "Always use ASCII digits (0-9), never Telugu digits (౦-౯), and keep SI units and symbols in Latin script after a space.",
+  "Use established Telugu scientific terms or transliterate without inventing ad-hoc coinages; keep standard acronyms and model or dataset names in Latin script.",
+  "Attach Telugu case suffixes cleanly (with a hyphen after Latin names, e.g., ImageNet-లో) and use precomposed Unicode vowels (ఓ, ఔ, ే, ో)."
+ ],
  "tested": "pipeline"
 }

@@ -35,7 +35,8 @@ def render_skill(version: str) -> str:
     generic_instr = instr_tmpl.format(
         lang="<lang>", work="<work>", sheets="read/*.md"
     ).rstrip()
-    return f"{head}\n\n{generic_instr}\n"
+    note = "`rosettex prepare` appends per-language style rules for the target language; follow them alongside the rules above."
+    return f"{head}\n\n{generic_instr}\n\n{note}\n"
 
 
 def render_guide() -> str:

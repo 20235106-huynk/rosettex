@@ -127,7 +127,12 @@ def _with_sync(payload: dict, sync_info: dict) -> dict:
 def _build_instructions(work: Path, tgt_lang: dict, sheets: list[str]) -> str:
     tmpl = resources.files("rosettex.data").joinpath("instructions.md").read_text(encoding="utf-8")
     sheet_list = ", ".join(sheets) if sheets else "read/01.md"
-    return tmpl.format(lang=tgt_lang["code"], work=str(work), sheets=sheet_list).rstrip()
+    text = tmpl.format(lang=tgt_lang["code"], work=str(work), sheets=sheet_list).rstrip()
+    style = tgt_lang.get("style")
+    if style:
+        lines = "\n".join(f"- {rule}" for rule in style)
+        text += f"\n\nRules for {tgt_lang['name']} ({tgt_lang['code']}):\n{lines}"
+    return text
 
 
 def _prepare_payload(route: str, segs: list, sheets: list[str], unknown: int, instructions: str, work: Path) -> dict:

@@ -11,6 +11,15 @@
   0.2,
   1.5
  ],
+ "style": [
+  "Use formal, concise academic Mandarin (书面语); avoid colloquialisms, filler particles (\"的话\", \"呢\"), and Westernized passive (\"被……\") overuse.",
+  "Use full-width Chinese punctuation (，。、；：？！（）《》) in Chinese sentences, using \"、\" between parallel items and \"《》\" for book/journal titles.",
+  "Use curly double quotes (“...”) for outer quotes and single quotes (‘...’) for nested quotes, avoiding corner brackets (「」).",
+  "Insert a half-width space between Chinese characters and Latin words or standalone English abbreviations (e.g. \"基于 Transformer 模型\"), but no space before Chinese punctuation.",
+  "Use Arabic digits (0-9) for measurements, dates, and counts, with a half-width space before English units (\"5 kg\") and no space before Chinese counters (\"5个\") or \"%\".",
+  "Use standard Mainland China terminology (e.g. \"算法\", \"数据集\", \"神经网络\", \"准确率\") rather than Taiwan/Hong Kong variants.",
+  "On first mention of a key translated term, optionally give the English term or acronym in parentheses; keep model, dataset, and author names in English."
+ ],
  "tested": "pipeline",
  "babel_aliases": [
   "chinese"

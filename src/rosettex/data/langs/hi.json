@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal, impersonal academic Hindi using passive or third-person constructions; avoid colloquialisms.",
+  "End declarative sentences with the Devanagari purna viram (`।`) with no leading space, and follow standard punctuation with one space.",
+  "Follow Central Hindi Directorate orthography: use anusvara (`ं`) in standard compounds and hyphenate copulative compounds.",
+  "Use ASCII digits (`0-9`) for all numbers and years, with standard Latin unit symbols separated by a space.",
+  "Use established CSTT Hindi equivalents for scientific terms, adding the English term in parentheses on first mention only.",
+  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
+  "Separate embedded Latin words or numbers from adjacent Devanagari characters with a single space."
+ ],
  "tested": "pipeline"
 }

@@ -21,6 +21,7 @@
 rosettex 是面向 AI 编程智能体（Claude Code、Codex、Copilot、Gemini CLI、Antigravity 等）的工具。你只需向智能体提供一篇论文（TeX 源码、arXiv ID 或 PDF）并说明目标语言。智能体负责翻译，其余环节全部由 rosettex 处理：
 
 - 将论文拆分为带编号的小页，并用占位符替换公式、引文、交叉引用和链接，使智能体只处理纯文本；
+- 告知智能体如何用目标语言写作：语域、标点与空格、专业术语、人名及数字的处理方式，遵循该语言已出版的体例规范；
 - 在编译生成前逐行校验译文：占位符完整保留、数字未变动、遵循术语表、无遗漏未译内容，且篇幅不比原文过长；
 - 按照论文原有版式编译生成 PDF，并在文字溢出时准确提示智能体需要精简哪几行。
 
@@ -177,7 +178,7 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 | 东南亚文字 | 泰语、缅甸语 |
 | 埃塞俄比亚文字 | 阿姆哈拉语 |
 
-这些文字对应的字体（Noto 与 Vazirmatn）随 rosettex 一同提供，生成的 PDF 支持以目标语言进行搜索和复制。
+每种语言都有其各自的学术写作体例规则（位于 `src/rosettex/data/langs/` 中对应的文件内）。这些文字对应的字体（Noto 与 Vazirmatn）随 rosettex 一同提供，生成的 PDF 支持以目标语言进行搜索和复制。
 
 ## 局限性
 

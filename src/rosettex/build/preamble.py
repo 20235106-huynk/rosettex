@@ -733,13 +733,17 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 f"\\setsansjfont{{{font}}}[{opts}]",
             ]
         else:
+            is_rtl = profile.get("direction") == "rtl"
             use_hb = script in _HARFBUZZ_SCRIPTS
             opts = _staged_font_opts(script, profile, renderer_harfbuzz=use_hb)
             babel_load = (
                 "\\ifdefined\\babelprovide\\else\\usepackage{babel}\\fi"
-                if profile.get("direction") == "rtl"
+                if is_rtl
                 else "\\ifdefined\\babelprovide\\else\\usepackage[english]{babel}\\fi"
             )
+            # In RTL paragraphs, onchar=ids switches Latin runs to english; disable hyphenation on that
+            # locale so embedded Latin terms never break mid-word with a hyphen.
+            en_opts = "import,onchar=ids fonts,hyphenrules=nohyphenation" if is_rtl else "import,onchar=ids fonts"
             babel_opts = "import,main,onchar=ids fonts"
             if script == "thai":
                 babel_opts += ",intraspace=0 0 0"
@@ -747,12 +751,12 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 _LOAD_FONTSPEC,
                 *reset_df,
                 babel_load,
-                "\\babelprovide[import,onchar=ids fonts]{english}",
+                f"\\babelprovide[{en_opts}]{{english}}",
                 f"\\babelprovide[{babel_opts}]{{{babel_name}}}",
                 *_caption_lines(babel_name, lang),
                 *_noto_font_lines(babel=True),
             ]
-            if profile.get("direction") == "rtl":
+            if is_rtl:
                 # 1. Keep \thepage non-\relax for classes that suppress page numbers (e.g. sig-alternate).
                 # 2. Author tabulars inside \maketitle hold untranslated LTR names/marks/emails: switch them
                 #    to english (TLT) so trailing \textsuperscript marks do not jump to the left end of the line

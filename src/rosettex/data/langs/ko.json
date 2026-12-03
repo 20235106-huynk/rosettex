@@ -11,6 +11,15 @@
   0.3,
   1.8
  ],
+ "style": [
+  "Use plain declarative academic register (-다/-ㄴ다/-는다, e.g. 제안한다, 보인다); avoid polite -요/-습니다 forms.",
+  "Insert spaces between words (어절) and after dependent nouns (수, 것, 등), while attaching particles (조사) directly to the preceding noun.",
+  "Omit spaces between a Hangul word and a following Latin parenthetical or unit (e.g. 변환기(Transformer), 10ms), but space before a following Hangul word.",
+  "Use standard ASCII periods and commas (.,) and curly quotes (“ ” for direct quotes, ‘ ’ for emphasis or inner quotes); omit periods in headings.",
+  "Transliterate established technical loanwords per NIKL rules (e.g. 알고리즘, 파라미터) and introduce key English terms in parentheses on first mention, e.g. 주의(attention).",
+  "Keep model, dataset, benchmark, and author names in Latin script, or transliterate author names with the Latin spelling in parentheses on first mention.",
+  "Use native Korean section and figure labels (그림, 표, 절, 장) with ASCII digits, attaching particles directly after digits or Latin acronyms (e.g. CNN은, 3장에서)."
+ ],
  "tested": "pipeline",
  "function_words": [
   "및",

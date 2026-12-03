@@ -13,6 +13,14 @@
   1.6
  ],
  "sample": "modèle données résultat méthode entraînement réseau expérience précision optimisation analyse étude système paramètre fonction algorithme évaluation structure processus représentation tableau figure référence comparaison performance application proposition classification génération tâche test théorie développement métrique étape apprentissage",
+ "style": [
+  "Use formal academic French with impersonal constructions (\"on\", passive, or \"nous\" de modestie) and avoid Anglicized syntax.",
+  "Put a space before double punctuation (\":\", \";\", \"?\", \"!\") and inside French guillemets (\"« ... »\"), and no space before \",\" or \".\".",
+  "Use an ordinary ASCII space (not NBSP) for thousands grouping in numbers so number checks match, and place a space before \"%\" and SI units.",
+  "Capitalize only the first word and proper nouns in section headings, and always keep accents on uppercase letters (e.g. \"Évaluation\", \"À\").",
+  "Use French scientific terminology (e.g. \"apprentissage automatique\", \"jeu de données\") over raw English borrowings; keep model/dataset names (Transformer, ImageNet) unchanged.",
+  "Write unit names in lowercase roman (\"watt\", \"kelvin\") and unit symbols without plural \"-s\" or trailing period (\"5 kg\", not \"5 kgs\")."
+ ],
  "tested": "pipeline",
  "function_words": [
   "le",

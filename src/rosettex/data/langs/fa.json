@@ -11,5 +11,14 @@
   0.8,
   1.6
  ],
+ "style": [
+  "Write in formal, impersonal academic Persian with clause-final verbs and native Persian prepositions.",
+  "Use ZWNJ (`U+200C`)—never a space—for prefixes (`می‌`, `نمی‌`), plural `‌ها`, and suffixes (`‌تر`, `‌ترین`).",
+  "Use Persian punctuation (`،`, `؛`, `؟`) attached to the preceding word, and enclose quotes or new terms in guillemets (`«...»`).",
+  "Use ASCII digits (`0-9`), keep nouns singular after cardinal numbers, and separate numbers from Latin units with a space.",
+  "Translate established scientific terms into standard Persian, adding the English term in parentheses on first mention only.",
+  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
+  "Separate embedded Latin words or numbers from adjacent Persian letters with a single space."
+ ],
  "tested": "pipeline"
 }
