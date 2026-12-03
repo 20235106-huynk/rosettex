@@ -10,9 +10,9 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/rosettex/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](https://github.com/20235106-huynk/rosettex/blob/main/LICENSE)
 
-<img src="https://raw.githubusercontent.com/20235106-huynk/rosettex/main/assets/demo-pdf-vi.png" alt="Page 1 of a paper in English (left) and the same page translated into Vietnamese by rosettex (right)" width="900">
+<img src="https://raw.githubusercontent.com/20235106-huynk/rosettex/main/assets/demo-pdf-vi.png" alt="Trang 1 của một bài báo bằng tiếng Anh (bên trái) và cùng trang đó được rosettex dịch sang tiếng Việt (bên phải)" width="900">
 
-<sub>Trái: bản PDF gốc. Phải: bản tiếng Việt tạo bằng rosettex. Cùng trang, cùng hình vẽ, cùng phông chữ cho tên riêng và công thức. Bài báo: Berestov và cộng sự, CEUR-WS Vol-3550 (CC BY 4.0).</sub>
+<sub>Trái: bài báo gốc. Phải: bản tiếng Việt tạo bằng rosettex từ mã nguồn TeX. Cùng bố cục, cùng hình vẽ, giữ nguyên công thức và trích dẫn. Bài báo: Liu et al., Swin Transformer, arXiv:2103.14030 (CC BY 4.0).</sub>
 
 </div>
 

@@ -12,8 +12,7 @@
 
 <img src="https://raw.githubusercontent.com/20235106-huynk/rosettex/main/assets/demo-pdf-vi.png" alt="Page 1 of a paper in English (left) and the same page translated into Vietnamese by rosettex (right)" width="900">
 
-<sub>Left: the original PDF. Right: the Vietnamese version made with rosettex. Same page, same figure, same fonts for
-names and formulas. Paper: Berestov et al., CEUR-WS Vol-3550 (CC BY 4.0).</sub>
+<sub>Left: the original paper. Right: the Vietnamese version made with rosettex from its TeX source. Same layout, same figure, formulas and citations kept. Paper: Liu et al., Swin Transformer, arXiv:2103.14030 (CC BY 4.0).</sub>
 
 </div>
 
