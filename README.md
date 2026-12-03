@@ -1,81 +1,51 @@
-<!-- mcp-name: io.github.20235106-huynk/rosettex -->
 <div align="center">
 
-# rosettex 📜✨
+# rosettex
 
-**Translate scientific papers into 19+ languages — and keep the paper's own layout.**
+<p><b>English</b> · <a href="i18n/README.vi.md">Tiếng Việt</a> · <a href="i18n/README.fr.md">Français</a> · <a href="i18n/README.ru.md">Русский</a> · <a href="i18n/README.zh-Hans.md">简体中文</a> · <a href="i18n/README.zh-Hant.md">繁體中文</a> · <a href="i18n/README.ja.md">日本語</a> · <a href="i18n/README.ko.md">한국어</a> · <a href="i18n/README.ar.md">العربية</a> · <a href="i18n/README.fa.md">فارسی</a> · <a href="i18n/README.ur.md">اردو</a> · <a href="i18n/README.hi.md">हिन्दी</a> · <a href="i18n/README.bn.md">বাংলা</a> · <a href="i18n/README.gu.md">ગુજરાતી</a> · <a href="i18n/README.kn.md">ಕನ್ನಡ</a> · <a href="i18n/README.ta.md">தமிழ்</a> · <a href="i18n/README.te.md">తెలుగు</a> · <a href="i18n/README.th.md">ไทย</a> · <a href="i18n/README.my.md">မြန်မာ</a> · <a href="i18n/README.am.md">አማርኛ</a></p>
+
+**Translate a scientific paper into another language and get back a PDF that still looks like the original.**
 
 [![PyPI](https://img.shields.io/github/v/tag/20235106-huynk/rosettex?style=flat-square&logo=pypi&logoColor=white&label=PyPI)](https://pypi.org/project/rosettex/)
-[![CI](https://img.shields.io/github/actions/workflow/status/20235106-huynk/rosettex/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/20235106-huynk/rosettex/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/rosettex/)
-[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Copilot%20%7C%20Gemini%20%7C%20Antigravity%20%7C%20MCP-8e44ad?style=flat-square)](#-connect-your-agent)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](https://github.com/20235106-huynk/rosettex/blob/main/LICENSE)
-
-[Quick Install](#-quick-install-let-your-agent-do-it) • [Features](#-key-features) • [How It Works](#-how-it-works) • [Connect Your Agent](#-connect-your-agent) • [Languages](#-languages) • [Manual Install](#-manual-install)
 
 <img src="https://raw.githubusercontent.com/20235106-huynk/rosettex/main/assets/demo-pdf-vi.png" alt="Page 1 of a paper in English (left) and the same page translated into Vietnamese by rosettex (right)" width="900">
 
-<sub>A born-digital PDF (left) and rosettex's Vietnamese output (right): same page, same figure, same fonts for names and
-formulas. Paper: Berestov et al., CEUR-WS Vol-3550 (CC BY 4.0).</sub>
+<sub>Left: the original PDF. Right: the Vietnamese version made with rosettex. Same page, same figure, same fonts for
+names and formulas. Paper: Berestov et al., CEUR-WS Vol-3550 (CC BY 4.0).</sub>
 
 </div>
 
----
+## What it is
 
-`rosettex` lets an **AI coding agent** translate a whole scientific paper — from its **TeX source** or from a
-**born-digital PDF** — and returns a PDF with the paper's own layout.
+rosettex is a tool for AI coding agents (Claude Code, Codex, Copilot, Gemini CLI, Antigravity and others). You give
+your agent a paper, as TeX source, an arXiv ID or a PDF, and say which language you want. The agent does the
+translating; rosettex does everything around it:
 
-**rosettex does not translate by itself — your agent is the translator.** rosettex does the engineering around it: it
-splits the paper into question sheets with protected placeholders, checks every answer against strict rules, and
-typesets the result so formulas, figures, citations and links stay real, selectable and clickable. It ships as a CLI, an
-MCP server and an Agent Skill, packaged as a plugin for the major agent harnesses.
+- it splits the paper into small numbered sheets and replaces formulas, citations, references and links with
+  placeholders, so the agent only sees prose;
+- it checks every translated line before anything is built: placeholders kept, numbers unchanged, glossary terms
+  respected, nothing left untranslated, nothing much longer than the original;
+- it builds the PDF in the paper's own layout and tells the agent exactly which lines to shorten if the text does not
+  fit.
 
-## 🌟 Key Features
+Formulas, citations and links in the result are the real thing, not pictures: you can select, copy and click them.
 
-| Feature | Description |
-|---|---|
-| 🤖 **Built for agents** | Every command speaks `--json` and returns the next command to run (`next_argv`); an agent can drive the whole loop and resume after any interruption. |
-| 📐 **Original layout** | From TeX source the paper is rebuilt with its own class and packages; from a PDF the original pages are kept and only the text in the translated boxes is replaced. |
-| 🧮 **Formulas stay formulas** | Math, citations and links become placeholders (`⟦m1⟧`, `⟦l2⟧`) the translation must keep; on PDFs they are copied as vector snippets of the original, and a formula the agent copies verbatim is protected automatically. |
-| 🛡️ **Strict checks** | `rosettex check` catches lost placeholders, changed numbers, glossary violations, untranslated text and over-long answers before anything is built. |
-| 🔁 **Repair loop** | When text does not fit, `build` answers `needs_repair` with the segments to shorten and by how much; nothing is silently cut. |
-| 🌐 **Many scripts** | Latin, Cyrillic, CJK, Arabic/Persian/Urdu, Devanagari, Bengali, Tamil, Thai, Myanmar, Ethiopic … with bundled fonts (Noto, Vazirmatn) and copy/search-friendly output. |
-| 🔌 **One plugin, many harnesses** | Claude Code, Codex, GitHub Copilot, VS Code, Cursor, Antigravity, Gemini CLI, Hermes, Devin and more install it from this repository; any MCP client or Agent Skills host can use it too. |
-| 💻 **Linux, macOS, Windows** | CI builds translated PDFs (Vietnamese, Arabic, Japanese) on all three. |
+## Two ways in
 
-## 🔀 Two Routes
-
-| | From TeX source | From a born-digital PDF |
+| | TeX source | PDF |
 |---|---|---|
-| **Input** | folder, archive, arXiv ID or link | a PDF with a text layer (journals, arXiv PDF-only, Word exports) |
-| **Output** | the paper recompiled with LuaLaTeX in the target language | the original pages with translated text in the same boxes |
-| **Best for** | any paper with source; changes of writing direction (e.g. English → Arabic) | papers without source |
+| **Input** | a folder, an archive, an arXiv ID or link | a PDF with a text layer (journal PDFs, arXiv papers without source, Word exports) |
+| **Output** | the paper compiled again in the target language, with its own class and packages | the original pages, with the translated text written into the same boxes |
+| **Use it when** | the source is available, and always for a change of writing direction (English to Arabic, for example) | there is no source |
 
-## 🔄 How It Works
+rosettex picks the route itself: `rosettex fetch` on an arXiv paper uses the source when arXiv has it and the PDF
+otherwise.
 
-```mermaid
-flowchart LR
-    A[📄 TeX source<br/>or PDF] --> B[🧩 rosettex prepare<br/>sheets + placeholders]
-    B --> C[🤖 Your agent<br/>translates]
-    C --> D[🛡️ rosettex check<br/>placeholders · numbers · terms]
-    D --> E[🏗️ rosettex build<br/>LuaLaTeX]
-    E -->|needs_repair| C
-    E --> F[📑 Translated PDF]
-```
+## Quick start
 
-```bash
-rosettex fetch 2108.07760 -o work         # folder, archive, arXiv ID/link, or a local .pdf
-rosettex prepare work --lang vi           # question sheets in work/read/, glossary in work/terms.md
-# … the agent appends "sNNNN <translation>" lines to work/out/NN.txt …
-rosettex check work                       # repeat until ok
-rosettex build work --out paper.vi.pdf    # may ask for shorter text (needs_repair), then build again
-```
-
-## 🚀 Quick Install: Let Your Agent Do It
-
-> [!TIP]
-> Copy the prompt below and send it to your coding agent. It installs everything into your home folder and asks before
-> any download.
+Send this to your coding agent:
 
 ```text
 Install rosettex (https://github.com/20235106-huynk/rosettex) and connect it to yourself: install uv if it is
@@ -85,15 +55,42 @@ machine and downloads only what is missing), `rosettex doctor`, and the rosettex
 Do not install TeX yourself. No sudo; ask me before any download or installer.
 ```
 
-Then just ask, for example: *"Translate arXiv 1512.03385 into Simplified Chinese and save it as ~/papers/resnet.zh.pdf."*
-The agent fetches the paper, picks the field and key terms, translates sheet by sheet, runs `check` until it passes,
-builds the PDF, shortens any text `build` reports as too long, and tells you where the PDF is.
+Everything goes into your home folder, and the agent asks you before downloading anything. Then ask for a paper, for
+example: *"Translate arXiv 1512.03385 into Simplified Chinese and save it as ~/papers/resnet.zh.pdf."*
 
-## 🔌 Connect Your Agent
+The agent fetches the paper, sets up a glossary for the field, translates sheet by sheet, fixes whatever `check`
+complains about, builds the PDF, shortens the lines `build` asks it to, and tells you where the file is.
 
-This repository is a plugin at its root: one skill (`skills/rosettex`) and one MCP server that `uvx` starts from the
-release on PyPI (`uvx rosettex==<version> mcp`), so [uv](https://docs.astral.sh/uv/) must be on PATH. The first run of `setup` reuses your TeX or installs only
-what is missing (the agent asks you first).
+## How it works
+
+```mermaid
+flowchart LR
+    A[TeX source<br/>or PDF] --> B[rosettex prepare<br/>sheets + placeholders]
+    B --> C[Your agent<br/>translates]
+    C --> D[rosettex check<br/>placeholders · numbers · terms]
+    D --> E[rosettex build]
+    E -->|text too long| C
+    E --> F[Translated PDF]
+```
+
+The same steps by hand:
+
+```bash
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
+# ... write "sNNNN <translation>" lines into work/out/NN.txt ...
+rosettex check work                       # repeat until it passes
+rosettex build work --out paper.vi.pdf    # may ask for shorter lines; fix them and build again
+```
+
+Every command accepts `--json` and tells the agent what to run next, so a translation can be stopped and picked up
+again at any point.
+
+## Connect your agent
+
+The repository root is a plugin: one skill and one MCP server. The MCP server is started with `uvx` from the release
+on PyPI, so [uv](https://docs.astral.sh/uv/) has to be on your PATH. The first time it needs TeX, rosettex sets it up
+(see [TeX](#tex) below).
 
 ### Install as a plugin
 
@@ -146,65 +143,81 @@ Harnesses that accept only remote MCP servers (Android Studio, Replit, ChatGPT c
 use the skill and the CLI there. Without any integration, tell the agent: *"Run `rosettex guide` and follow it."*
 </details>
 
-## 🛠️ Manual Install
-
-<details>
-<summary><b>Commands, requirements and environment variables</b></summary>
-
-### Requirements
-- Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/).
-- LuaLaTeX: `rosettex setup` reuses the TeX Live/TinyTeX already on the machine (also off PATH) and downloads only the
-  packages it lacks into `~/.rosettex`; with no usable TeX it asks to install a small private TinyTeX there.
-  Packages for a new language or paper install on demand during `build`. Your own TeX is never modified, no sudo.
+## Install by hand
 
 ```bash
 uv tool install rosettex
-rosettex setup              # reuse existing TeX + top up, else a small private TeX (asks first)
-rosettex doctor
-rosettex install-skill
+rosettex setup          # reuse the TeX you have and add what is missing, or install a small private TeX (asks first)
+rosettex doctor         # check that everything works
+rosettex install-skill  # copy the skill to your agents
 ```
 
-### Environment variables
-- `ROSETTEX_HOME`: where rosettex keeps its TeX toolchain and state (default `~/.rosettex`).
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). rosettex runs on Linux, macOS and Windows.
+
+### TeX
+
+rosettex needs a LaTeX installation, and `rosettex setup` takes care of it:
+
+- if you already have TeX Live or TinyTeX (even one that is not on your PATH), rosettex uses it and downloads only the
+  packages it is missing, into `~/.rosettex`. Your own TeX installation is never changed;
+- if there is no usable TeX, it offers to install a small private TinyTeX in `~/.rosettex` (about 105 MB to download)
+  and waits for your answer;
+- packages that a particular paper or language needs are installed automatically the first time `build` needs them.
+
+No sudo, no system packages.
+
+### Settings
+
+- `ROSETTEX_HOME`: where rosettex keeps its TeX and state (default `~/.rosettex`).
+- `ROSETTEX_TEXBIN`: a TeX `bin` folder to use instead of the one rosettex would find.
 
 ### Update and uninstall
+
 ```bash
 uv tool upgrade rosettex && rosettex install-skill --force
-rosettex install-skill --remove && uv tool uninstall rosettex   # then delete the folder ~/.rosettex
+rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/.rosettex
 ```
-Also uninstall any harness plugin or remove the `rosettex` MCP entry you added to your harness config.
-</details>
 
-## 🌍 Languages
+If you installed a plugin or added an MCP entry to your agent, remove that too.
 
-Language data covers about 50 target languages (`src/rosettex/data/langs/`). Tested end to end:
+## Languages
+
+There is language data for about 50 target languages (`src/rosettex/data/langs/`). These have been translated end to
+end:
 
 | Script | Languages |
 |---|---|
-| **Latin** | Vietnamese, French |
-| **Cyrillic** | Russian |
-| **Han / Kana / Hangul** | Chinese (Simplified, Traditional), Japanese, Korean |
-| **Arabic** (RTL) | Arabic, Persian, Urdu |
-| **Indic** | Hindi, Bengali, Gujarati, Kannada, Tamil, Telugu |
-| **Southeast Asian** | Thai, Myanmar |
-| **Ethiopic** | Amharic |
+| Latin | Vietnamese, French |
+| Cyrillic | Russian |
+| Han, Kana, Hangul | Chinese (Simplified and Traditional), Japanese, Korean |
+| Arabic (right to left) | Arabic, Persian, Urdu |
+| Indic | Hindi, Bengali, Gujarati, Kannada, Tamil, Telugu |
+| Southeast Asian | Thai, Burmese |
+| Ethiopic | Amharic |
 
-## ⚠️ Limits
+Fonts for these scripts (Noto and Vazirmatn) come with rosettex, and the output PDF can be searched and copied in the
+target language.
 
-- The PDF route needs a born-digital PDF with a text layer (no OCR) and keeps the writing direction: a left-to-right
-  paper cannot become right-to-left there — use the TeX source for that.
-- Table contents are not translated; scanned PDFs, vertical writing and PDF forms are not supported.
-- Very tight layouts may need shorter translations (`needs_repair`) or a slightly smaller font.
+## Limits
 
-## 🔒 Privacy and network access
+- The PDF route needs a PDF with a real text layer. Scanned papers (which would need OCR) are not supported.
+- The PDF route keeps the writing direction of the original, so it cannot turn a left-to-right paper into a
+  right-to-left one. Use the TeX source for that.
+- On the PDF route, text inside tables stays in the original language.
+- Vertical writing and PDF forms are not supported.
+- Very tight layouts may need shorter translations, which `build` will ask for.
 
-rosettex runs on your machine: no server, no account, no telemetry. It goes online only to download what you ask for —
-a paper from arxiv.org (`fetch`), the TeX toolchain from github.com and mirror.ctan.org (`setup`, after you agree), and
-the package from PyPI when `uvx` starts the MCP server. Local papers are never uploaded. Your AI agent, not rosettex,
-does the translating; what it sends to its model provider follows that provider's policy. Details:
-[`PRIVACY.md`](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).
+## Privacy
 
-## 📄 License
+rosettex runs on your computer. There is no server, no account and no telemetry. It goes online only to download what
+you asked for: a paper from arxiv.org, TeX packages from github.com and mirror.ctan.org (only after you agree), and
+the rosettex package from PyPI when `uvx` starts the MCP server. Local papers are never uploaded.
 
-MIT — see [`LICENSE`](https://github.com/20235106-huynk/rosettex/blob/main/LICENSE). Bundled fonts are under the SIL Open
-Font License 1.1 (`src/rosettex/data/fonts/LICENSES/`). Release notes: [`CHANGELOG.md`](https://github.com/20235106-huynk/rosettex/blob/main/CHANGELOG.md).
+The translation itself is done by your AI agent, so the text it sends to its model provider is covered by that
+provider's terms. More in [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).
+
+## License
+
+MIT, see [LICENSE](https://github.com/20235106-huynk/rosettex/blob/main/LICENSE). The bundled fonts are under the SIL
+Open Font License 1.1 (`src/rosettex/data/fonts/LICENSES/`). Changes between versions are in
+[CHANGELOG.md](https://github.com/20235106-huynk/rosettex/blob/main/CHANGELOG.md).

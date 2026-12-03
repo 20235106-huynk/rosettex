@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Emit `\setlocalecaption` (and polyglossia caption overrides) from optional `captions` in `data/langs/*.json`, filling in missing babel locale captions for Gujarati (`gu`), Tamil (`ta`), Nepali (`ne`), Maithili (`mai`), Sanskrit (`sa`), and Sindhi (`sd`) so captions like `\figurename` do not render as `?figurename?`.
+- Drop `layout=sectioning` from LuaLaTeX RTL `babel` options so 1-argument `\section` wrappers (such as `iccv.sty`/`cvpr.sty`) do not consume `[` and duplicate headings.
+- Switch author `tabular` blocks inside `\maketitle` to LTR (`english`) and isolate `\@textsuperscript` contents in `\babelsublr` for LuaLaTeX RTL builds so trailing author marks do not jump across the line or reverse order.
+- Isolate `\texttt` (outside math mode) in `\babelsublr` for LuaLaTeX RTL builds so leading braces and punctuation in emails and code do not mirror or move to the wrong end.
+- Fix stretched word-break gaps in Thai and Myanmar builds (LuaLaTeX `intraspace=0 0 0` for Thai, zero-stretch ZWSP `\hskip0pt`, XeLaTeX `\XeTeXlinebreakskip=0pt`, soft ragged-right `\rightskip=0pt plus 2em` for dictionary/ZWSP scripts, and Burmese babel captions).
+
 ## 1.0.5 — 2026-12-03
 - Catch `UnpackError` in `scripts/roundtrip_gate.py` so inputs without TeX source are reported as skipped instead of crashing the gate.
 - Stop the engine ladder from falling back to lower-priority engines when a build fails only on missing input/figure files that are absent from the source tree and already fail the same-engine baseline.

@@ -11,5 +11,25 @@
     0.8,
     1.6
   ],
+  "captions": {
+    "abstract": "خلاصو",
+    "figure": "شڪل",
+    "table": "جدول",
+    "ref": "حوالا",
+    "bib": "ڪتابيات",
+    "contents": "فهرست",
+    "listfigure": "شڪلين جي فهرست",
+    "listtable": "جدولن جي فهرست",
+    "appendix": "ضميمو",
+    "chapter": "باب",
+    "part": "ڀاڱو",
+    "proof": "ثبوت",
+    "preface": "ديباچو",
+    "index": "ڏسڻي",
+    "page": "صفحو",
+    "see": "ڏسو",
+    "also": "پڻ ڏسو",
+    "glossary": "فرهنگ"
+  },
   "tested": "none"
 }

@@ -4,8 +4,10 @@ import unicodedata
 from rosettex.langdata import load_coverage
 
 # layout=counters dropped (P2-fix2): it redefines \@arabic and breaks revtex4 \maketitle and jmlr2e (T5);
+# layout=sectioning dropped: \BabelPatchSection unconditionally passes an optional [...] arg to the saved
+# \section, which breaks 1-arg \section wrappers (iccv.sty, cvpr.sty, wacv.sty) into "] .1" + duplicated title.
 # bidi=basic already keeps "2.1" as one LTR number run.
-_RTL_BABEL_OPTS = "bidi=basic,layout=sectioning.lists.contents.footnotes.captions.columns.tabular"
+_RTL_BABEL_OPTS = "bidi=basic,layout=lists.contents.footnotes.captions.columns.tabular"
 # TU builds \c{c} as `\iffontchar\font"E7 ç\else c+U+0327`; with onchar=ids the current font is the target
 # script font (no ç), so bibliographies get c+U+0327, which Latin Modern lacks (GPT-3, Llama 2; Indic, Arabic, CJK). Precompose.
 _PRECOMPOSED = {
@@ -465,6 +467,12 @@ def _missing_common_char_lines(font: str) -> list[str]:
     return lines
 
 
+def _caption_lines(babel_name: str, lang: dict) -> list[str]:
+    """Emit \\setlocalecaption lines for languages whose babel .ini leaves captions empty."""
+    caps = lang.get("captions") or {}
+    return [f"\\setlocalecaption{{{babel_name}}}{{{k}}}{{{v}}}" for k, v in caps.items()]
+
+
 def _xe_preamble(lang: dict) -> list[str]:
     profile = lang.get("profile") or {}
     script = lang.get("script") or profile.get("id") or "latin"
@@ -477,6 +485,7 @@ def _xe_preamble(lang: dict) -> list[str]:
             _RESET_DEFAULT_FEATURES,
             "\\ifdefined\\babelprovide\\else\\usepackage{babel}\\fi",
             f"\\babelprovide[import,main]{{{babel_name}}}",
+            *_caption_lines(babel_name, lang),
             *_noto_font_lines(),
         ]
 
@@ -495,9 +504,9 @@ def _xe_preamble(lang: dict) -> list[str]:
 
     lines = [_LOAD_FONTSPEC, _RESET_DEFAULT_FEATURES]
     if script == "thai":
-        lines.append('\\XeTeXlinebreaklocale "th"\\XeTeXlinebreakskip=0pt plus 1pt')
+        lines.append('\\XeTeXlinebreaklocale "th"\\XeTeXlinebreakskip=0pt')
     elif script == "myanmar":
-        lines.append('\\XeTeXlinebreaklocale "my"\\XeTeXlinebreakskip=0pt plus 1pt')
+        lines.append('\\XeTeXlinebreaklocale "my"\\XeTeXlinebreakskip=0pt')
     lines += _noto_font_lines()
 
     poly = profile.get("polyglossia_default")
@@ -534,9 +543,17 @@ def _xe_preamble(lang: dict) -> list[str]:
                 f"\\newfontfamily\\{poly}fontsf{{{font}}}[{opts}]",
                 f"\\newfontfamily\\{poly}fonttt{{{font}}}[{opts}]",
             ]
+        caps = lang.get("captions") or {}
+        if caps:
+            defs = "".join(f"\\def\\{k}name{{{v}}}" for k, v in caps.items())
+            lines.append(f"\\gappto\\captions{poly}{{{defs}}}")
     elif font:
         opts = _staged_font_opts(script, profile, otf_script=profile.get("otf_script"))
         lines.append(f"\\setmainfont{{{font}}}[{opts}]")
+        caps = lang.get("captions") or {}
+        if caps:
+            defs = "".join(f"\\def\\{k}name{{{v}}}" for k, v in caps.items())
+            lines.append(f"\\AtBeginDocument{{{defs}}}")
     return lines
 
 
@@ -629,12 +646,20 @@ def _zwsp_preamble_lines(engine: str) -> list[str]:
         "\\AddToHook{begindocument/end}{%",
         '  \\catcode"200B=\\active',
         '  \\begingroup\\lccode`\\~="200B\\lowercase{\\endgroup',
-        "    \\protected\\def~{\\ifmmode\\else\\ifhmode\\hskip0pt plus 1pt\\relax\\fi\\fi}%",
+        "    \\protected\\def~{\\ifmmode\\else\\ifhmode\\hskip0pt\\relax\\fi\\fi}%",
         "    \\ifdefined\\pdfstringdefDisableCommands",
         "      \\pdfstringdefDisableCommands{\\def~{}}%",
         "    \\fi",
         "  }%",
         "}",
+    ]
+
+
+def _ragged_breaks_preamble_lines() -> list[str]:
+    """Allow soft ragged-right for dictionary/ZWSP scripts so lines don't stretch spaces to justify."""
+    return [
+        "\\AddToHook{begindocument/end}{\\rightskip=0pt plus 2em\\relax}",
+        "\\makeatletter\\g@addto@macro\\@arrayparboxrestore{\\rightskip=0pt plus 2em\\relax}\\makeatother",
     ]
 
 
@@ -672,6 +697,7 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
             "\\makeatother",
             "\\ifdefined\\babelprovide\\else\\usepackage{babel}\\fi",
             f"\\babelprovide[import,main]{{{pdf['babel']}}}",
+            *_caption_lines(pdf["babel"], lang),
         ]
     elif engine == "xe":
         lines += _xe_preamble(lang)
@@ -689,6 +715,7 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 *reset_df,
                 "\\ifdefined\\babelprovide\\else\\usepackage{babel}\\fi",
                 f"\\babelprovide[import,main]{{{babel_name}}}",
+                *_caption_lines(babel_name, lang),
                 *_noto_font_lines(),
             ]
         elif script == "kana":
@@ -698,6 +725,7 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 *reset_df,
                 "\\ifdefined\\babelprovide\\else\\usepackage{babel}\\fi",
                 f"\\babelprovide[import,main]{{{babel_name}}}",
+                *_caption_lines(babel_name, lang),
                 "\\usepackage{luatexja-fontspec}",
                 "\\defaultjfontfeatures{RawFeature={fallback=rxfallback}}" if with_fallback else "\\defaultjfontfeatures{}",
                 *_noto_font_lines(),
@@ -712,19 +740,46 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 if profile.get("direction") == "rtl"
                 else "\\ifdefined\\babelprovide\\else\\usepackage[english]{babel}\\fi"
             )
+            babel_opts = "import,main,onchar=ids fonts"
+            if script == "thai":
+                babel_opts += ",intraspace=0 0 0"
             lines += [
                 _LOAD_FONTSPEC,
                 *reset_df,
                 babel_load,
                 "\\babelprovide[import,onchar=ids fonts]{english}",
-                f"\\babelprovide[import,main,onchar=ids fonts]{{{babel_name}}}",
+                f"\\babelprovide[{babel_opts}]{{{babel_name}}}",
+                *_caption_lines(babel_name, lang),
                 *_noto_font_lines(babel=True),
             ]
             if profile.get("direction") == "rtl":
-                # babel's layout=sectioning wraps \thepage via \edef\thepage{\noexpand\babelsublr{\unexpanded\expandafter{\thepage}}};
-                # classes that suppress page numbers with \let\thepage\relax (e.g. sig-alternate) leave \thepage
-                # unexpandable, making \thepage -> \babelsublr{\thepage} recurse infinitely at shipout.
-                lines.append("\\AtBeginDocument{\\ifx\\thepage\\relax\\def\\thepage{}\\fi}")
+                # 1. Keep \thepage non-\relax for classes that suppress page numbers (e.g. sig-alternate).
+                # 2. Author tabulars inside \maketitle hold untranslated LTR names/marks/emails: switch them
+                #    to english (TLT) so trailing \textsuperscript marks do not jump to the left end of the line
+                #    and \thanks footnotes stay LTR, while leaving \@title (and any abstract) in RTL.
+                # 3. Isolate \texttt (outside math) and \@textsuperscript contents in LTR (\babelsublr) so
+                #    leading braces/punctuation in emails/code never mirror and multi-symbol marks (\dag*, *\ddag)
+                #    keep their order even outside tabular author blocks.
+                lines += [
+                    "\\AtBeginDocument{\\ifx\\thepage\\relax\\def\\thepage{}\\fi}",
+                    "\\makeatletter",
+                    "\\newif\\ifrx@in@maketitle",
+                    "\\AddToHook{begindocument/end}{%",
+                    "  \\ifdefined\\maketitle",
+                    "    \\NewCommandCopy\\rx@orig@maketitle\\maketitle",
+                    "    \\def\\maketitle{\\rx@in@maketitletrue\\rx@orig@maketitle\\rx@in@maketitlefalse}%",
+                    "  \\fi",
+                    "  \\NewCommandCopy\\rx@orig@texttt\\texttt",
+                    "  \\DeclareRobustCommand{\\texttt}[1]{\\ifmmode\\rx@orig@texttt{#1}\\else\\babelsublr{\\rx@orig@texttt{#1}}\\fi}%",
+                    "  \\ifdefined\\@textsuperscript",
+                    "    \\NewCommandCopy\\rx@orig@textsuperscript\\@textsuperscript",
+                    "    \\def\\@textsuperscript#1{\\rx@orig@textsuperscript{\\babelsublr{#1}}}%",
+                    "  \\fi",
+                    "}",
+                    "\\AddToHook{env/tabular/before}{\\ifrx@in@maketitle\\begingroup\\csname otherlanguage*\\endcsname{english}\\fi}",
+                    "\\AddToHook{env/tabular/after}{\\ifrx@in@maketitle\\endgroup\\fi}",
+                    "\\makeatother",
+                ]
             if font:
                 lines += [f"\\babelfont[{babel_name}]{{{f}}}{{{font}}}[{opts}]" for f in ("rm", "sf", "tt")]
                 lines += _missing_common_char_lines(font) + _precomposed_lines()
@@ -746,8 +801,11 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
         if layout:
             lines += _layout_preamble_lines()
         lines += _zwsp_preamble_lines(engine)
+        profile = lang.get("profile") or {}
+        if profile.get("linebreak") in ("dictionary", "zwsp"):
+            lines += _ragged_breaks_preamble_lines()
         if engine == "lua":
-            lines += _marks_actualtext_lines(script, lang.get("profile") or {})
+            lines += _marks_actualtext_lines(script, profile)
     else:
         lines.append("\\emergencystretch=3em")
     return "\n".join(lines) + "\n"

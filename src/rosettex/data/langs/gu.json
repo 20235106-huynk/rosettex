@@ -11,5 +11,16 @@
   0.8,
   1.6
  ],
+ "captions": {
+  "abstract": "સારાંશ",
+  "figure": "આકૃતિ",
+  "ref": "સંદર્ભો",
+  "bib": "સંદર્ભસૂચિ",
+  "contents": "વિષયસૂચિ",
+  "listfigure": "આકૃતિઓની સૂચિ",
+  "listtable": "કોષ્ટકોની સૂચિ",
+  "preface": "પ્રસ્તાવના",
+  "glossary": "શબ્દકોશ"
+ },
  "tested": "pipeline"
 }
