@@ -25,6 +25,12 @@ _ACL_PATCH = re.compile(
     r"\s*\{\\unvbox\\@outputbox\}\s*\{\}\s*\{\\errmessage\{\\noexpand\s+patch failed\}\})",
     re.M,
 )
+# TeX's primitive \uppercase maps raw 8-bit bytes via \uccode (t5enc.def, t1enc.def, ...),
+# corrupting multi-byte UTF-8 under pdfTeX (e.g. sig-alternate \section headings: 1708.05031).
+# Skip \uccode active-character tricks (\uppercase{\endgroup...}, \uppercase{\def...}, etc.).
+_RAW_UPPERCASE = re.compile(
+    r"\\uppercase(?=\s*\{(?!\s*\\(?:endgroup|def|edef|gdef|xdef|let|global|catcode|expandafter|csname)\b))"
+)
 
 MINTED_STY = r"""\NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{rosettex-minted}[2026/11/25 minted replaced by fancyvrb (no shell escape)]
@@ -63,17 +69,16 @@ _RAW_FONT_NFSS = re.compile(
     r"\\font\s*(\\[A-Za-z@]+)\s*=?\s*([a-z]{4,7}?)(?:7t|8t|8r|8c|8a)?"
     r"(?:\s+scaled\s*(\d+)|\s+at\s*(\d+(?:\.\d+)?)\s*pt)?(?=\s|$|%)"
 )
+_NEW_FONT_NFSS = re.compile(
+    r"\\newfont\s*(?:\{\s*(\\[A-Za-z@]+)\s*\}|(\\[A-Za-z@]+))\s*\{\s*([a-z]{4,7}?)(?:7t|8t|8r|8c|8a)?"
+    r"(?:\s+scaled\s*(\d+)|\s+at\s*(\d+(?:\.\d+)?)\s*pt)?\s*\}"
+)
 _NFSS_FAMILY = {"ptm": "rm", "ppl": "rm", "pbk": "rm", "pnc": "rm", "phv": "sf", "pag": "sf", "pcr": "tt"}
 
 
-def _raw_font_to_nfss(m: re.Match) -> str:
-    """`\\font\\x=ptmb7t scaled 1100` -> an NFSS switch, so babel can swap in the target-script font
-    (a raw \\font bypasses babel: cvpr.sty section headings, 1512.03385)."""
-    if _in_comment(m.string, m.start()):
-        return m.group(0)
-    cs, name, scaled, at = m.groups()
+def _nfss_font_def(cs: str, name: str, scaled: str | None, at: str | None) -> str | None:
     if not _TYPE1_NAME.match(name):
-        return m.group(0)
+        return None
     fam = _NFSS_FAMILY[name[:3]]
     size = float(at) if at else (int(scaled) / 100 if scaled else 10.0)  # Type1 design size is 10pt
     rest = name[3:]
@@ -82,8 +87,27 @@ def _raw_font_to_nfss(m: re.Match) -> str:
     return f"\\def{cs}{{\\fontsize{{{size:g}pt}}{{{size * 1.2:g}pt}}\\selectfont\\{fam}family{series}{shape}}}"
 
 
+def _raw_font_to_nfss(m: re.Match) -> str:
+    """`\\font\\x=ptmb7t scaled 1100` -> an NFSS switch, so babel can swap in the target-script font
+    (a raw \\font bypasses babel: cvpr.sty section headings, 1512.03385)."""
+    if _in_comment(m.string, m.start()):
+        return m.group(0)
+    cs, name, scaled, at = m.groups()
+    return _nfss_font_def(cs, name, scaled, at) or m.group(0)
+
+
+def _new_font_to_nfss(m: re.Match) -> str:
+    """`\\newfont{\\secfnt}{ptmb8t at 12pt}` -> an NFSS switch, so babel/polyglossia can swap in the
+    target-script font (a raw \\newfont bypasses both: sig-alternate headings, 1708.05031)."""
+    if _in_comment(m.string, m.start()):
+        return m.group(0)
+    cs1, cs2, name, scaled, at = m.groups()
+    return _nfss_font_def(cs1 or cs2, name, scaled, at) or m.group(0)
+
+
 def _rewrite_type1_fonts(text: str) -> str:
     text = _RAW_FONT_NFSS.sub(_raw_font_to_nfss, text)
+    text = _NEW_FONT_NFSS.sub(_new_font_to_nfss, text)
 
     def _repl(m: re.Match) -> str:
         if _in_comment(m.string, m.start()):
@@ -110,8 +134,14 @@ def _apply_compat(text: str) -> str:
     def _repl_alg(m: re.Match) -> str:
         return m.group(0) if _in_comment(m.string, m.start()) else f"\\providecommand{m.group(1)}"
 
+    def _repl_upper(m: re.Match) -> str:
+        if _in_comment(m.string, m.start()) or "\\uccode" in m.string[max(0, m.start() - 120) : m.start()]:
+            return m.group(0)
+        return "\\MakeUppercase"
+
     text = _THEHALG.sub(_repl_alg, text)
     text = _ACL_PATCH.sub(lambda m: f"{m.group(1)}% rosettex: {m.group(2)}", text)
+    text = _RAW_UPPERCASE.sub(_repl_upper, text)
     return text
 
 

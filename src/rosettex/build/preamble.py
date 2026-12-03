@@ -191,13 +191,13 @@ def fallback_sty(fallback_fonts: tuple[str, ...] | list[str]) -> str:
     return (
         "\\NeedsTeXFormat{LaTeX2e}\n"
         "\\ProvidesPackage{rosettex-fallback}[2026/11/26 rosettex luaotfload glyph fallback]\n"
-        "\\directlua{\n"
+        "\\directlua{\\unexpanded{\n"
         "  if luaotfload and luaotfload.add_fallback then\n"
         "    local chain = {}\n"
         f"{body}\n"
         '    if next(chain) ~= nil then luaotfload.add_fallback("rxfallback", chain) end\n'
         "  end\n"
-        "}\n"
+        "}}\n"
     )
 
 
@@ -508,9 +508,21 @@ def _xe_preamble(lang: dict) -> list[str]:
     if poly and font:
         opts = _staged_font_opts(script, profile, otf_script=profile.get("otf_script"))
         cmd = _POLYGLOSSIA_FONT_CMD.get(script, poly)
+        if profile.get("direction") == "rtl":
+            # bidi's latex-xetex-bidi.def runs \let\HyOrg@maketitle\maketitle immediately when hyperref
+            # is already loaded; on custom classes not patched by bidi (e.g. sig-alternate), \maketitle
+            # is still hyperref's wrapper, making \HyOrg@maketitle self-recursive. Unwrap first so bidi
+            # saves the class's real \maketitle and hyperref-xetex-bidi.def re-wraps it cleanly.
+            lines.append(
+                "\\makeatletter\\@ifpackageloaded{hyperref}"
+                "{\\ifdefined\\HyOrg@maketitle\\let\\maketitle\\HyOrg@maketitle\\fi}{}\\makeatother"
+            )
+        # numerals=western keeps \@arabic expandable (\number#1) in raw \edef (e.g. sig-alternate \@sect),
+        # matching LuaLaTeX babel where layout=counters was dropped for the same reason.
+        lang_opts = "[numerals=western]" if script == "arabic" else ""
         lines += [
             "\\usepackage{polyglossia}",
-            f"\\setdefaultlanguage{{{poly}}}",
+            f"\\setdefaultlanguage{lang_opts}{{{poly}}}",
             "\\setotherlanguage{english}",
             f"\\newfontfamily\\{cmd}font{{{font}}}[{opts}]",
             f"\\newfontfamily\\{cmd}fontsf{{{font}}}[{opts}]",
@@ -708,6 +720,11 @@ def language_preamble(engine: str, lang: dict, with_fallback: bool = False, layo
                 f"\\babelprovide[import,main,onchar=ids fonts]{{{babel_name}}}",
                 *_noto_font_lines(babel=True),
             ]
+            if profile.get("direction") == "rtl":
+                # babel's layout=sectioning wraps \thepage via \edef\thepage{\noexpand\babelsublr{\unexpanded\expandafter{\thepage}}};
+                # classes that suppress page numbers with \let\thepage\relax (e.g. sig-alternate) leave \thepage
+                # unexpandable, making \thepage -> \babelsublr{\thepage} recurse infinitely at shipout.
+                lines.append("\\AtBeginDocument{\\ifx\\thepage\\relax\\def\\thepage{}\\fi}")
             if font:
                 lines += [f"\\babelfont[{babel_name}]{{{f}}}{{{font}}}[{opts}]" for f in ("rm", "sf", "tt")]
                 lines += _missing_common_char_lines(font) + _precomposed_lines()

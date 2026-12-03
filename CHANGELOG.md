@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5 — 2026-12-03
+- Catch `UnpackError` in `scripts/roundtrip_gate.py` so inputs without TeX source are reported as skipped instead of crashing the gate.
+- Stop the engine ladder from falling back to lower-priority engines when a build fails only on missing input/figure files that are absent from the source tree and already fail the same-engine baseline.
+- Fix RTL builds on custom classes such as `sig-alternate`: unwrap `hyperref`'s `\maketitle` before loading `polyglossia`/`bidi` (avoiding `\HyOrg@maketitle` infinite recursion) and pass `numerals=western` for Arabic-script `polyglossia` so `\@arabic` stays `\edef`-safe; replace `\let\thepage\relax` with an expandable empty `\thepage` for LuaLaTeX RTL `babel` (avoiding `\babelsublr{\thepage}` recursion at shipout); wrap `rosettex-fallback.sty`'s `\directlua` body in `\unexpanded{...}`; and rewrite Type 1 `\newfont` declarations to NFSS switches alongside raw `\font`.
+- Fix `rosettex fetch` on inputs without TeX source (empty folder/archive or no `\documentclass`): return `no_tex_source` (suggesting the PDF route when a PDF is present) instead of `ambiguous_main` with an empty `ask_user.options` list.
+- Track `nullfont` missing-character warnings separately from real missing glyphs in `postcheck` (failing only on regressions above the baseline, or warning when no baseline is available) and stop `diagnose` from blaming unrelated translated segments or suggesting fonts for `nullfont` warnings.
+- Rewrite TeX primitive `\uppercase{...}` to `\MakeUppercase{...}` in the `compat` build shim (skipping `\uccode` active-character tricks) so legacy classes like `sig-alternate` do not corrupt multi-byte UTF-8 headings under pdfTeX.
+
 ## 1.0.4 — 2026-12-03
 - Distribution is the GitHub repository and PyPI only: dropped the MCP Registry entry (`server.json` and its release job), the slim `plugins/antigravity` package (install the Antigravity plugin from the repository root), and marketplace-only manifest fields.
 - Capture TeX engine stdout/stderr in `build.driver` so on-demand package installs detect missing TFM fonts even when LuaTeX aborts (`SIGABRT` in `do_vf`) before flushing `.log` or `xdvipdfmx` reports `Unable to find TFM file` on stderr, and surface signal exits as build errors.

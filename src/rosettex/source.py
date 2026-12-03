@@ -308,8 +308,26 @@ def fetch(arg: str, work: Path, main: str | None = None) -> dict:
         main = readme_main if _contained(dest, readme_main) else found
     elif not _contained(dest, main):
         raise UnpackError("not_found", f"--main {main} is not a file in {dest}")
-    if not cands:
-        cands = _tex_files(dest)
+    if main is None and not cands:
+        tex_files = _tex_files(dest)
+        has_docclass = any(_DOCCLASS.search(read_source(dest / rel)[0]) for rel in tex_files)
+        if not has_docclass:
+            pdfs = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*.pdf") if p.is_file())
+            if (work / "orig.pdf").is_file():
+                raise UnpackError(
+                    "no_tex_source",
+                    "no TeX source found (no .tex file with \\documentclass); orig.pdf is available for the PDF route",
+                )
+            if pdfs:
+                raise UnpackError(
+                    "no_tex_source",
+                    f"no TeX source found (no .tex file with \\documentclass); PDF found: {pdfs[0]}",
+                )
+            raise UnpackError(
+                "no_tex_source",
+                "no TeX source found (empty input or no .tex file with \\documentclass)",
+            )
+        cands = tex_files
     files = input_tree(dest, main) if main else []
     src_hash = _hash_tree(dest)
     project = {

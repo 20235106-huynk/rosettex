@@ -1,3 +1,4 @@
+from collections import Counter
 import difflib
 import re
 from pathlib import Path
@@ -364,6 +365,24 @@ def _next_action_for(entry: dict) -> str:
     return f"Edit build.json (engine, preamble_extra, or shim_off) to resolve: {msg}"
 
 
+def _count_nullfont_chars(log_text: str) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    for line in log_text.splitlines():
+        m = _MISSING_CHAR.search(line.strip())
+        if not m:
+            continue
+        ch_raw, code_hex, font = m.groups()
+        if font != "nullfont":
+            continue
+        if code_hex:
+            cp = int(code_hex, 16)
+            ch = chr(cp) if 0 <= cp <= 0x10FFFF else ch_raw
+        else:
+            ch = ch_raw
+        counts[ch] += 1
+    return counts
+
+
 def _diagnose_missing_chars(
     log_text: str,
     segments: list[Segment],
@@ -374,6 +393,7 @@ def _diagnose_missing_chars(
     by_id: dict[str, Segment] | None = None,
     load_pair=None,
     map_local_line=None,
+    baseline_log: str = "",
 ) -> list[dict]:
     per_font: dict[str, set[str]] = {}
     font_first_char: dict[str, str] = {}
@@ -420,14 +440,33 @@ def _diagnose_missing_chars(
                     last_local = norm
                     break
 
+    cur_nullfont = _count_nullfont_chars(log_text)
+    base_nullfont = _count_nullfont_chars(baseline_log) if baseline_log else None
+
     entries: list[dict] = []
     for font in font_order:
-        chars = sorted(per_font[font], key=_char_sort_key)
-        char_set = per_font[font]
+        is_nullfont = font == "nullfont"
+        if is_nullfont:
+            if base_nullfont is not None:
+                if sum(cur_nullfont.values()) <= sum(base_nullfont.values()):
+                    continue
+                char_set = {c for c in per_font[font] if cur_nullfont[c] > base_nullfont[c]}
+                if not char_set:
+                    continue
+            else:
+                char_set = per_font[font]
+            chars = sorted(char_set, key=_char_sort_key)
+        else:
+            chars = sorted(per_font[font], key=_char_sort_key)
+            char_set = per_font[font]
         seg_ids: list[str] = []
         for seg in segments:
             tr = translations.get(seg.id, "")
-            if tr and any(c in char_set for c in tr):
+            if is_nullfont:
+                hit = bool(tr and any(c in tr and c not in seg.text for c in char_set))
+            else:
+                hit = bool(tr and any(c in char_set for c in tr))
+            if hit:
                 seg_ids.append(seg.id)
                 if len(seg_ids) >= _MAX_MISSING_SEGMENTS:
                     break
@@ -443,7 +482,7 @@ def _diagnose_missing_chars(
         ctx: list[str] = []
         open_file = font_open_file.get(font)
 
-        if build_dir is not None:
+        if build_dir is not None and not is_nullfont:
             cands: list[str] = []
             for rel in [open_file, main, *(map_files or {}).keys()]:
                 if rel and rel not in cands:
@@ -478,11 +517,27 @@ def _diagnose_missing_chars(
                     src_line = map_local_line(b_file, b_line) if map_local_line else b_line
             elif open_file and (build_dir / open_file).is_file():
                 b_file = open_file
+        elif build_dir is not None and open_file and (build_dir / open_file).is_file():
+            b_file = open_file
 
         sample_ch = next((c for c in chars if len(c) == 1), None)
         shown_short = ", ".join(_fmt_missing_char(c) for c in chars[:5])
         target_file = src_file or b_file or main or "<source_file>"
-        if seg_ids:
+        channel = "build_settings"
+        if is_nullfont:
+            if seg_ids:
+                seg_list = ", ".join(seg_ids)
+                channel = "translation"
+                next_action = (
+                    f"Character(s) ({shown_short}) in translated segment(s) {seg_list} fell into nullfont "
+                    f"(no active font); inspect and fix those segment(s) in out/*.txt."
+                )
+            else:
+                next_action = (
+                    f"Character(s) ({shown_short}) fell into nullfont (no active font, e.g. TikZ/PGF or "
+                    f"preamble/box context); this is a rosettex/build issue, not a missing font—inspect the build log."
+                )
+        elif seg_ids:
             seg_list = ", ".join(seg_ids)
             next_action = (
                 f"Replace unsupported character(s) ({shown_short}) in translated segment(s) {seg_list} "
@@ -520,7 +575,7 @@ def _diagnose_missing_chars(
                 "source_file": src_file,
                 "source_line": src_line,
                 "context": ctx,
-                "channel": "build_settings",
+                "channel": channel,
                 "font": font,
                 "characters": chars,
                 "segments": seg_ids,
@@ -618,6 +673,7 @@ def diagnose(
     segments: list[Segment],
     translations: dict[str, str],
     log_text: str,
+    baseline_log: str = "",
 ) -> list[dict]:
     build_dir = Path(build_dir)
     by_id = {s.id: s for s in segments}
@@ -834,6 +890,7 @@ def diagnose(
         by_id=by_id,
         load_pair=load_pair,
         map_local_line=map_local_line,
+        baseline_log=baseline_log,
     ):
         if len(entries) >= _MAX_ENTRIES:
             break

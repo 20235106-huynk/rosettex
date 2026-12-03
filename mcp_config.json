@@ -3,7 +3,7 @@
     "rosettex": {
       "command": "uvx",
       "args": [
-        "rosettex==1.0.4",
+        "rosettex==1.0.5",
         "mcp"
       ]
     }

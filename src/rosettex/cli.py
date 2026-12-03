@@ -167,6 +167,11 @@ def cmd_fetch(a) -> int:
         action = {
             "network": "Network error; check the connection and re-run next_argv (downloads resume).",
             "no_source": "This paper has no TeX source on arXiv; rosettex v1 cannot translate it.",
+            "no_tex_source": (
+                "The input has no TeX source, but a PDF was found; fetch the PDF directly to use the PDF route."
+                if "PDF found:" in str(exc) or "orig.pdf" in str(exc)
+                else "The input has no TeX source. If a PDF is available, fetch the PDF directly to use the PDF route."
+            ),
         }.get(exc.code, "Fix the input and re-run.")
         nxt = _argv("fetch", a.source, "-o", a.o) if exc.code == "network" else []
         return _fail(exc.code, str(exc), nxt, next_action=action)
@@ -185,6 +190,12 @@ def cmd_fetch(a) -> int:
             0,
         )
     if not proj["main"]:
+        if not proj["candidates"]:
+            return _fail(
+                "no_tex_source",
+                "no TeX source found (empty input or no .tex file with \\documentclass)",
+                next_action="The input has no TeX source. If a PDF is available, fetch the PDF directly to use the PDF route.",
+            )
         return _emit(
             {
                 "ok": False,

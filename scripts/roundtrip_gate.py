@@ -12,13 +12,21 @@ from rosettex.escape import normalize_raw
 from rosettex.segment import extract_segments, rebuild_from_text
 from rosettex.source import fetch_local
 from rosettex.textio import read_source
+from rosettex.unpack import UnpackError
 
 
 def check_paper(paper: Path) -> dict:
     t0 = time.perf_counter()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "w"
-        proj = fetch_local(paper, work)
+        try:
+            proj = fetch_local(paper, work)
+        except UnpackError as exc:
+            return {
+                "paper": paper.name,
+                "skipped": f"{exc.code}: {exc}",
+                "seconds": round(time.perf_counter() - t0, 3),
+            }
         if not proj["main"]:
             return {
                 "paper": paper.name,

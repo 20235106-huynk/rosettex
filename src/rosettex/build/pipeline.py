@@ -1,5 +1,7 @@
+from collections import Counter
 import hashlib
 import json
+import re
 import shutil
 import time
 from dataclasses import asdict
@@ -9,7 +11,16 @@ from pathlib import Path
 from rosettex.assemble import assemble_tree
 from rosettex.build.bisect import find_culprits
 from rosettex.build.diagnose import diagnose
-from rosettex.build.driver import BUDGET, INSTALLED, SEARCHED, BudgetStop, BuildResult, ENGINES, run_engine
+from rosettex.build.driver import (
+    BUDGET,
+    INSTALLED,
+    SEARCHED,
+    BudgetStop,
+    BuildResult,
+    ENGINES,
+    _extract_errors,
+    run_engine,
+)
 from rosettex.build.guard import scan as guard_scan
 from rosettex.build.preamble import (
     baseline_preamble,
@@ -546,6 +557,13 @@ def _extract_diag_segments(diag: list[dict]) -> list[str]:
     return sorted(set(ids))
 
 
+def _read_baseline_log(baseline: dict | None) -> str:
+    if not baseline or not baseline.get("ok"):
+        return ""
+    p = baseline.get("log")
+    return Path(p).read_text(encoding="utf-8", errors="replace") if p and Path(p).is_file() else ""
+
+
 def _build_diagnosis(
     build_dir: Path,
     project: dict,
@@ -554,6 +572,7 @@ def _build_diagnosis(
     res: BuildResult,
     problems: list[dict],
     pos_map: dict | None = None,
+    baseline: dict | None = None,
 ) -> list[dict]:
     if pos_map is None:
         map_path = build_dir / "rosettex-map.json"
@@ -564,13 +583,15 @@ def _build_diagnosis(
         if log_path and log_path.is_file()
         else ""
     )
-    diag = diagnose(build_dir, project["main"], pos_map, segs, tr, log_text)
+    diag = diagnose(
+        build_dir, project["main"], pos_map, segs, tr, log_text, baseline_log=_read_baseline_log(baseline)
+    )
     if diag:
         return diag
     fallback: list[dict] = []
     for p in problems:
         code = p["code"]
-        is_build_cfg = code in ("timeout", "missing_chars")
+        is_build_cfg = code in ("timeout", "missing_chars", "nullfont_chars")
         ch = "build_settings" if is_build_cfg else ("fix" if code == "undefined_refs" else "translation")
         if code == "undefined_refs":
             action = (
@@ -612,6 +633,73 @@ def _build_diagnosis(
             }
         )
     return fallback
+
+
+_FILE_LINE_PREFIX = re.compile(r"^(.+?):\d+: (.*)$")
+_MISSING_INPUT_FILE = re.compile(
+    r"(?:LaTeX|Package \S+) Error: File [`']([^'\n]+)' not found"
+    r"|Unable to load picture or PDF file ['`]([^'\n]+)'"
+    r"|I can't find file [`']([^'\n]+)'"
+)
+_TEX_PKG_EXTS = frozenset({
+    ".sty", ".cls", ".fd", ".def", ".cfg", ".clo", ".bst",
+    ".tfm", ".otf", ".ttf", ".ttc", ".pfb", ".afm", ".map", ".enc", ".ldf",
+})
+
+
+def _norm_error(line: str) -> tuple[str, str]:
+    m = _FILE_LINE_PREFIX.match(line)
+    if m:
+        rel = m.group(1).strip().replace("\\", "/")
+        if rel.startswith("./"):
+            rel = rel[2:]
+        return rel, m.group(2).strip()
+    return "", line.lstrip("! ").strip()
+
+
+def _is_missing_input_error(msg: str, build_dir: Path) -> bool:
+    m = _MISSING_INPUT_FILE.search(msg)
+    if not m:
+        return False
+    fname = (m.group(1) or m.group(2) or m.group(3) or "").strip()
+    if not fname or Path(fname).suffix.lower() in _TEX_PKG_EXTS:
+        return False
+    if (build_dir / fname).exists():
+        return False
+    if fname.endswith("-eps-converted-to.pdf"):
+        stem = fname[: -len("-eps-converted-to.pdf")]
+        if (build_dir / f"{stem}.eps").exists() or (build_dir / f"{stem}.EPS").exists():
+            return False
+    return True
+
+
+def _log_errors(log_path: str | None, fallback: list[str]) -> list[str]:
+    errs = (
+        _extract_errors(Path(log_path).read_text(encoding="utf-8", errors="replace"))
+        if log_path and Path(log_path).is_file()
+        else []
+    )
+    for e in fallback:
+        if e not in errs:
+            errs.append(e)
+    return errs
+
+
+def _is_baseline_non_engine_failure(
+    engine: str, baseline: dict, res: BuildResult, build_dir: Path
+) -> bool:
+    """True when translated failed on the same engine with only non-engine missing-input errors already in baseline."""
+    if res.timed_out or baseline.get("ok") or baseline.get("engine") != engine:
+        return False
+    res_errs = _log_errors(res.log, res.errors)
+    base_errs = _log_errors(baseline.get("log"), baseline.get("errors") or [])
+    if not res_errs or not base_errs:
+        return False
+    res_norm = Counter(_norm_error(e) for e in res_errs)
+    base_norm = Counter(_norm_error(e) for e in base_errs)
+    if not (res_norm <= base_norm):
+        return False
+    return all(_is_missing_input_error(msg, build_dir) for _, msg in res_norm)
 
 
 def _source_error_sig(
@@ -765,7 +853,7 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
                 "diagnosis": [],
                 "rounds_left": MAX_REPAIR_ROUNDS,
             }
-        diag = _build_diagnosis(work / "build", project, segs, tr, res0, cmp0["problems"], map0)
+        diag = _build_diagnosis(work / "build", project, segs, tr, res0, cmp0["problems"], map0, baseline)
         diag_segs = _extract_diag_segments(diag)
         if len(rounds) <= MAX_REPAIR_ROUNDS:
             rounds.append(_snapshot(work, current_round, tr, cfg, diag_segs))
@@ -827,6 +915,10 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
                 return _guard_refused_result(engine, baseline, res, g_errs, steps, repairs)
         steps.append({"engine": engine, "ok": res.ok, "stage": "translated"})
         if res.ok:
+            final = res
+            break
+        if _is_baseline_non_engine_failure(engine, baseline, res, work / "build"):
+            steps.append({"engine": engine, "ok": False, "stage": "baseline_source_error"})
             final = res
             break
         err_sig = _source_error_sig(work / "build", project, segs, tr, res, pos_map)
@@ -928,7 +1020,9 @@ def _build(work: Path, lang_code: str, translations: dict[str, str], agent: bool
     if final is not None:
         cmp_final = compare(stats_of(baseline), stats_of(asdict(final)), ratio)
         if (not final.ok) or cmp_final["problems"]:
-            final_diag = _build_diagnosis(work / "build", project, segs, tr, final, cmp_final["problems"])
+            final_diag = _build_diagnosis(
+                work / "build", project, segs, tr, final, cmp_final["problems"], baseline=baseline
+            )
     return {
         "ok": bool(final and final.ok),
         "engine": final.engine if final else None,

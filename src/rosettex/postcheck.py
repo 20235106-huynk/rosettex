@@ -7,6 +7,7 @@ from rosettex.build.preamble import is_rosettex_font
 _PAGES = re.compile(r"Output written on .*?\((\d+) pages?")
 _OVERFULL = re.compile(r"Overfull \\hbox \((\d+(?:\.\d+)?)pt too wide\)")
 _MISSING = re.compile(r"Missing character: There is no")
+_MISSING_NULLFONT = re.compile(r"Missing character: There is no [^\n]+ in font nullfont!")
 _UNDEF = re.compile(r"(?:Reference|Citation) `[^']+' on page \S+ undefined")
 _ERROR = re.compile(r"^(?:! .*|.+:\d+: .*)$", re.M)
 _FONT_SHAPE = re.compile(
@@ -119,10 +120,13 @@ def _parse_font_shapes(text: str) -> dict:
 def parse_log(text: str) -> dict:
     pages = _PAGES.findall(text)
     over = [float(x) for x in _OVERFULL.findall(text)]
+    nullfont_chars = len(_MISSING_NULLFONT.findall(text))
+    missing_chars = max(0, len(_MISSING.findall(text)) - nullfont_chars)
     return {
         "pages": int(pages[-1]) if pages else None,
         "errors": len(_ERROR.findall(text)),
-        "missing_chars": len(_MISSING.findall(text)),
+        "missing_chars": missing_chars,
+        "nullfont_chars": nullfont_chars,
         "overfull": len(over),
         "overfull_max_pt": max(over) if over else 0.0,
         "undefined": len(_UNDEF.findall(text)),
@@ -159,6 +163,24 @@ def compare(baseline: dict, translated: dict, max_page_ratio: float = 1.6) -> di
                 "message": f"{t['log']['missing_chars']} missing characters (baseline {b['log']['missing_chars']})",
             }
         )
+    t_nf = t["log"].get("nullfont_chars", 0)
+    if t_nf > 0:
+        has_base_nf = b["log"].get("pages") is not None and "nullfont_chars" in b["log"]
+        b_nf = b["log"].get("nullfont_chars", 0)
+        if not has_base_nf:
+            warnings.append(
+                {
+                    "code": "nullfont_chars",
+                    "message": f"{t_nf} nullfont characters (no baseline)",
+                }
+            )
+        elif t_nf > b_nf:
+            problems.append(
+                {
+                    "code": "nullfont_chars",
+                    "message": f"{t_nf} nullfont characters (baseline {b_nf})",
+                }
+            )
     if t["log"]["undefined"] > 0:
         problems.append(
             {
