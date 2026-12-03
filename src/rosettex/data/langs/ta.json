@@ -21,14 +21,28 @@
   "glossary": "சொற்களஞ்சியம்"
  },
  "style": [
-  "Write in formal scientific Tamil and prefer active or impersonal verbs (e.g., காட்டுகிறது) over English-calqued passives (-ப்பட்டது).",
-  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥).",
-  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
-  "Always use ASCII digits (0-9), never Tamil numerals, and keep SI units and symbols in Latin script after a space.",
-  "Prefer established Tamil scientific terms; transliterate loanwords with standard Tamil or Grantha letters without superscript digits.",
-  "Keep standard acronyms (CNN, NLP) and model or dataset names in Latin script, attaching Tamil case suffixes with a hyphen.",
-  "Apply standard Tamil sandhi doubling (வல்லினம் மிகுதல்) and separate words with spaces rather than over-concatenating.",
-  "Write dates with Tamil month names and ASCII digits (e.g., திசம்பர் 2018 or டிசம்பர் 2018)."
+  "Write in formal scientific Tamil (அறிவியல் தமிழ் / செந்தமிழ்) using \"நாம்\" / \"நாங்கள்\" (we) or impersonal constructions (e.g., \"இவ்வாய்வு காட்டுகிறது\", \"நாம் முன்மொழிகிறோம்\"), avoiding spoken colloquialisms (பண்றோம், இருக்கு).",
+  "Prefer active or natural impersonal Tamil verbs (காட்டுகிறது, மேம்படுத்துகிறது, அமைகிறது) over English-calqued \"-ப்பட்டது / -ப்படுகிறது\" passives (மேம்படுத்தப்படுகிறது), using passives only when the agent is genuinely absent.",
+  "Use present tense for general principles, claims, and results (காட்டுகிறது, முன்மொழிகிறோம்), and past tense for completed experimental procedures (பயிற்சி அளித்தோம், மதிப்பிட்டோம்).",
+  "Unpack long English noun chains and stacked \"of\" phrases into natural Tamil SOV clauses using adjectival participles (-உம், -அ) or postpositions, avoiding 3+ consecutive \"-இன்\" genitive chains.",
+  "Recast sentence-initial \"It is … that\" and dangling English participles (\"Using X, …\") into direct Tamil subjects or adverbial participles (வினையெச்சம், e.g., \"X-ஐப் பயன்படுத்தி, நாம் …\", not \"இது … என்பது ஆகும்\").",
+  "Split overly nested English sentences (>35 words) into two clear Tamil sentences, and preserve hedging and claim strength exactly: may → கூடும்/வாய்ப்புள்ளது, significantly → கணிசமாக, state-of-the-art → மிகச்சிறந்த/அதிநவீன.",
+  "Follow Sorkuvai, Tamil Virtual Academy (அறிவியல் தமிழ்), and CSTT glossaries for established science terms; transliterate modern ML terms with standard Tamil or Grantha letters (ஜ, ஷ, ஸ, ஹ, க்ஷ), never superscript digits.",
+  "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Tamil term in English (...) on first mention only (e.g., நீக்க ஆய்வு (ablation study)), using one term per concept.",
+  "Preferred terms: dataset → தரவுத்தொகுப்பு; benchmark → தரநிலை; baseline → அடிப்படை மாதிரி (not அடிப்படைக் கோடு); ablation study → நீக்க ஆய்வு; fine-tuning → நுண்-சீரமைப்பு; pre-training → முன்-பயிற்சி; embedding → உட்பொதிவு; attention → கவனம் (self-attention → சுய-கவனம்); feature map → பண்பு வரைபடம்; backbone → முதுகெலும்பு.",
+  "Preferred terms: state-of-the-art → அதிநவீன; robust → வலுவான; accuracy → துல்லியம்; precision → நுண்துல்லியம்; significant (statistical) → புள்ளியியல் ரீதியாகக் குறிப்பிடத்தக்க; convolution → சுருளல்; loss function → இழப்புச் சார்பு; overfitting → மிகைப்பொருத்தம்; inference → அனுமானம்; token → டோக்கன்; encoder/decoder → குறியாக்கி/குறிவிலக்கி.",
+  "Avoid false friends: \"significant\" (statistical) → புள்ளியியல் ரீதியாகக் குறிப்பிடத்தக்க (not முக்கியமான); \"precision\" → நுண்துல்லியம் (not துல்லியம்); \"inference\" → அனுமானம் (not முடிவு); \"layer\" → அடுக்கு (not தட்டு); \"scale\" → அளவுகோல்/நிலை (not செதில்).",
+  "Translate domain polysemes by sense: \"train\" (model) → பயிற்சி அளி; \"weight\" (parameter) → எடைமதிப்பு/எடை; \"current\" (electrical) → மின்னோட்டம் (not தற்போதைய); \"solution\" (chem/math) → கரைசல்/தீர்வு; \"power\" (phys/math) → திறன்/அடுக்கு.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); format title colons as \"தலைப்பு: துணைத்தலைப்பு\".",
+  "Use curly double quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before \"(\"; use en dash (–) for numeric ranges (10–20) without spaces, and join inline lists with commas and \"மற்றும்\" (no Oxford comma).",
+  "Always use ASCII digits (0–9), never Tamil numerals (௦–௯); use \".\" for decimals and \",\" for thousands grouping (e.g., 1,280.5), and keep SI units in Latin script after a space (e.g., 5 ms, 16 GB).",
+  "Write percent without a space before \"%\" (87.3%), express ranges as \"10–20\" or \"10 முதல் 20 வரை\", write ordinals with Tamil suffixes (முதல், 3-ஆம்), and format dates with Tamil months and ASCII digits (15 டிசம்பர் 2018 or திசம்பர் 2018).",
+  "Keep math symbols in placeholders unchanged, and use standard Tamil math prose words: where → இங்கு, let → என்க, such that → எனுமாறு, respectively → முறையே, proportional to → நேர்விகிதத்தில்.",
+  "Render \"et al.\" as \"மற்றும் பலர்\" (e.g., \"He மற்றும் பலர் ⟦c1⟧\"), and translate \"[20] shows\" as \"⟦c1⟧ காட்டுகிறது\" or \"⟦c1⟧-இல் காட்டப்பட்டுள்ளது\".",
+  "Match caption labels in cross-references: Fig. 1 → படம் ⟦r1⟧ (\"படம் ⟦r1⟧-இல் காட்டப்பட்டுள்ளபடி\"), Table 2 → அட்டவணை ⟦r2⟧, Section 3 → பிரிவு ⟦r3⟧, Eq. (4) → சமன்பாடு (⟦r4⟧), Chapter → அத்தியாயம், Appendix → பிற்சேர்க்கை.",
+  "Keep Latin acronyms (CNN, NLP, ViT, GPU) unchanged; on first mention write Tamil term + English/acronym in parentheses (கணினிப் பார்வை (CV)), and form plurals with Tamil nouns rather than \"-s\" (CNN மாதிரிகள், not CNNs).",
+  "Write Tamil headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions), keeping Latin proper names in their original capitalization.",
+  "Apply standard Tamil sandhi doubling (வல்லினம் மிகுதல், e.g., \"இந்தக் கட்டுரை\"), separate words with spaces instead of over-concatenating, and attach Tamil case suffixes after Latin words or placeholders with a hyphen (ImageNet-1K-இல், ⟦r1⟧-இல்)."
  ],
  "tested": "pipeline"
 }

@@ -12,13 +12,25 @@
   1.5
  ],
  "style": [
-  "Use formal, concise academic Mandarin (书面语); avoid colloquialisms, filler particles (\"的话\", \"呢\"), and Westernized passive (\"被……\") overuse.",
-  "Use full-width Chinese punctuation (，。、；：？！（）《》) in Chinese sentences, using \"、\" between parallel items and \"《》\" for book/journal titles.",
-  "Use curly double quotes (“...”) for outer quotes and single quotes (‘...’) for nested quotes, avoiding corner brackets (「」).",
-  "Insert a half-width space between Chinese characters and Latin words or standalone English abbreviations (e.g. \"基于 Transformer 模型\"), but no space before Chinese punctuation.",
-  "Use Arabic digits (0-9) for measurements, dates, and counts, with a half-width space before English units (\"5 kg\") and no space before Chinese counters (\"5个\") or \"%\".",
-  "Use standard Mainland China terminology (e.g. \"算法\", \"数据集\", \"神经网络\", \"准确率\") rather than Taiwan/Hong Kong variants.",
-  "On first mention of a key translated term, optionally give the English term or acronym in parentheses; keep model, dataset, and author names in English."
+  "Use formal, concise academic Mandarin (书面语) with impersonal subjects (\"本文提出\", \"实验表明\", \"我们设计了\"); avoid colloquialisms, filler particles (\"的话\", \"呢\", \"挺\"), and redundant \"进行 + 动词\" nominalizations when a direct verb is clearer.",
+  "Replace English passive voice with Chinese topic–comment, unmarked passive, or active constructions (\"样本加热至 80 °C\", \"实验结果已验证\"), using \"被\" only when emphasizing the agent or an adverse effect.",
+  "Unpack long English pre-modifying chains and nested relative clauses into short, paratactic Chinese clauses (意合) rather than stacking \"的\" (\"由……提出的基于……用于……的模型\" → split into two clauses).",
+  "Omit dummy English subjects (\"It is found that...\" → \"研究发现……\") and unnecessary conjunctions (\"当……的时候\" → \"……时\"), letting Chinese clause order carry logical flow.",
+  "Preserve hedging and claim strength accurately: \"may\" → \"可能\", \"suggests\" → \"表明/提示\", statistically \"significant\" → \"具有统计显著性\" (use \"显著\" for strong empirical gains), and \"state-of-the-art\" → \"当前最优（SOTA）\".",
+  "Follow CNTERM (术语在线) and Mainland China national standards (GB/T 41867) for scientific terms (\"算法\", \"数据集\", \"神经网络\", \"准确率\") rather than Taiwan/Hong Kong variants (\"演算法\", \"资料集\", \"类神经网路\").",
+  "Keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, Vaswani 等); add English in parentheses on first mention of an unfamiliar translated term and stay consistent.",
+  "Preferred terms: dataset → 数据集 (not \"资料集\"); benchmark → 基准测试; baseline → 基线模型/方法; ablation study → 消融实验; fine-tuning → 微调; pre-training → 预训练; embedding → 嵌入 (or \"词嵌入/特征嵌入\"); attention → 注意力机制; feature map → 特征图; backbone → 主干网络 (not \"骨干/脊椎\").",
+  "Preferred terms (cont.): state-of-the-art → 当前最优 (SOTA); robust → 鲁棒/稳健; accuracy → 准确率; precision → 精确率 (vs 召回率); convolution → 卷积; loss function → 损失函数; overfitting → 过拟合; inference → 推理; token → 词元; encoder/decoder → 编码器/解码器.",
+  "Avoid English→Chinese scientific traps: \"robust\" → \"鲁棒/稳健\" (not \"强壮\"), \"regularization\" → \"正则化\" (not \"规范化\"), \"ground truth\" → \"真实标注/真值\", \"representation\" → \"表征/表示\", \"normal distribution\" → \"正态分布\".",
+  "Use full-width Chinese punctuation (，。、；：？！（）《》) in Chinese prose, using \"、\" between parallel items, \"《》\" for book/journal titles, curly double quotes (“...”) for outer quotes, and single quotes (‘...’) for nested quotes (never corner brackets 「」).",
+  "Use two-em dash (\"——\") for parenthetical explanations and \"~\" or en-dash (\"–\") for numeric ranges (\"5~10\" or \"5–10\"); place sentence-final punctuation outside closing quotes when the quote is only part of a sentence.",
+  "Use ASCII digits (0–9) with decimal point (\"87.3\") for measurements, statistics, counts, and dates (\"2018 年 12 月\"); put a half-width space before English/SI units (\"5 kg\", \"250 W\") and no space before \"%\" (\"87.3%\").",
+  "Use Chinese numerals only in fixed expressions, idioms, and approximate adjacent numbers without \"、\" (\"三四个阶段\", \"一维卷积\" or \"1D 卷积\" consistently); write ordinals as \"第 1\" / \"第 2\" (or \"第一/第二\" in prose).",
+  "Match babel-chinese-simplified captions in running text: use \"图 1\", \"表 2\", \"第 3 节\", \"式 (4)\" (or \"公式 (4)\"), and \"附录 A\"; write \"如图 1 所示\" and \"文献 [20] 表明……\" or \"Vaswani 等 [64] 提出……\" (avoid bare \"[20] 表明\").",
+  "Expand unfamiliar acronyms on first mention as \"中文全称（英文缩写）\" (e.g. \"卷积神经网络（CNN）\"), keep standard international acronyms (CNN, NLP, GPU, mIoU), and never add English plural \"-s\" (\"多个 CNN\", not \"CNNs\").",
+  "Keep paper titles and section headings concise and nominal (per GB/T 7713.2), without trailing periods; use a full-width colon (\"：\") in subtitles (\"Swin Transformer：基于移位窗口的分层视觉 Transformer\").",
+  "Always insert a half-width space between Han characters and Latin words or ASCII numbers (\"基于 Transformer 模型\", \"共 5 个阶段\", \"87.3% 的准确率\"), but never add spaces before or after full-width Chinese punctuation.",
+  "Use strictly Simplified Chinese (GB/T standard glyphs) throughout; never mix Traditional characters (\"數據\", \"網絡\", \"優化\") or half-width ASCII punctuation (\",\", \".\", \":\") into Chinese sentences."
  ],
  "tested": "pipeline",
  "babel_aliases": [

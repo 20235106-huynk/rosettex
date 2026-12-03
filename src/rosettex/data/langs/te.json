@@ -12,14 +12,28 @@
   1.6
  ],
  "style": [
-  "Write in clear modern standard Telugu (వ్యావహారిక భాష), avoiding archaic గ్రాంథికం forms and spoken colloquialisms.",
-  "Prefer active or impersonal constructions (కర్తరి ప్రయోగం) over English-calqued passive voice (కర్మణి ప్రయోగం).",
-  "End -mu nouns with anusvara -ం (e.g., ప్రపంచం, విధానం) instead of -ము, and form plurals as -ఆలు (విధానాలు).",
-  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); prefer hyphens (-) over em/en dashes unless in source.",
-  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
-  "Always use ASCII digits (0-9), never Telugu digits (౦-౯), and keep SI units and symbols in Latin script after a space.",
-  "Use established Telugu scientific terms or transliterate without inventing ad-hoc coinages; keep standard acronyms and model or dataset names in Latin script.",
-  "Attach Telugu case suffixes cleanly (with a hyphen after Latin names, e.g., ImageNet-లో) and use precomposed Unicode vowels (ఓ, ఔ, ే, ో)."
+  "Write in clear modern standard written Telugu (వ్యావహారిక భాష, e.g., \"చేస్తుంది\", \"చూపిస్తుంది\") using \"మేము\" (we) or impersonal subjects (\"ఈ అధ్యయనం చూపుతుంది\"), avoiding archaic గ్రాంథికం forms (చేయుచున్నది) and spoken slang.",
+  "Prefer active or natural impersonal constructions (కర్తరి ప్రయోగం, e.g., \"మెరుగుపరుస్తుంది\", \"సూచిస్తుంది\") over English-calqued passive voice (కర్మణి ప్రయోగం, e.g., \"చేయబడింది\", \"చూపబడింది\"), reserving passives for truly agentless procedures.",
+  "Use present tense for general principles, claims, and results (చూపిస్తుంది, ప్రతిపాదిస్తున్నాము), and past tense for completed experimental procedures (శిక్షణ ఇచ్చాము, మూల్యాంకనం చేశాము).",
+  "Unpack long English noun chains and stacked \"of\" phrases into natural Telugu SOV clauses using participial modifiers (-ఇన, -ఏ) or postpositions, avoiding 3+ consecutive \"యొక్క\" genitive chains.",
+  "Recast sentence-initial \"It is … that\" and dangling English participles (\"Using X, …\") into direct Telugu subjects or conjunctive participles (e.g., \"X ఉపయోగించి, మేము …\", not \"ఇది … అని ఉంది\").",
+  "Split overly nested English sentences (>35 words) into two clear Telugu sentences, and preserve hedging and claim strength exactly: may → కావచ్చు/వీలుంది, significantly → గణనీయంగా, state-of-the-art → అత్యాధునిక.",
+  "Follow Telugu Akademi Paribhashika Padakosam, CSTT, and Mozilla Telugu style guidelines for established science terms; transliterate modern ML terms consistently without inventing ad-hoc coinages.",
+  "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Telugu term in English (...) on first mention only (e.g., తొలగింపు అధ్యయనం (ablation study)), using one term per concept.",
+  "Preferred terms: dataset → డేటాసెట్ (or దత్తాంశ సమితి); benchmark → బెంచ్‌మార్క్; baseline → బేస్‌లైన్ (not ఆధారరేఖ); ablation study → తొలగింపు అధ్యయనం; fine-tuning → ఫైన్-ట్యూనింగ్; pre-training → పూర్వ-శిక్షణ; embedding → ఎంబెడింగ్; attention → శ్రద్ధ (self-attention → స్వీయ-శ్రద్ధ); feature map → ఫీచర్ మ్యాప్; backbone → బ్యాక్‌బోన్.",
+  "Preferred terms: state-of-the-art → అత్యాధునిక; robust → దృఢమైన (not బలమైన); accuracy → ఖచ్చితత్వం; precision → సూక్ష్మత; significant (statistical) → గణాంకపరంగా గణనీయమైన; convolution → కన్వల్యూషన్; loss function → నష్ట ఫలనం; overfitting → ఓవర్‌ఫిట్టింగ్; inference → అనుమానం; token → టోకెన్; encoder/decoder → ఎన్‌కోడర్/డీకోడర్.",
+  "Avoid false friends: \"significant\" (statistical) → గణాంకపరంగా గణనీయమైన (not ముఖ్యమైన); \"precision\" → సూక్ష్మత (not ఖచ్చితత్వం); \"inference\" → అనుమానం (not నిర్ధారణ); \"layer\" → పొర (not అంతస్తు); \"scale\" → ప్రమాణం/స్థాయి (not పొలుసు).",
+  "Translate domain polysemes by sense: \"train\" (model) → శిక్షణ ఇవ్వు; \"weight\" (parameter) → భారం/వెయిట్ (not బరువు); \"current\" (electrical) → విద్యుత్ ప్రవాహం (not ప్రస్తుత); \"solution\" (chem/math) → ద్రావణం/సాధన; \"power\" (phys/math) → సామర్థ్యం/ఘాతం.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never danda (। or ॥); format title colons as \"శీర్షిక: ఉపశీర్షిక\", and prefer hyphens (-) or source en dashes (–) cleanly without extra spaces.",
+  "Use curly double quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before \"(\"; join inline lists with commas and \"మరియు\" (no Oxford comma).",
+  "Always use ASCII digits (0–9), never Telugu digits (౦–౯); use \".\" for decimals and \",\" for thousands grouping (e.g., 1,280.5), and keep SI units in Latin script after a space (e.g., 5 ms, 16 GB).",
+  "Write percent without a space before \"%\" (e.g., 87.3%), express ranges as \"10–20\" or \"10 నుండి 20 వరకు\", write ordinals with Telugu suffixes (మొదటి, రెండవ, 3వ), and format dates with Telugu month names and ASCII digits (e.g., 15 డిసెంబర్ 2018).",
+  "Keep math symbols in placeholders unchanged, and use standard Telugu math prose words: where → ఇక్కడ, let → అనుకుందాం, such that → ఉండేలా, respectively → వరుసగా, proportional to → అనులోమానుపాతంలో.",
+  "Render \"et al.\" as \"మరియు ఇతరులు\" (e.g., \"He మరియు ఇతరులు ⟦c1⟧\"), and translate \"[20] shows\" as \"⟦c1⟧ చూపిస్తుంది\" or \"⟦c1⟧-లో చూపించారు\".",
+  "Match caption labels in cross-references: Fig. 1 → ఆకృతి ⟦r1⟧ (\"ఆకృతి ⟦r1⟧-లో చూపిన విధంగా\"), Table 2 → పట్టిక ⟦r2⟧, Section 3 → విభాగం ⟦r3⟧, Eq. (4) → సమీకరణం (⟦r4⟧), Chapter → అధ్యాయం, Appendix → అనుబంధం.",
+  "Keep Latin acronyms (CNN, NLP, ViT, GPU) unchanged; on first mention write Telugu term + English/acronym in parentheses (కంప్యూటర్ విజన్ (CV)), and form plurals with Telugu nouns rather than \"-s\" (CNN మోడళ్లు, not CNNs).",
+  "Write Telugu headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions), keeping Latin proper names in their original capitalization.",
+  "End -mu nouns with anusvara -ం (ప్రపంచం, విధానం — not ప్రపంచము), form plurals as -ఆలు (విధానాలు), use precomposed Unicode vowels (ఓ, ఔ, ే, ో), and attach case suffixes after Latin words or placeholders with a hyphen (ImageNet-1K-లో)."
  ],
  "tested": "pipeline"
 }

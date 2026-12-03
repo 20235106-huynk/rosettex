@@ -12,13 +12,26 @@
   1.6
  ],
  "style": [
-  "Write in formal Modern Standard Arabic using impersonal third-person or passive constructions; avoid colloquialisms.",
-  "Use Arabic punctuation (`،`, `؛`, `؟`) attached to the preceding word with no leading space, followed by one space.",
-  "Enclose quotes or newly introduced terms in guillemets (`«...»`) with sentence-ending punctuation outside.",
-  "Use ASCII digits (`0-9`) for all numbers, percentages, and years, with standard Latin unit symbols separated by a space.",
-  "Translate established scientific terms into standard Arabic, adding the English term or acronym in parentheses on first mention only.",
-  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
-  "Separate embedded Latin words or numbers from adjacent Arabic letters with a single space."
+  "Write in formal Modern Standard Arabic (الفصحى); use first-person plural (\"نقترح\"، \"أجرينا\") for authors' actions and impersonal active or passive (\"تُظهر النتائج\"، \"يُلاحَظ\") for findings, never colloquialisms.",
+  "Follow Arabic scientific tense norms: past tense (\"درّبنا\"، \"أظهرت\") for completed experiments and methods, present tense (\"يعمل\"، \"يتكوّن\") for general truths, architectures, and paper structure.",
+  "Unpack English noun chains into Arabic idafa (إضافة) or prepositional phrases (\"خريطة سمات عالية الدقة\" not \"عالية الدقة سمة خريطة\"), and avoid overusing \"تمّ + مصدر\" or \"من قِبل\" as passive calques.",
+  "Restructure English \"It is … that\" clefts and dangling participles into direct verbal clauses (\"يتّضح أن…\"، \"باستخدام…\") and split sprawling multi-clause sentences with Arabic connectors (\"إذ\"، \"حيث\"، \"بينما\").",
+  "Preserve exact claim strength and hedging: \"may\" → \"قد\", \"suggests\" → \"يشير إلى\", \"significantly\" (stats) → \"بدلالة إحصائية\" (vs \"بشكل ملحوظ\" for large), \"state-of-the-art\" → \"الأفضل حالياً\" or \"أحدث ما توصل إليه العلم\".",
+  "Follow Cairo Arabic Language Academy, ALECSO, and ArabTerm for established scientific terms; use one Arabic equivalent consistently per concept throughout the paper.",
+  "Translate established concepts into Arabic and add the English term in parentheses on first mention only (\"الانتباه الذاتي (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\"، \"ImageNet\").",
+  "Preferred terms (1/2): dataset → مجموعة بيانات; benchmark → معيار قياس; baseline → نموذج مرجعي/خط أساس; ablation study → دراسة استئصال; fine-tuning → الضبط الدقيق; pre-training → التدريب المسبق; embedding → تضمين; attention → انتباه; feature map → خريطة سمات; backbone → شبكة أساسية (not عمود فقري).",
+  "Preferred terms (2/2): robust → متين/صامد (not قوي); accuracy → الدقة الكلية/الصحة; precision → الضبط/الدقة الإيجابية; recall → الاستدعاء; convolution → التفاف (not تلافيف for singular); loss function → دالة الخسارة; overfitting → فرط التخصيص/التكيّف الزائد; inference → استدلال; token → رمز/وحدة رمزية; encoder/decoder → مُرمِّز/مُفكِّك ترميز.",
+  "Avoid scientific false friends: \"significant\" (stats) → \"دال إحصائياً\" (not \"مهم\"); \"argument\" (math/code) → \"معامل/وسيط\" (not \"جدال\"); \"sensitivity\" (stats) → \"الحساسية\"; \"distribution\" (stats) → \"توزيع\"; \"bias\" (ML) → \"انحياز\" (not \"تحيّز\" for weight bias); \"sample\" → \"عيّنة\" (not \"نموذج\").",
+  "Use Arabic comma (\"،\"), semicolon (\"؛\"), and question mark (\"؟\") attached to the preceding word with no leading space and one following space; never use ASCII \",\", \";\", \"?\" in Arabic prose.",
+  "Enclose quotations and newly introduced terms in guillemets (\"«...»\") with no inner spaces, placing sentence-ending punctuation outside (\"نسمّيها «النوافذ المزاحة».\").",
+  "Keep parentheses tightly around enclosed text with outer spaces, use an en-dash (\"–\") for numeric ranges, and separate title from subtitle with a colon attached to the preceding word (\"النموذج المقترح: دراسة مقارنة\").",
+  "Use ASCII digits (\"0-9\") with \".\" for decimals and \",\" for thousands (never Arabic-Indic \"٠-٩\"); separate numbers from Latin SI units and \"%\" with a space (\"87.3 %\"، \"12 ms\") and use \"–\" for ranges (\"10–20\").",
+  "Render mathematical words in running text using standard Arabic (\"بما أن\" for since, \"حيث\" for where, \"إذا وفقط إذا\" for iff, \"بغض النظر عن\" / \"دون فقدان العمومية\" for WLOG) and Gregorian dates as \"12 ديسمبر 2018\" or \"12 كانون الأول/ديسمبر 2018\".",
+  "Match babel captions (\"شكل\"، \"جدول\"، \"القسم\") in cross-references: \"كما في الشكل 1\"، \"الجدول 2\"، \"القسم 3\"، \"المعادلة (4)\"؛ render \"et al.\" as \"وآخرون\" (nominative) or \"وآخرين\" (oblique) and \"[20] shows\" as \"يُظهر المرجع [20]\" or \"أظهر [20]\".",
+  "Keep standard Latin acronyms (\"CNN\"، \"NLP\"، \"GPU\") in Latin script; expand on first mention with Arabic translation and acronym (\"الشبكات العصبية الالتفافية (CNN)\"), and never append English \"-s\" for plurals (\"شبكات CNN\" not \"CNNs\").",
+  "Write headings and titles as concise nominal phrases (مصادر/جمل اسمية) without trailing periods (\"التدريب المسبق للنماذج اللغوية\") and end full-sentence captions with a period (\"الشكل 1: بنية النموذج المقترح.\").",
+  "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Arabic letters with a single space; attach Arabic prepositions or \"ال\" to an Arabic head noun rather than directly to a Latin token (\"بواسطة ViT\"، \"نموذج ResNet\" not \"بـViT\" or \"الـResNet\").",
+  "Transliterate foreign author names into Arabic with the Latin surname in parentheses on first mention (\"هِه (He) وآخرون\"), and use minimal diacritics (تشكيل) only where needed to resolve passive/lexical ambiguity (\"يُظهر\"، \"مُرمِّز\")."
  ],
  "tested": "pipeline"
 }

@@ -12,14 +12,28 @@
   1.6
  ],
  "style": [
-  "Write in formal, standard written Kannada using third-person descriptive verbs, avoiding colloquialisms and English passive calques.",
-  "Use Western punctuation (., ; : ? !) with no space before and one space after, never traditional danda (। or ॥).",
-  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
-  "Always use ASCII digits (0-9), never Kannada digits (೦-೯), and keep SI units and symbols in Latin script after a space.",
-  "Prefer established Kannada scientific terms; transliterate newer terms consistently with halanta (್) and gloss in English (...) on first mention if needed.",
-  "Keep standard acronyms (CNN, GPU) and model or dataset names in Latin script, attaching Kannada case suffixes cleanly with a hyphen.",
-  "Use precomposed Unicode vowel letters and signs rather than decomposed sequences, and join native case suffixes directly to Kannada stems.",
-  "Write dates with Kannada month names and ASCII digits (e.g., ಡಿಸೆಂಬರ್ 2018)."
+  "Write in formal standard written Kannada (ಶಿಷ್ಟ ಕನ್ನಡ) using third-person descriptive forms or first-person plural \"ನಾವು\" (we) (e.g., \"ಈ ಅಧ್ಯಯನವು ತೋರಿಸುತ್ತದೆ\", \"ನಾವು ಪ್ರಸ್ತಾಪಿಸುತ್ತೇವೆ\"), avoiding colloquial spoken forms (ಮಾಡ್ತೀವಿ, ಆಗುತ್ತೆ).",
+  "Prefer direct active or natural impersonal constructions (ತೋರಿಸುತ್ತದೆ, ಸಾಧಿಸುತ್ತದೆ, ಮಾಡಲಾಗಿದೆ) over English-calqued \"-ಪಡುತ್ತದೆ / -ಪಟ್ಟಿತು\" passives (ಸುಧಾರಿಸಲ್ಪಡುತ್ತದೆ).",
+  "Use present tense for general claims, definitions, and paper contributions (ಪ್ರಸ್ತಾಪಿಸುತ್ತೇವೆ, ತೋರಿಸುತ್ತದೆ), and past tense for completed experimental procedures (ತರಬೇತಿ ನೀಡಿದೆವು, ಮೌಲ್ಯಮಾಪನ ಮಾಡಲಾಯಿತು).",
+  "Unpack long English noun chains and stacked \"of\" phrases into natural Kannada SOV clauses with participial modifiers (-ಉವ, -ದ) or postpositions, avoiding 3+ consecutive \"-ದ / -ನ\" genitive chains.",
+  "Recast sentence-initial \"It is … that\" and dangling English participles (\"Using X, …\") into direct Kannada subjects or conjunctive participles (e.g., \"X ಬಳಸಿ, ನಾವು …\", not \"ಇದು … ಎಂದು ಆಗಿದೆ\").",
+  "Split overly long English sentences (>35 words) into two clear Kannada sentences, and preserve hedging and claim strength exactly: may → ಆಗಬಹುದು/ಸಾಧ್ಯವಿದೆ, significantly → ಗಮನಾರ್ಹವಾಗಿ, state-of-the-art → ಅತ್ಯಾಧುನಿಕ.",
+  "Follow Kannada Sahitya Parishattu, Bharatavani Vijnana Padakosha, and CSTT glossaries for established science terms; transliterate modern ML terms consistently with halanta (್), avoiding ad-hoc coinages.",
+  "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Kannada term in English (...) on first mention only (e.g., ವಿಲೋಪನ ಅಧ್ಯಯನ (ablation study)), using one term per concept.",
+  "Preferred terms: dataset → ದತ್ತಾಂಶ ಸಂಗ್ರಹ (or ಡೇಟಾಸೆಟ್); benchmark → ಬೆಂಚ್‌ಮಾರ್ಕ್; baseline → ಬೇಸ್‌ಲೈನ್ (not ಮೂಲರೇಖೆ); ablation study → ವಿಲೋಪನ ಅಧ್ಯಯನ; fine-tuning → ಫೈನ್-ಟ್ಯೂನಿಂಗ್; pre-training → ಪೂರ್ವ-ತರಬೇತಿ; embedding → ಎಂಬೆಡಿಂಗ್; attention → ಗಮನ (self-attention → ಸ್ವ-ಗಮನ); feature map → ಫೀಚರ್ ಮ್ಯಾಪ್; backbone → ಬ್ಯಾಕ್‌ಬೋನ್.",
+  "Preferred terms: state-of-the-art → ಅತ್ಯಾಧುನಿಕ; robust → ದೃಢವಾದ (not ಬಲವಾದ); accuracy → ನಿಖರತೆ; precision → ಸೂಕ್ಷ್ಮತೆ; significant (statistical) → ಸಂಖ್ಯಾಶಾಸ್ತ್ರೀಯವಾಗಿ ಗಮನಾರ್ಹ; convolution → ಕಾನ್ವಲ್ಯೂಷನ್; loss function → ನಷ್ಟ ಫಲನ; overfitting → ಓವರ್‌ಫಿಟ್ಟಿಂಗ್; inference → ಅನುಮಾನ; token → ಟೋಕನ್; encoder/decoder → ಎನ್‌ಕೋಡರ್/ಡಿಕೋಡರ್.",
+  "Avoid false friends: \"significant\" (statistical) → ಸಂಖ್ಯಾಶಾಸ್ತ್ರೀಯವಾಗಿ ಗಮನಾರ್ಹ (not ಮಹತ್ವದ); \"precision\" → ಸೂಕ್ಷ್ಮತೆ (not ನಿಖರತೆ); \"inference\" → ಅನುಮಾನ (not ತೀರ್ಮಾನ); \"layer\" → ಪದರ (not ಹಂತ); \"scale\" → ಪ್ರಮಾಣ/ಮಟ್ಟ (not ಮಾಪಕ).",
+  "Translate domain polysemes by sense: \"train\" (model) → ತರಬೇತಿ ನೀಡು; \"weight\" (parameter) → ಭಾರ/ವೆಯ್ಟ್ (not ತೂಕ); \"current\" (electrical) → ವಿದ್ಯುತ್ ಪ್ರವಾಹ (not ಪ್ರಸ್ತುತ); \"solution\" (chem/math) → ದ್ರಾವಣ/ಪರಿಹಾರ; \"power\" (phys/math) → ಸಾಮರ್ಥ್ಯ/ಘಾತ.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never traditional danda (। or ॥); format title colons as \"ಶೀರ್ಷಿಕೆ: ಉಪಶೀರ್ಷಿಕೆ\".",
+  "Use curly double quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before \"(\"; use en dash (–) for numeric ranges (10–20) without spaces, and join inline lists with commas and \"ಮತ್ತು\" (no Oxford comma).",
+  "Always use ASCII digits (0–9), never Kannada digits (೦–೯); use \".\" for decimals and \",\" for thousands grouping (e.g., 1,280.5), and keep SI units in Latin script after a space (e.g., 10 Hz, 16 GB).",
+  "Write percent without a space before \"%\" (e.g., 87.3%), express ranges as \"10–20\" or \"10 ರಿಂದ 20\", write ordinals with Kannada forms (ಮೊದಲ, ಎರಡನೇ, 3ನೇ), and format dates with Kannada month names and ASCII digits (e.g., 15 ಡಿಸೆಂಬರ್ 2018).",
+  "Keep math symbols in placeholders unchanged, and use standard Kannada math prose words: where → ಇಲ್ಲಿ, let → ಆಗಿರಲಿ, such that → ಹೀಗಿರುವಂತೆ, respectively → ಕ್ರಮವಾಗಿ, proportional to → ಅನುಪಾತದಲ್ಲಿ.",
+  "Render \"et al.\" as \"ಮತ್ತು ಇತರರು\" (e.g., \"He ಮತ್ತು ಇತರರು ⟦c1⟧\"), and translate \"[20] shows\" as \"⟦c1⟧ ತೋರಿಸುತ್ತದೆ\" or \"⟦c1⟧-ನಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ\".",
+  "Match caption labels in cross-references: Fig. 1 → ಚಿತ್ರ ⟦r1⟧ (\"ಚಿತ್ರ ⟦r1⟧-ನಲ್ಲಿ ತೋರಿಸಿರುವಂತೆ\"), Table 2 → ಕೋಷ್ಟಕ ⟦r2⟧, Section 3 → ವಿಭಾಗ ⟦r3⟧, Eq. (4) → ಸಮೀಕರಣ (⟦r4⟧), Chapter → ಅಧ್ಯಾಯ, Appendix → ಅನುಬಂಧ.",
+  "Keep Latin acronyms (CNN, NLP, ViT, GPU) unchanged; on first mention write Kannada term + English/acronym in parentheses (ಕಂಪ್ಯೂಟರ್ ದೃಷ್ಟಿ (CV)), and form plurals with Kannada nouns rather than \"-s\" (CNN ಮಾದರಿಗಳು, not CNNs).",
+  "Write Kannada headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions), keeping Latin proper names in their original capitalization.",
+  "Use precomposed Unicode vowels/signs (ಓ, ಔ, ೇ, ೋ) rather than decomposed sequences; join native case suffixes directly to Kannada stems (ಮಾದರಿಯು) and attach suffixes after Latin words or placeholders with a hyphen (ImageNet-1K-ನಲ್ಲಿ)."
  ],
  "tested": "pipeline"
 }

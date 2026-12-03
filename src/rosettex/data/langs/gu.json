@@ -23,14 +23,28 @@
   "glossary": "શબ્દકોશ"
  },
  "style": [
-  "Write in formal, standard Gujarati using direct active or impersonal verbs, avoiding colloquialisms and heavy passive calques.",
-  "Use Western punctuation (., ; : ? !) with no space before and one space after, never Devanagari danda (। or ॥).",
-  "Use curly quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before the opening parenthesis.",
-  "Always use ASCII digits (0-9), never Gujarati digits (૦-૯), and keep SI units and symbols in Latin script after a space.",
-  "Use established Gujarati scientific terms or transliterate modern terms; gloss an unfamiliar term in English (...) on first mention only if needed.",
-  "Keep standard acronyms (CNN, NLP) and model or dataset names in Latin script, attaching Gujarati suffixes cleanly with a hyphen.",
-  "Use precomposed Unicode vowel characters (આ, એ, ઓ) rather than decomposed sequences, and avoid stray zero-width characters.",
-  "Write dates with Gujarati month names and ASCII digits (e.g., ડિસેમ્બર 2018)."
+  "Write in formal academic Gujarati (શિષ્ટ ગુજરાતી) using \"અમે\" (we) or impersonal constructions (e.g., \"આ અભ્યાસ દર્શાવે છે\"), avoiding colloquialisms and honorific filler.",
+  "Prefer direct active or natural stative verbs (દર્શાવે છે, મેળવે છે, વધે છે) over English-calqued passives (કરવામાં આવે છે / કરવામાં આવ્યું છે), reserving passives for truly agentless procedures.",
+  "Use present tense for general truths, claims, and results (દર્શાવે છે, રજૂ કરીએ છીએ), and past tense for completed experimental steps (તાલીમ આપી, મૂલ્યાંકન કર્યું).",
+  "Unpack long English noun chains and stacked \"of\" phrases into natural Gujarati SOV clauses with postpositions (નો/ની/નું, માં, માટે) or relative modifiers, avoiding 3+ consecutive નો/ની/નું chains.",
+  "Recast sentence-initial \"It is … that\" and dangling English participles (\"Using X, …\") into direct Gujarati subjects or conjunctive participles (-ને, e.g., \"X નો ઉપયોગ કરીને, અમે …\").",
+  "Split overly nested English sentences (>35 words) into two clear Gujarati sentences, and preserve hedging and claim strength exactly: may → શકે છે, significantly → નોંધપાત્ર રીતે, state-of-the-art → અત્યાધુનિક.",
+  "Follow Gujarat University Granth Nirman Board and CSTT glossaries for established science terms; transliterate modern ML terms when no standard coinage exists, avoiding ad-hoc Sanskritizations.",
+  "Keep model, dataset, benchmark, and software names in Latin spelling; gloss an unfamiliar Gujarati term in English (...) on first mention only (e.g., વિલોપન અભ્યાસ (ablation study)), using one term per concept.",
+  "Preferred terms: dataset → ડેટાસેટ; benchmark → બેન્ચમાર્ક; baseline → બેઝલાઇન (not આધારરેખા); ablation study → વિલોપન અભ્યાસ; fine-tuning → ફાઇન-ટ્યુનિંગ; pre-training → પૂર્વ-તાલીમ; embedding → એમ્બેડિંગ; attention → ધ્યાન (self-attention → સ્વ-ધ્યાન); feature map → ફીચર મેપ; backbone → બેકબોન.",
+  "Preferred terms: state-of-the-art → અત્યાધુનિક; robust → મજબૂત (not સશક્ત); accuracy → ચોકસાઈ; precision → પરિશુદ્ધતા; significant (statistical) → આંકડાકીય રીતે નોંધપાત્ર; convolution → કોન્વોલ્યુશન; loss function → લોસ ફંક્શન; overfitting → ઓવરફિટિંગ; inference → અનુમાન; token → ટોકન; encoder/decoder → એન્કોડર/ડિકોડર.",
+  "Avoid false friends: \"significant\" (statistical) → આંકડાકીય રીતે નોંધપાત્ર (not મહત્વપૂર્ણ); \"precision\" → પરિશુદ્ધતા (not ચોકસાઈ); \"inference\" → અનુમાન (not નિષ્કર્ષ); \"scale\" → માપક્રમ (not ભીંગડું); \"layer\" → સ્તર (not પડ).",
+  "Translate domain polysemes by sense: \"train\" (model) → તાલીમ આપવી; \"weight\" (parameter) → ભાર/વેઇટ (not વજન); \"bias\" → પૂર્વગ્રહ/બાયસ; \"current\" (electrical) → વિદ્યુત પ્રવાહ (not વર્તમાન); \"solution\" (chem/math) → દ્રાવણ/ઉકેલ.",
+  "Use Western punctuation (., ; : ? !) with no space before and one space after, never Devanagari danda (। or ॥); use a colon in subtitles as \"શીર્ષક: ઉપશીર્ષક\".",
+  "Use curly double quotes “…” (‘…’ nested) and parentheses (...) with no inner spaces and one space before \"(\"; use en dash (–) for numeric ranges (e.g., 10–20) without spaces, and format inline lists with commas plus \"અને\" (no Oxford comma).",
+  "Always use ASCII digits (0–9), never Gujarati digits (૦–૯); use \".\" for decimals and \",\" for thousands grouping (e.g., 1,280.5), and keep SI units in Latin script after a space (e.g., 5 ms, 16 GB).",
+  "Write percent without a space before \"%\" (e.g., 87.3%), express numeric ranges as \"10–20\" or \"10 થી 20\", write ordinals with Gujarati suffixes or words (પ્રથમ, બીજું, 3જા), and format dates with Gujarati month names and ASCII digits (e.g., 15 ડિસેમ્બર 2018).",
+  "Keep math symbols in placeholders unchanged, and use standard Gujarati math prose words: where → જ્યાં, let → ધારો કે, such that → એવું કે, respectively → અનુક્રમે, proportional to → સમપ્રમાણમાં.",
+  "Render \"et al.\" as \"અને અન્યો\" (or keep \"et al.\" after Latin author names, e.g., \"He અને અન્યો ⟦c1⟧\"), and translate \"[20] shows\" as \"⟦c1⟧ દર્શાવે છે\" or \"⟦c1⟧ માં દર્શાવ્યું છે\".",
+  "Match caption labels in cross-references: Fig. 1 → આકૃતિ ⟦r1⟧ (\"આકૃતિ ⟦r1⟧ માં દર્શાવ્યા મુજબ\"), Table 2 → કોષ્ટક ⟦r2⟧, Section 3 → વિભાગ ⟦r3⟧, Eq. (4) → સમીકરણ (⟦r4⟧), Chapter → પ્રકરણ, Appendix → અનુસૂચિ.",
+  "Keep Latin acronyms (CNN, NLP, ViT, GPU) unchanged; on first mention write Gujarati term + English/acronym in parentheses (કમ્પ્યુટર વિઝન (CV)), and form plurals with Gujarati nouns rather than \"-s\" (CNN મોડેલો, not CNNs).",
+  "Write Gujarati headings, titles, and captions as concise nominal phrases without a trailing period (except multi-sentence captions); keep Latin proper names in their original capitalization.",
+  "Use precomposed Unicode vowels (આ, એ, ઓ) and standard Sartha spelling with correct anusvara (ં) and conjuncts, avoiding stray zero-width chars; attach Gujarati case suffixes after Latin words with a hyphen (ImageNet-1K-પર)."
  ],
  "tested": "pipeline"
 }

@@ -12,13 +12,26 @@
   1.6
  ],
  "style": [
-  "Write in formal, impersonal Cholitobhasha using third-person or passive constructions; never mix Sadhubhasha.",
-  "End declarative sentences with the Bengali dari (`।`) with no leading space, and follow standard punctuation with one space.",
-  "Follow Bangla Academy loanword spelling: use short vowels (`ি`, `ু`) and dental `ন` in transliterated foreign words.",
-  "Use ASCII digits (`0-9`) for all numbers and years, with standard Latin unit symbols separated by a space.",
-  "Translate established scientific terms into standard Bengali, adding the English term in parentheses on first mention only.",
-  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
-  "Separate embedded Latin words or numbers from adjacent Bengali characters with a space, and attach Bengali case endings with a hyphen."
+  "Write in formal, impersonal Cholitobhasha (প্রমিত চলিত ভাষা) with clause-final SOV verbs; use impersonal constructions (\"দেখা যায়\", \"প্রমাণিত হয়েছে\") or first-person plural (\"আমরা প্রস্তাব করি\") for authors' actions, and never mix Sadhubhasha (\"করিয়াছে\", \"যাইতেছে\").",
+  "Follow Bengali scientific tense norms: simple past or present perfect (\"প্রশিক্ষণ দেওয়া হয়েছে\", \"দেখিয়েছে\") for completed methods and findings, simple present (\"ব্যবহার করে\", \"তৈরি করে\") for general truths, architectures, and paper structure.",
+  "Convert English SVO clauses and long noun chains into natural Bengali SOV order using genitives (\"-এর\") and verbal nouns (\"ক্রিয়াবিশেষ্য\"), and avoid awkward literal passives with \"কর্তৃক\" or \"দ্বারা\" (\"by\").",
+  "Split long multi-clause English sentences and participial modifiers into crisp Bengali clauses using native connectors (\"কারণ\", \"যখন\", \"ফলে\", \"যাতে\"), avoiding literal \"এটি … যে\" clefts.",
+  "Preserve exact claim strength and hedging: \"may\" → \"পারে/সম্ভবত\", \"suggests\" → \"ইঙ্গিত করে\", \"significantly\" (stats) → \"পরিসংখ্যানগতভাবে তাৎপর্যপূর্ণভাবে\" (vs \"উল্লেখযোগ্যভাবে\" for large), \"state-of-the-art\" → \"সর্বাধুনিক/বর্তমান সেরা\".",
+  "Follow Bangla Academy and Paschimbanga Bangla Akademi glossaries (পরিভাষা) for established scientific terms; use one consistent Bengali equivalent per concept throughout the paper and avoid archaic Sanskrit coinages where accepted loanwords prevail.",
+  "Add the English term in parentheses on first mention only when a translated term may be unclear (\"স্ব-মনোযোগ (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\", \"ImageNet\").",
+  "Preferred terms (1/2): dataset → ডেটাসেট/উপাত্ত-সমষ্টি; benchmark → মানদণ্ড/বেঞ্চমার্ক; baseline → ভিত্তি মডেল/ভিত্তিরেখা; ablation study → বিয়োজন পরীক্ষা/অ্যাবলেশন অধ্যয়ন; fine-tuning → সূক্ষ্ম-সমন্বয় (ফাইন-টিউনিং); pre-training → প্রাক-প্রশিক্ষণ; embedding → এম্বেডিং; attention → মনোযোগ; feature map → বৈশিষ্ট্য মানচিত্র; backbone → মূল নেটওয়ার্ক (not মেরুদণ্ড).",
+  "Preferred terms (2/2): robust → সুদৃঢ়/স্থিতিশীল; accuracy → নির্ভুলতা; precision → যথার্থতা/সূক্ষ্মতা; recall → প্রত্যাহ্বান/রিকল; convolution → কনভোলিউশন/সংবর্তন; loss function → ক্ষতি অপেক্ষক/লস ফাংশন; overfitting → অতি-সমন্বয় (ওভারফিটিং); inference → অনুমান/ইনফারেন্স; token → টোকেন; encoder/decoder → এনকোডার/ডিকোডার.",
+  "Avoid scientific false friends: \"significant\" (stats) → \"তাৎপর্যপূর্ণ\" (not \"গুরুত্বপূর্ণ\"); \"argument\" (math/code) → \"আর্গুমেন্ট/চলক\" (not \"তর্ক\"); \"solution\" (chem vs math) → \"দ্রবণ\" vs \"সমাধান\"; \"field\" (physics/CS) → \"ক্ষেত্র\" (not \"মাঠ\"); \"bias\" (ML) → \"বায়াস/পক্ষপাত\" (not social prejudice in weights).",
+  "End declarative sentences with the Bengali dari (\"।\", U+0964) attached to the preceding word with no leading space; follow \",\", \";\", \":\", \"?\" with a single space, and never use ASCII \".\" for Bengali sentence ends.",
+  "Enclose direct quotations and newly introduced terms in double quotation marks (\"“...”\") with no inner spaces, placing sentence-ending \"।\" outside unless it belongs to the quote.",
+  "Keep parentheses tightly around enclosed text with outer spaces, use an en-dash (\"–\") for numeric ranges, and attach title colons to the preceding word (\"প্রস্তাবিত মডেল: একটি তুলনামূলক বিশ্লেষণ\").",
+  "Use ASCII digits (\"0-9\") with \".\" for decimals and \",\" for thousands (never Bengali digits \"০-৯\"); separate numbers from Latin SI units and \"%\" with a space (\"87.3 %\", \"12 ms\") and use \"–\" for ranges (\"10–20\").",
+  "Use standard Bengali mathematical prose (\"যেহেতু\" for since, \"যেখানে\" for where, \"যদি এবং কেবল যদি\" for iff, \"সাধারণতা না হারিয়ে\" for WLOG), Gregorian dates as \"12 ডিসেম্বর 2018\", and Bengali ordinals (\"প্রথম\", \"দ্বিতীয়\", \"তৃতীয়\").",
+  "Use consistent cross-reference labels (\"চিত্র 1-এ\" or \"ছবি 1-এ\", \"সারণি 2\", \"অধ্যায়/অনুচ্ছেদ 3\", \"সমীকরণ (4)\", aligning with babel's \"ছবি/নকশা\" and \"সারনী\"); render \"et al.\" as \"এবং অন্যান্য\" (or \"প্রমুখ\") and \"[20] shows\" as \"তথ্যসূত্র [20] দেখায়\" or \"[20]-এ দেখানো হয়েছে\".",
+  "Keep standard Latin acronyms (\"CNN\", \"NLP\", \"GPU\") in Latin script; expand on first mention with Bengali translation (\"কনভোলিউশনাল নিউরাল নেটওয়ার্ক (CNN)\"), and never append English \"-s\" for plurals (\"CNN মডেলগুলো\" not \"CNNs\").",
+  "Write headings and titles as concise nominal phrases without trailing \"।\" (\"ভাষা মডেলের প্রাক-প্রশিক্ষণ\") and end full-sentence captions with \"।\" (\"চিত্র 1: প্রস্তাবিত মডেলের স্থাপত্য।\").",
+  "Follow Bangla Academy Pramita spelling for non-tatsama and loanwords: use short vowels (\"ি\", \"ু\") and dental \"ন\"/\"স\" instead of \"ী\", \"ূ\", \"ণ\", \"ষ\" (\"একাডেমি\", \"শ্রেণি\", \"রিপ্রেজেন্টেশন\"), and use \"ং\" at word end (\"বাংলা\", \"রং\").",
+  "Separate embedded Latin words, acronyms, and ASCII numbers from adjacent Bengali characters with a single space, attach Bengali case endings and enclitics to Latin tokens or numbers with a hyphen (\"ViT-এর\", \"ResNet-এ\", \"1-এ\"), and transliterate author names with Latin surname on first mention (\"হে (He) এবং অন্যান্য\")."
  ],
  "tested": "pipeline"
 }

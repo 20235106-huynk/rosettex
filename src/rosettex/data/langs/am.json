@@ -12,13 +12,30 @@
   1.6
  ],
  "style": [
-  "Use formal academic Amharic register in third-person impersonal or passive constructions (e.g. ያሳያል, ይቀርባል, ተገምግሟል); avoid colloquial contractions.",
-  "Use standard ASCII spaces between words (never the archaic Ethiopic wordspace ፡ U+1361) and avoid spaces before Ethiopic punctuation.",
+  "Use formal academic Amharic register in third-person impersonal or passive constructions (e.g. ያሳያል, ይቀርባል, ተገምግሟል, ይህ ጥናት); avoid colloquial contractions.",
+  "Replace repetitive 'we' (እኛ) with ይህ ጥናት, ይህ ጽሑፍ, or Amharic passive/impersonal verbs (ተገምግሟል, ቀርቧል).",
+  "Use natural Amharic passive stems (ተ- prefix: ተሰልጥኗል, ተለክቷል) without clunky 'by X' calques; use በ… አማካኝነት only when the instrument or agent is essential.",
+  "Use imperfective/present (ያሳያል, ይጠቀማል) for general truths, claims, and figures, and perfective/past (አሳይቷል, ተካሂዷል) for completed experiments and prior work.",
+  "Restructure long English SVO sentences and chained 'of' phrases into head-final Amharic SOV order; avoid more than two stacked የ- genitives and split dense sentences.",
+  "Avoid literal dummy-subject calques for 'It is … that …'; place the infinitive/verbal noun (መቀነስ, ማሻሻል) directly as the subject.",
+  "Preserve exact hedging: render 'may' as ሊ… ይችላል, 'significantly' as በስታቲስቲክስ ጉልህ በሆነ መልኩ (stat.) or በከፍተኛ ሁኔታ (general), and 'suggests' as ይጠቁማል (not ያረጋግጣል).",
+  "Follow standardized Amharic scientific terminology (Academy of Ethiopian Languages / STTTP) when established; keep one consistent Amharic term per concept across the paper.",
+  "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
+  "When a translated or transliterated technical term may be unfamiliar, include the English term in parentheses on first mention, e.g. የትኩረት ዘዴ (attention), then use the Amharic term alone.",
+  "Preferred terms (1/2): dataset → የውሂብ ስብስብ (or ዳታሴት); benchmark → መመዘኛ; baseline → መነሻ ሞዴል; ablation study → የክፍሎች ቅነሳ ጥናት; fine-tuning → ጥልቅ ማስተካከያ; pre-training → ቅድመ-ስልጠና; embedding → ውህድ ውክልና; attention → የትኩረት ዘዴ; feature map → የባህሪ ካርታ; backbone → ዋና መዋቅር.",
+  "Preferred terms (2/2): state-of-the-art → ዘመናዊ ከፍተኛ አፈጻጸም; robust → ጠንካራ; accuracy → ትክክለኛነት; precision → ጥንቃቄያዊ ትክክለኛነት (or ፕሪሲዥን); recall → መልሶ ማግኘት; significant (stat.) → በስታቲስቲክስ ጉልህ; convolution → ኮንቮሉሽን; loss function → የኪሳራ ተግባር; overfitting → ከመጠን ያለፈ መላመድ; inference → ትንበያ; token → ቶከን; encoder/decoder → ኢንኮደር/ዲኮደር.",
+  "Watch false friends: accuracy vs precision (do not render both as plain ትክክለኛነት when contrasted); naive → ቀላል/መሠረታዊ (not የዋህ); trivial → ግልጽ/ቀላል (not ዋጋ ቢስ); argument → መለኪያ/መከራከሪያ (not ጭቅጭቅ).",
+  "Use standard ASCII spaces between words (never archaic Ethiopic wordspace ፡ U+1361) and place no space before Ethiopic punctuation.",
   "Use native Ethiopic punctuation: ። (U+1362) for full stops, ፣ (U+1363) for commas, ፤ (U+1364) for semicolons, and ፦ (U+1366) to introduce lists or explanations.",
-  "Use ASCII question marks (?) and parentheses () or guillemets/quotes (« », “ ”) for inline citations and glosses; omit ። on section headings.",
-  "Use ASCII digits (0-9) rather than Ethiopic numerals (፩-፲) for all measurements, counts, years, and section/figure numbers.",
-  "Keep model, dataset, benchmark, and software names in Latin script, and give established English technical terms in parentheses on first mention when transliterating.",
-  "Use consistent Amharic labels for structural elements (ምስል for Figure, ሰንጠረዥ for Table, ክፍል for Section) followed by ASCII numbers."
+  "Use ASCII question marks (?) and parentheses () with guillemets « » or curly quotes “ ” for quotations and glosses, without extra inner spaces.",
+  "Use ASCII digits (0-9) for all numbers, decimals (0.5), thousands (1,000), and ranges (10–20); never use Ethiopic numerals (፩-፼).",
+  "Keep SI units in ASCII with a space before letter units (10 ms) and none before % (50%); preserve source Gregorian years without converting to the Ethiopian calendar.",
+  "Use consistent Amharic cross-reference labels with ASCII numbers: ምስል 1 (Fig. 1), ሰንጠረዥ 2 (Table 2), ክፍል 3 (Section 3), እኩልታ (4) (Eq. (4)), አባሪ A (Appendix A).",
+  "Render 'Author et al. [20] shows' as Author እና ሌሎች [20] እንደሚያሳዩት (keeping author surnames in Latin script); never leave raw 'et al.'.",
+  "Keep Latin acronyms (CNN, NLP, MLP, GPU) unchanged without plural -s; expand on first mention as የአማርኛ ስም (Full Name, ACRONYM) or የአማርኛ ስም (ACRONYM).",
+  "Write section headings and captions as concise noun phrases without trailing ።, using standard headings (አጭር መግለጫ, መግቢያ, ተዛማጅ ጥናቶች, ዘዴ, ሙከራዎች, ውጤቶች, ውይይት, መደምደሚያ, ማጣቀሻዎች).",
+  "Separate Amharic prepositions and genitive prefixes from following Latin words or ASCII digits with a space (e.g. በ ImageNet ላይ, ለ 100 ዙሮች, ለ CNN).",
+  "Use consistent standard spelling for homophonous Ethiopic characters (ሀ/ሐ/ኀ, ሰ/ሠ, አ/ዐ, ጸ/ፀ) throughout the paper (e.g. always ሥርዓት or ስርዓት)."
  ],
  "tested": "pipeline"
 }

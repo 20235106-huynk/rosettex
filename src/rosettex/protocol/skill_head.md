@@ -19,6 +19,8 @@ Hard rules:
 Flow:
 `rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, or local `.pdf`) → `rosettex prepare <work> --lang <code>` → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.
 
+When the build is done, tell the user: where the PDF is; that <work> keeps the translation (`out/*.txt`, `terms.md`) so they can fix lines and rebuild later; and that they may delete <work> when they no longer need it (move the PDF out first if it is inside <work>). Never delete <work> yourself unless the user asks.
+
 How to run rosettex:
 `rosettex …` (installed on PATH with `uv tool install`; also accept a launcher given by the user). When rosettex MCP tools are connected, call the tool of the same name instead of the shell command.
 Install and setup (reuse what the machine has, install the least):

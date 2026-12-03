@@ -12,13 +12,26 @@
   1.6
  ],
  "style": [
-  "Write in formal, impersonal academic Persian with clause-final verbs and native Persian prepositions.",
-  "Use ZWNJ (`U+200C`)—never a space—for prefixes (`می‌`, `نمی‌`), plural `‌ها`, and suffixes (`‌تر`, `‌ترین`).",
-  "Use Persian punctuation (`،`, `؛`, `؟`) attached to the preceding word, and enclose quotes or new terms in guillemets (`«...»`).",
-  "Use ASCII digits (`0-9`), keep nouns singular after cardinal numbers, and separate numbers from Latin units with a space.",
-  "Translate established scientific terms into standard Persian, adding the English term in parentheses on first mention only.",
-  "Keep model, dataset, and software names in Latin script, and transliterate author names with the Latin surname in parentheses on first mention.",
-  "Separate embedded Latin words or numbers from adjacent Persian letters with a single space."
+  "Write in formal, impersonal academic Persian (نثر علمی رسمی) with clause-final SOV verbs; use impersonal passive (\"نشان داده می‌شود\"، \"آموزش داده شد\") or first-person plural (\"پیشنهاد می‌کنیم\") for authors' contributions, never colloquial forms.",
+  "Follow Persian scientific tense norms: simple past (\"آموزش داده شد\"، \"نشان داد\") for completed experiments and results, present (\"استخراج می‌کند\"، \"دارد\") for general truths, architectures, and paper overview.",
+  "Avoid English syntactic calques: convert long noun chains into natural Persian ezafe (اضافه) or prepositional phrases, avoid overusing \"توسط\" (\"by\") with passives, and replace literal \"می‌باشد\" with concise \"است\".",
+  "Break long nested English sentences and participial clauses into clear Persian clauses using native connectors (\"زیرا\"، \"در حالی که\"، \"به طوری که\") and avoid literal \"این … است که\" clefts.",
+  "Keep hedging and claim strength exact: \"may\" → \"ممکن است\", \"suggests\" → \"نشان می‌دهد/حاکی از آن است\", \"significantly\" (stats) → \"به‌طور معنادار\" (vs \"به‌طور چشمگیر\" for large), \"state-of-the-art\" → \"پیشروترین/بهترین عملکرد کنونی\".",
+  "Follow Academy of Persian Language and Literature (فرهنگستان) approved terms where widely adopted in CS/science; use one consistent Persian equivalent per concept across the entire paper.",
+  "Translate established scientific terms into Persian and put the English term in parentheses on first mention only (\"خودتوجهی (Self-Attention)\"); keep model, dataset, benchmark, and software names in Latin script (\"ResNet\"، \"ImageNet\").",
+  "Preferred terms (1/2): dataset → مجموعه‌داده; benchmark → معیار ارزیابی/بنچمارک; baseline → مدل پایه/خط مبنا; ablation study → مطالعهٔ حذف/آزمایش جداسازی; fine-tuning → تنظیم دقیق; pre-training → پیش‌آموزش; embedding → تعبیه/نگاشت برداری; attention → توجه; feature map → نقشهٔ ویژگی; backbone → شبکهٔ پایه (not ستون فقرات).",
+  "Preferred terms (2/2): robust → مقاوم/استوار (not قوی); accuracy → دقت; precision → صحت/دقت مثبت; recall → بازخوانی; convolution → پیچش/کانولوشن; loss function → تابع زیان; overfitting → بیش‌برازش; inference → استنتاج; token → توکن/نشانه; encoder/decoder → رمزگذار/رمزگشا.",
+  "Avoid scientific false friends: \"significant\" (stats) → \"معنادار\" (not \"مهم\"); \"argument\" (math/code) → \"آرگومان/شناسه\" (not \"استدلال\"); \"bias\" (ML) → \"بایاس/سوگیری\"; \"sample\" → \"نمونه\" (not \"مدل\"); \"regularization\" → \"منظم‌سازی\" (not \"قانونمندسازی\").",
+  "Use Persian comma (\"،\"), semicolon (\"؛\"), and question mark (\"؟\") attached directly to the preceding word with one following space; never use ASCII \",\", \";\", \"?\" in Persian prose.",
+  "Enclose quotations and newly introduced terms in guillemets (\"«...»\") with no inner spaces, placing sentence-ending punctuation outside (\"آن را «پنجرهٔ جابه‌جاشده» می‌نامیم.\").",
+  "Attach parentheses tightly to enclosed text with outer spaces, use an en-dash (\"–\") for numeric ranges, and attach title colons to the preceding word (\"معماری پیشنهادی: تحلیل کارایی\").",
+  "Use ASCII digits (\"0-9\") with \".\" for decimals and \",\" for thousands (never Persian digits \"۰-۹\"); keep nouns singular after cardinal numbers (\"4 مرحله\" not \"4 مراحل\"), separate Latin SI units and \"%\" with a space (\"87.3 %\"، \"12 ms\").",
+  "Use standard Persian mathematical prose (\"زیرا\" for since, \"که در آن\" for where, \"اگر و تنها اگر\" for iff, \"بدون کاستن از کلیت\" for WLOG), Gregorian dates as \"12 دسامبر 2018\", and ordinals with \"-ام\" or \"-م\" (\"مرحلهٔ سوم\"، \"لایهٔ 3-ام\").",
+  "Match babel captions (\"شکل\"، \"جدول\"، \"بخش\") in cross-references: \"در شکل 1\"، \"جدول 2\"، \"بخش 3\"، \"معادلهٔ (4)\"؛ render \"et al.\" as \"و همکاران\" and \"[20] shows\" as \"مرجع [20] نشان می‌دهد\" or \"در [20] نشان داده شده است\".",
+  "Keep standard Latin acronyms (\"CNN\"، \"NLP\"، \"GPU\") in Latin script; expand on first mention with Persian translation (\"شبکه‌های عصبی پیچشی (CNN)\"), and form plurals with Persian head nouns or ZWNJ+ها (\"شبکه‌های CNN\" or \"GPU‌ها\", never \"CNNs\").",
+  "Write headings and titles as concise nominal phrases without trailing periods (\"پیش‌آموزش مدل‌های زبانی\") and end full-sentence captions with a period (\"شکل 1: معماری مدل پیشنهادی.\").",
+  "Use ZWNJ (\"U+200C\", نیم‌فاصله)—never a full space or direct join—for verbal prefixes (\"می‌شود\"، \"نمی‌کند\"), plural suffix (\"لایه‌ها\"), comparatives (\"بهتر\"، \"سریع‌تر\"، \"بالاترین\"), and compound words (\"چندمقیاسی\"، \"بیش‌برازش\").",
+  "Use Persian \"ی\" (\"U+06CC\") and \"ک\" (\"U+06A9\")—never Arabic \"ي\"/\"ك\"—mark ezafe on silent-he words with \"هٔ\" (\"مجموعهٔ داده‌ها\"، \"شبکهٔ عصبی\"), separate Latin tokens from Persian letters with a space, and transliterate author names with Latin surname on first mention (\"هه (He) و همکاران\")."
  ],
  "tested": "pipeline"
 }

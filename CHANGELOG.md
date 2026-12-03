@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 — 2026-12-03
+- Rewrite the per-language style rules for all 19 languages (18–24 rules each, from national terminology bodies, language academies and journal style guides): register and tense, avoiding English calques, terminology policy with preferred terms, false friends, punctuation, numbers and units, cross-references and citations, acronyms, headings, and script-specific issues.
+- The skill now tells the agent to report, after a successful build, where the PDF is and that the work folder keeps the translation for later fixes and can be deleted when no longer needed.
+
 ## 1.0.6 — 2026-12-03
 - Disable hyphenation on the embedded `english` babel locale (`hyphenrules=nohyphenation`) for LuaLaTeX RTL targets so Latin words inside Arabic-script paragraphs never break across lines with a hyphen.
 - Append per-language academic style rules from optional `style` entries in `data/langs/*.json` (19 languages populated) to `prepare` instructions, and make the generic Numbers/dates prompt bullet language-neutral.

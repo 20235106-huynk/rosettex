@@ -12,13 +12,30 @@
   1.5
  ],
  "style": [
-  "Use plain academic register (である/だ form, e.g. 提案する, 示す); avoid polite です/ます forms.",
-  "Use full-width Japanese punctuation (、 。 「」 （）) consistently, not half-width ASCII commas or periods.",
-  "Write ASCII letters and digits in half-width without extra spaces around Latin words or numbers inside Japanese text.",
-  "Transliterate established loanwords in katakana with ー for long vowels (e.g. パラメータ, アルゴリズム), and give the English term in （） on first mention if needed.",
-  "Keep proper names of models, datasets, benchmarks, and software in their original Latin spelling (e.g. Swin Transformer, ImageNet).",
-  "Keep SI units and symbols in half-width ASCII without spaces before % or ° (e.g. 50%, 10 ms) and use Japanese date/counter suffixes (年, 月, 日, 章, 図, 表).",
-  "Use 「…」 for inline quotations or specialized terms and 『…』 for book, journal, or paper titles."
+  "Use plain academic register (である/だ form, e.g. 提案する, 示す, である); never use polite です/ます forms.",
+  "Replace repetitive 'we' with 本研究では, 本論文では, or subject omission instead of repeating 我々は.",
+  "Prefer natural active or intransitive Japanese predicates over inanimate-subject passive calques (e.g. XによりYが得られる, not YはXによって達成される).",
+  "Use non-past tense (-する/-である) for general truths, claims, and figures, and past tense (-した) for completed experiments and prior work.",
+  "Break up long English 'of' chains and stacked relative clauses by reordering or splitting sentences; avoid more than two consecutive の.",
+  "Avoid literal dummy-subject calques for 'It is … that …' (never それは…である); state the topic directly with は or が.",
+  "Preserve exact claim strength: render 'may' as ～可能性がある/～し得る, 'significantly' as 統計的に有意に (stat.) or 大幅に (general), and 'suggests' as 示唆する (not 証明する).",
+  "Follow MEXT Academic Terminology (学術用語集) and JSAI/IPSJ conventions; keep one consistent Japanese term per concept across the paper.",
+  "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
+  "Transliterate established loanwords in katakana with ー per Bunkacho/IT conventions (e.g. パラメータ, アーキテクチャ, アルゴリズム); gloss unfamiliar translated terms in （） on first mention.",
+  "Preferred terms (1/2): dataset → データセット; benchmark → ベンチマーク; baseline → ベースライン; ablation study → アブレーション実験; fine-tuning → ファインチューニング; pre-training → 事前学習; embedding → 埋め込み; attention → 注意機構; feature map → 特徴マップ; backbone → バックボーン.",
+  "Preferred terms (2/2): state-of-the-art → 最先端 (not 芸術の状態); robust → 頑健; accuracy → 正解率; precision → 適合率; recall → 再現率; significant (stat.) → 有意; convolution → 畳み込み; loss function → 損失関数; overfitting → 過学習; inference → 推論; token → トークン; encoder/decoder → エンコーダ/デコーダ.",
+  "Watch false friends: accuracy vs precision (正解率 vs 適合率, do not conflate both as 精度 when contrasted); naive → 単純な (not ナイーブな); trivial → 自明な (not つまらない); argument → 引数/議論 (not 口論).",
+  "Avoid calques like パフォーマンス for 性能, 仕事 for 研究/手法, or 一般化する when 汎化する is the ML term.",
+  "Use full-width Japanese punctuation (、 。 「」 『』 （） ：) consistently; never use half-width ASCII commas or periods in Japanese prose.",
+  "Write ASCII letters and digits in half-width without inserting spaces between Japanese characters and adjacent Latin words or numbers.",
+  "Use 「…」 for inline quotations or specialized terms, 『…』 for book, journal, or paper titles, and ・ for coordinate lists or foreign name parts.",
+  "Render English title colons with full-width ： (e.g. Swin Transformer：階層型Vision Transformer) and use – or ～ consistently for ranges.",
+  "Use half-width ASCII digits (0-9) for all numbers, decimals (0.5), thousands (1,000), and ranges (10–20); never use full-width digits (０-９) or kanji numerals for measurements.",
+  "Keep SI units in half-width ASCII with a space before letter units (10 ms) and no space before % or ° (50%, 90°); write dates as YYYY年M月D日.",
+  "Use standard Japanese cross-reference labels with ASCII numbers: 図1 (Fig. 1), 表2 (Table 2), 第3節 (Section 3), 式(4) (Eq. (4)), 付録A (Appendix A).",
+  "Render 'Author et al. [20] shows' as Authorら[20]は…を示している (keeping author surnames in Latin script); never leave raw 'et al.'.",
+  "Keep Latin acronyms (CNN, NLP, MLP, GPU) unchanged without plural -s; expand on first mention as 日本語訳（Full Name, ACRONYM） or 日本語訳（ACRONYM）.",
+  "Write section headings and captions as concise nominal phrases (体言止め) without trailing 。, using standard titles (要旨, はじめに, 関連研究, 提案手法, 実験, 考察, 結論, 参考文献)."
  ],
  "tested": "pipeline"
 }

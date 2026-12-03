@@ -13,13 +13,24 @@
  ],
  "sample": "圖 表 參考文獻 摘要 關鍵詞 附錄 致謝 引言 相關工作 方法 實驗 結果 討論 結論 資料集 數據集 模型 參數 訓練 測試 效能 性能 準確率 評估 提出 本文 系統 架構 最佳化 優化 演算法 算法 特徵 學習 分析 比較 研究",
  "style": [
-  "Use formal academic Traditional Chinese (書面語); avoid colloquialisms and Mainland China-specific terms (\"算法\", \"數據集\", \"優化\").",
-  "Use Traditional Chinese corner brackets (「...」) for outer quotes and double corner brackets (『...』) for nested quotes, plus \"《》\" for book/journal titles.",
-  "Use full-width punctuation (，。、；：？！（）) in Chinese sentences, with \"、\" for parallel items and the middle dot (\"·\", U+00B7) between translated foreign given and family names.",
-  "Insert a half-width space between Chinese characters and Latin words (e.g. \"基於 Transformer 模型\"), but no space before Chinese punctuation.",
-  "Use Arabic digits (0-9) for measurements and counts, with a half-width space before English units (\"5 kg\") and no space before Chinese counters (\"5個\") or \"%\".",
-  "Use standard Taiwan/NAER academic terminology (e.g. \"演算法\", \"資料集\", \"類神經網路\", \"最佳化\", \"準確率\") consistently.",
-  "Keep model, dataset, and author names in English (e.g. Transformer, ImageNet, Vaswani et al.); optionally add the English term in parentheses on first mention."
+  "Use formal, concise academic Traditional Chinese (書面語) with impersonal or modest authorial framing (\"本文提出\", \"實驗結果顯示\", \"我們設計了\"); avoid colloquialisms, filler particles (\"的話\", \"呢\"), and Mainland China-specific wording.",
+  "Avoid English-style passive chains (\"被……\"); prefer Chinese topic–comment, unmarked passive, or active constructions (\"樣本加熱至 80 °C\", \"於局部視窗內計算自注意力\"), using \"被\" only when highlighting the agent or an adverse effect.",
+  "Unpack long English noun chains and nested relative clauses into concise, sequential Chinese clauses rather than stacking \"的\" (\"由……提出的基於……的用於……的模型\" → split into two clauses).",
+  "Omit dummy English subjects (\"It is shown that...\" → \"結果顯示……\") and verbose calques (\"當……的時候\" → \"……時\"); keep hedging and claim strength exact (\"may\" → \"可能\", statistical \"significant\" → \"具統計顯著性\", \"state-of-the-art\" → \"最先進（SOTA）\").",
+  "Follow Taiwan NAER (樂詞網) academic terminology (\"演算法\", \"資料集\", \"類神經網路\", \"最佳化\", \"電腦視覺\") consistently; never mix in Mainland China terms (\"算法\", \"數據集\", \"神經網絡\", \"優化\", \"計算機視覺\").",
+  "Keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, Vaswani et al.); add English in parentheses on first mention of an unfamiliar translated term and stay consistent.",
+  "Preferred terms: dataset → 資料集 (not \"數據集\"); benchmark → 基準測試; baseline → 基準模型/方法; ablation study → 消融實驗 (or \"消融研究\"); fine-tuning → 微調; pre-training → 預訓練; embedding → 嵌入 (or \"詞嵌入\"); attention → 注意力機制; feature map → 特徵圖; backbone → 主幹網路 (or \"骨幹網路\").",
+  "Preferred terms (cont.): state-of-the-art → 最先進 (SOTA); robust → 強健/穩健 (not \"魯棒\"); accuracy → 準確率; precision → 精確率 (vs 召回率); convolution → 捲積; loss function → 損失函數; overfitting → 過度擬合; inference → 推論 (not \"推理\"); token → 詞元; encoder/decoder → 編碼器/解碼器.",
+  "Avoid English→Chinese traps and Mainland variants: \"regularization\" → \"正規化/正則化\", \"ground truth\" → \"真實標註/真值\", \"memory\" → \"記憶體\" (not \"內存\"), \"network\" → \"網路\" (not \"網絡\"), \"information\" → \"資訊\", \"video\" → \"視訊/影片\".",
+  "Use Traditional Chinese corner brackets (「...」) for outer quotes, double corner brackets (『...』) for nested quotes, \"《》\" for books/journals, and \"〈〉\" for articles; never use Mainland curly quotes (“...”).",
+  "Use full-width punctuation (，。、；：？！（）) in Chinese sentences, \"、\" for parallel items, \"——\" for parenthetical breaks, and \"~\" or \"–\" for ranges (\"5–10\"); place periods outside closing quotes for partial quotes.",
+  "Use ASCII digits (0–9) with decimal point (\"87.3\") for measurements, statistics, counts, and Western dates (\"2018 年 12 月\"); put a half-width space before English/SI units (\"5 kg\", \"250 W\") and no space before \"%\" (\"87.3%\").",
+  "Use Chinese numerals only in fixed expressions, idioms, and approximate adjacent numbers without \"、\" (\"三四個階段\"); write ordinals as \"第 1\" / \"第 2\" (or \"第一/第二\" in prose).",
+  "Match babel-chinese-traditional captions in running text: use \"圖 1\", \"表 2\", \"第 3 節\", \"式 (4)\" (or \"方程式 (4)\"), and \"附錄 A\"; write \"如圖 1 所示\" and \"文獻 [20] 指出……\" or \"Vaswani et al. [64] 提出……\" (avoid bare \"[20] 指出\").",
+  "Expand unfamiliar acronyms on first mention as \"中文全稱（英文縮寫）\" (e.g. \"捲積神經網路（CNN）\"), keep established international acronyms (CNN, NLP, GPU, mIoU), and never add English plural \"-s\" (\"多個 CNN\", not \"CNNs\").",
+  "Keep paper titles and section headings concise and nominal without trailing periods; use a full-width colon (\"：\") in subtitles (\"Swin Transformer：使用移位視窗的階層式視覺 Transformer\").",
+  "Always insert a half-width space between Han characters and Latin words or ASCII numbers (\"基於 Transformer 模型\", \"共 5 個階段\", \"87.3% 的準確率\"), but never add spaces before or after full-width Chinese punctuation.",
+  "Use strictly Traditional Chinese (Taiwan standard glyphs, e.g. \"著\", \"裡\", \"為\") without mixing Simplified characters, and use the middle dot (\"·\", U+00B7) between transliterated foreign given and family names when transliteration is required."
  ],
  "tested": "pipeline"
 }

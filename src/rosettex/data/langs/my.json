@@ -24,13 +24,29 @@
   "page": "စာမျက်နှာ"
  },
  "style": [
-  "Use formal written academic Burmese register (e.g. ဖြစ်သည်, ပြသထားသည်, ဖော်ပြသည်) rather than spoken colloquial endings (တယ်, မယ်, ပါ).",
+  "Use formal written literary Burmese register (စာသုံး: သည်, ၏, ၌, တွင်, ဖြစ်သည်, ပြသထားသည်, ဖော်ပြသည်); never use spoken colloquial endings (တယ်, မယ်, ဘူး, ပါ).",
+  "Use impersonal subjects (ဤသုတေသနတွင်, ဤစာတမ်း၌) rather than repeating ကျွန်ုပ်တို့ (we) in every sentence.",
+  "Prefer natural Burmese SOV active or stative predicates (…ထားသည်, …ပြုလုပ်သည်) over adversative passive calques (avoid ခံရသည် for neutral scientific processes).",
+  "Use non-past သည် for general truths, claims, and figures, and past ခဲ့သည် for completed experiments and prior work.",
+  "Restructure English SVO sentences and chained 'of' phrases into clean Burmese SOV clauses; avoid more than two consecutive ၏ and split dense sentences.",
+  "Avoid literal dummy-subject calques for 'It is … that …'; place the nominalized clause (…ခြင်းသည်) directly as the topic.",
+  "Preserve exact hedging: render 'may' as …နိုင်သည်, 'significantly' as စာရင်းအင်းအရ သိသာစွာ (stat.) or သိသာစွာ (general), and 'suggests' as ညွှန်ပြသည် (not သက်သေပြသည်).",
+  "Follow Myanmar Language Commission (MLC) spelling and established academic/IT terminology; keep one consistent Burmese term per concept across the paper.",
+  "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
+  "When a Burmese technical term or transliteration may be unfamiliar, place the English term in parentheses on first mention, e.g. အာရုံစိုက်မှု (attention), then use the Burmese term alone.",
+  "Preferred terms (1/2): dataset → ဒေတာအစု; benchmark → စံညွှန်း; baseline → အခြေခံမော်ဒယ်; ablation study → အစိတ်အပိုင်းဖယ်ရှားစမ်းသပ်မှု; fine-tuning → အနုစိတ်ချိန်ညှိခြင်း; pre-training → ကြိုတင်လေ့ကျင့်ခြင်း; embedding → မြှုပ်သွင်းကိုယ်စားပြုမှု; attention → အာရုံစိုက်မှုယန္တရား; feature map → လက္ခဏာမြေပုံ; backbone → ကျောရိုးကွန်ရက်.",
+  "Preferred terms (2/2): state-of-the-art → ခေတ်မီအဆင့်အမြင့်ဆုံး; robust → ကြံ့ခိုင်သော; accuracy → မှန်ကန်မှုနှုန်း; precision → တိကျမှုနှုန်း; recall → ပြန်လည်ဖော်ထုတ်နိုင်မှုနှုန်း; significant (stat.) → စာရင်းအင်းအရသိသာသော; convolution → ကွန်ဗိုလူးရှင်း; loss function → ဆုံးရှုံးမှုဖန်ရှင်; overfitting → အလွန်အကျွံကိုက်ညီခြင်း; inference → ကောက်ချက်ချတွက်ချက်မှု; token → တိုကင်; encoder/decoder → ကုဒ်သွင်းစက်/ကုဒ်ဖော်စက်.",
+  "Watch false friends: accuracy vs precision (မှန်ကန်မှုနှုန်း vs တိကျမှုနှုန်း, do not conflate both as တိကျမှု); naive → ရိုးရှင်းသော (not ရိုးအသော); trivial → သိသာလွယ်ကူသော (not အရေးမကြီးသော); argument → ကိန်းရှင်တန်ဖိုး/အကြောင်းပြချက် (not ငြင်းခုံမှု).",
+  "Use native Myanmar punctuation ၊ (U+104A) for commas/pauses and ။ (U+104B) for sentence stops; never substitute ASCII |, ||, or . for Burmese sentence stops.",
+  "Use ASCII parentheses () and curly quotes “ ” without extra inner spaces, and place a visible space before/after Latin words or numbers.",
+  "Use ASCII digits (0-9) for all numbers, decimals (0.5), thousands (1,000), and ranges (10–20); never use Myanmar digits (၀-၉).",
+  "Write SI units in ASCII with a space before letter units (10 ms) and none before % (50%); write dates with ASCII digits (e.g. 2021 ခုနှစ် မတ်လ 25 ရက်).",
+  "Use built-in Burmese caption labels with ASCII numbers: ပုံ 1 (Fig. 1), ဇယား 2 (Table 2), အခန်း 3 or အပိုင်း 3 (Section 3), ညီမျှခြင်း (4) (Eq. (4)), နောက်ဆက်တွဲ A (Appendix A).",
+  "Render 'Author et al. [20] shows' as Author နှင့်အဖွဲ့ [20] သည် …ကို ပြသထားသည် (keeping author surnames in Latin script); never leave raw 'et al.'.",
+  "Keep Latin acronyms (CNN, NLP, MLP, GPU) unchanged without plural -s; expand on first mention as မြန်မာဝေါဟာရ (Full Name, ACRONYM) or မြန်မာဝေါဟာရ (ACRONYM).",
+  "Write section headings and captions as concise nominal phrases without trailing ။, using standard labels (အကျဉ်းချုပ်, နိဒါန်း, ဆက်စပ်သုတေသနများ, အဆိုပြုနည်းလမ်း, စမ်းသပ်မှုများ, ရလဒ်များ, ဆွေးနွေးချက်, နိဂုံး, အကိုးအကား).",
   "Insert zero-width spaces (U+200B) at word or syllable-group boundaries so no space-free Myanmar run exceeds 20 characters, and use visible spaces only between phrases or clauses.",
-  "Use native Myanmar punctuation ၊ (U+104A) for commas/pauses and ။ (U+104B) for sentence-ending periods; never substitute ASCII | or ||.",
-  "Use ASCII digits (0-9) rather than Myanmar digits (၀-၉) and write units in ASCII (e.g. 10 ms, 50%) with a space before the unit.",
-  "Keep model, dataset, benchmark, and software names in Latin script (e.g. Swin Transformer, ResNet), and place English technical terms in parentheses on first mention if transliterated.",
-  "Use the built-in Burmese caption labels (ပုံ, ဇယား, အခန်း, အကျဉ်းချုပ်) with ASCII numbers and no trailing ။ on section headings.",
-  "Use Unicode NFC encoding (never Zawgyi) and place standard ASCII parentheses () or quotation marks “ ” cleanly around enclosed text without extra inner spaces."
+  "Always encode Myanmar text in standard Unicode NFC logical order (per UTN #11); never use legacy Zawgyi encoding."
  ],
  "tested": "pipeline"
 }

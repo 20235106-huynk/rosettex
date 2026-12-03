@@ -13,12 +13,25 @@
   1.6
  ],
  "style": [
-  "Use formal Russian scientific style (научный стиль речи) with impersonal or passive constructions (\"показано\", \"используется\") or authorial \"мы\".",
-  "Use French guillemets («...») for outer quotes and German quotes („...“) for nested quotes, placing sentence-final periods outside closing quotes.",
-  "Use em-dash (\"—\") with spaces on both sides for clause/predicate breaks, en-dash (\"–\") without spaces for numeric ranges (\"5–10\"), and hyphen (\"-\") without spaces in compounds.",
-  "Use an ordinary ASCII space before \"%\" and SI units and for thousands grouping in numbers; put dots after truncated abbreviations (\"др.\", \"рис.\") but not contracted ones (\"млн\", \"млрд\").",
-  "Capitalize only the first word and proper nouns in section headings; write unit names in lowercase (\"ватт\") and acronyms without periods (\"МГУ\").",
-  "Translate technical terms into established Russian equivalents (\"нейронная сеть\", \"набор данных\"); keep model, dataset, and author names in Latin script."
+  "Use formal Russian scientific style (научный стиль речи) with impersonal or passive constructions (\"показано, что...\", \"используется\", \"предложен метод\") or authorial \"мы\"; avoid conversational phrasing and first-person singular \"я\".",
+  "Use imperfective present for general truths, definitions, and paper overview (\"метод обеспечивает...\"), and perfective past or short passive participles (\"обучена\", \"получены\") for completed experiments and results.",
+  "Break up English noun chains into genitive/prepositional phrases (\"shifted window attention\" → \"внимание со сдвинутыми окнами\"); avoid stacking three or more genitives (\"оценка точности метода классификации\").",
+  "Avoid literal English calques: replace \"It is worth noting that...\" with \"Отметим, что...\", \"With X serving as Y\" with \"Поскольку X выступает в роли Y\", and overuse of \"является\" with an em-dash or active verb where natural.",
+  "Preserve hedging and claim strength: \"may\" → \"может\", \"suggests\" → \"свидетельствует о\", statistical \"significant\" → \"статистически значимый\" (use \"существенный\" otherwise), \"state-of-the-art\" → \"передовой (SOTA)\".",
+  "Translate technical terms into established Russian equivalents (\"нейронная сеть\", \"набор данных\"); keep model, dataset, benchmark, software, and author names in Latin script (Swin Transformer, ImageNet-1K, PyTorch, Vaswani et al.).",
+  "On first mention of a translated term that may be ambiguous, give the English term in parentheses once (e.g. \"абляционное исследование (ablation study)\"), then use one consistent Russian term throughout the paper.",
+  "Preferred terms: dataset → набор данных (not \"датасет\"); benchmark → эталонный тест; baseline → базовый метод; ablation study → абляционное исследование; fine-tuning → дообучение; pre-training → предобучение; embedding → векторное представление; attention → механизм внимания; feature map → карта признаков; backbone → базовая сеть.",
+  "Preferred terms (cont.): state-of-the-art → передовой (SOTA); robust → устойчивый; accuracy → общая точность; precision → точность (vs \"полнота\"); convolution → свёртка; loss function → функция потерь; overfitting → переобучение; inference → инференс/вывод; token → токен; encoder/decoder → кодировщик/декодировщик.",
+  "Avoid Russian false friends: \"actual\" → \"фактический\" (not \"актуальный\"), \"accurate\" → \"точный\" (not \"аккуратный\"), \"data\" → \"данные\" (not \"дата\"), \"evidence\" → \"доказательства\" (not \"очевидность\"), \"consistent\" → \"согласованный\", \"decade\" → \"десятилетие\".",
+  "Use French guillemets («...») for outer quotes and German quotes („...“) for nested quotes, placing sentence-final periods outside closing quotes; never use straight ASCII quotes (\"...\") in Russian prose.",
+  "Use em-dash (\"—\") with spaces on both sides for clause/predicate breaks, en-dash (\"–\") without spaces for numeric ranges (\"5–10\"), and hyphen (\"-\") without spaces in compounds; place commas before \"что\", \"который\", \"где\", \"так как\", and \"однако\".",
+  "Use ASCII digits 0–9 with decimal comma (\"87,3\") and ASCII space (not NBSP) for thousands grouping (\"1 280 000\") and before \"%\" and SI units (\"84,5 %\", \"10–20 с\"); write unit symbols without periods (\"с\", \"кг\", not \"сек.\").",
+  "Write unit names lowercase (\"ватт\"), dates as \"12 декабря 2018 г.\", and ordinals with case endings (\"в 1-м слое\", \"2-й этап\"); put dots after truncated abbreviations (\"др.\", \"рис.\") but not contracted ones (\"млн\", \"млрд\").",
+  "Match babel captions in running text: \"рис. 1\" (\"на рис. 1\"), \"табл. 2\" (\"в табл. 2\"), \"раздел 3\", \"уравнение (4)\", \"приложение A\"; write \"как показано на рис. 1\" and \"в работе [20] показано...\" (never bare \"[20] показывает\").",
+  "Render \"Author et al.\" as \"Author et al.\" (with Latin surnames) or \"Author и др.\" consistently throughout the paper (prefer \"Author et al.\" in CS/STEM papers when author names stay in Latin script).",
+  "Expand unfamiliar acronyms on first mention as \"Russian full form (acronym)\" (e.g. \"свёрточная нейронная сеть (CNN)\"), write Russian acronyms without periods (\"МГУ\", \"РАН\"), and never add English plural \"-s\" to acronyms (\"модели CNN\", not \"CNNs\").",
+  "Capitalize only the first word and proper nouns in titles, section headings, and captions (never English Title Case), omit trailing periods on section headings, and keep lowercase after a colon in titles unless a proper noun follows.",
+  "Keep Latin model/dataset names indeclinable using a Russian head noun (\"на наборе данных ImageNet\", not \"на ImageNet'е\"); use \"ё\" consistently where it disambiguates meaning (\"свёртка\", \"всё\")."
  ],
  "tested": "pipeline",
  "function_words": [

@@ -12,13 +12,29 @@
   1.6
  ],
  "style": [
-  "Use formal academic Thai register (e.g. การศึกษาครั้งนี้, แสดงให้เห็นว่า, ดังนี้); avoid colloquial particles (ครับ, ค่ะ, นะ) and casual contractions.",
-  "Do not put spaces between words; use a single space only between clauses, sentences, list items, and before/after parentheses, numbers, or Latin words.",
-  "Place a space before and after ๆ (mai yamok), ฯลฯ, and =, and never place a space before a comma or closing parenthesis.",
-  "Use Royal Society (ORST) coined Thai terms when established (e.g. ขั้นตอนวิธี, ชุดข้อมูล); otherwise transliterate without tone marks unless needed to avoid ambiguity.",
-  "Keep model, dataset, benchmark, and software names in Latin script (e.g. Swin Transformer, ImageNet), with a brief Thai gloss on first mention if helpful.",
-  "Use ASCII digits (0-9) and Western punctuation (., (), “ ”) rather than Thai digits (๐-๙) or traditional Thai sentence marks.",
-  "Use standard academic Thai labels with ASCII numbers and no period after headings (e.g. ภาพที่ 1, ตารางที่ 2, บทที่ 3)."
+  "Use formal academic Thai register (e.g. การศึกษาครั้งนี้, แสดงให้เห็นว่า, ดังนี้); never use colloquial particles (ครับ, ค่ะ, นะ) or casual contractions.",
+  "Use impersonal subjects (งานวิจัยนี้, บทความนี้, ผู้วิจัย) rather than repeating เรา (we) in every sentence.",
+  "Avoid overusing adversative ถูก for neutral English passives; use ได้รับการ… or impersonal constructions (e.g. แบบจำลองได้รับการฝึก, not แบบจำลองถูกฝึก).",
+  "Express aspect via natural Thai markers (ได้…แล้ว, พบว่า, ในการทดลอง) rather than forcing English tenses; use unmarked forms for general truths and figures.",
+  "Avoid stacking ของ chains and literal relative clauses (ซึ่ง…ที่…); split dense English sentences into clear Thai clauses separated by a single space.",
+  "Avoid literal dummy-subject calques for 'It is … that …' (never มันเป็นสิ่งสำคัญที่…); state the predicate directly (สิ่งสำคัญคือ…).",
+  "Preserve exact hedging: render 'may' as อาจ, 'significantly' as อย่างมีนัยสำคัญทางสถิติ (stat.) or อย่างมาก (general), and 'suggests' as บ่งชี้ว่า (not พิสูจน์ว่า).",
+  "Follow Royal Society (ORST) coined terms (ศัพท์บัญญัติ) when established (e.g. ขั้นตอนวิธี, ชุดข้อมูล); keep one consistent Thai term per concept across the paper.",
+  "Keep proper names of models, datasets, benchmarks, and software in original Latin spelling (e.g. Swin Transformer, ImageNet, PyTorch).",
+  "When no coined Thai term exists, transliterate per ORST rules without tone marks unless needed to avoid ambiguity, and give the English term in parentheses on first mention.",
+  "Preferred terms (1/2): dataset → ชุดข้อมูล; benchmark → เกณฑ์มาตรฐาน; baseline → แบบจำลองพื้นฐาน; ablation study → การศึกษาการตัดองค์ประกอบ; fine-tuning → การปรับละเอียด; pre-training → การฝึกล่วงหน้า; embedding → การฝังตัว; attention → กลไกความสนใจ; feature map → แผนที่คุณลักษณะ; backbone → โครงข่ายหลัก.",
+  "Preferred terms (2/2): state-of-the-art → ล้ำสมัยที่สุด (not ศิลปะแห่งยุค); robust → ทนทาน; accuracy → ความถูกต้อง; precision → ความเที่ยง; recall → ความระลึก; significant (stat.) → มีนัยสำคัญทางสถิติ; convolution → คอนโวลูชัน; loss function → ฟังก์ชันสูญเสีย; overfitting → การเรียนรู้เกินพอดี; inference → การอนุมาน; token → โทเค็น; encoder/decoder → ตัวเข้ารหัส/ตัวถอดรหัส.",
+  "Watch false friends: accuracy vs precision (ความถูกต้อง vs ความเที่ยง, do not translate both as ความแม่นยำ when contrasted); naive → แบบเรียบง่าย (not ไร้เดียงสา); trivial → ชัดแจ้ง (not ไร้สาระ); argument → อาร์กิวเมนต์/ข้อโต้แย้ง (not การทะเลาะ).",
+  "Avoid translating 'work' as งานทั่วไป when งานวิจัย/การศึกษา is meant, or 'evaluate' as ตีราคา when ประเมินผล is the scientific term.",
+  "Do not put spaces between Thai words; use a single space only between clauses, sentences, list items, and before/after parentheses, numbers, or Latin words.",
+  "Place one space before and after ๆ (mai yamok), ฯลฯ, and =; place a space after commas (,) and semicolons (;) but never before a comma or closing parenthesis.",
+  "Use Western punctuation ((), “ ”, :, -) rather than archaic Thai marks; omit full stops (.) at the end of Thai sentences, separating sentences with a space.",
+  "Use ASCII digits (0-9) for all numbers, decimals (0.5), thousands (1,000), and ranges (10–20); never use Thai digits (๐-๙).",
+  "Put a space before letter SI units (10 ms) and none before % (50%); write dates as D เดือน YYYY (e.g. 25 มีนาคม 2021) preserving the source year without converting CE to BE.",
+  "Use standard academic Thai cross-reference labels with ASCII numbers: ภาพที่ 1 (Fig. 1), ตารางที่ 2 (Table 2), ส่วนที่ 3 (Section 3), สมการที่ (4) (Eq. (4)), ภาคผนวก A (Appendix A).",
+  "Render 'Author et al. [20] shows' as Author และคณะ [20] แสดงให้เห็นว่า (keeping author surnames in Latin script); never leave raw 'et al.'.",
+  "Keep Latin acronyms (CNN, NLP, MLP, GPU) unchanged without plural -s, spaced from Thai text; expand on first mention as คำแปลภาษาไทย (Full Name, ACRONYM) or คำแปลภาษาไทย (ACRONYM).",
+  "Write section headings and captions as concise Thai noun phrases without trailing periods, using standard titles (บทคัดย่อ, บทนำ, งานวิจัยที่เกี่ยวข้อง, วิธีการดำเนินงาน, การทดลอง, ผลการทดลอง, การอภิปรายผล, สรุปผล, เอกสารอ้างอิง)."
  ],
  "tested": "pipeline"
 }
