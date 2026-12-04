@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.9 — 2026-12-04
 - `rosettex fetch` now accepts DOIs (resolved via OpenAlex with Crossref fallback, preferring arXiv TeX source when available) and `http(s)://` URLs (PDFs, source archives, or article pages with `citation_pdf_url`).
 - `rosettex fetch` `next_action` for `no_open_access`, `blocked`, and `not_a_file` now instructs the agent to look for an open copy or direct link first before asking the user.
 - PDF route: best-effort JATS XML download (Europe PMC by DOI, or `citation_xml_url` when already fetched) and optional mismatch-guarded layout refinement in `rosettex prepare`.
