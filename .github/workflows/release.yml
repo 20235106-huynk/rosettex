@@ -13,8 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
       - name: Tag matches the package version
         run: test "v$(uv run python -c 'import rosettex; print(rosettex.__version__)')" = "$GITHUB_REF_NAME"
       - run: uv run python -m rosettex.skill --check
@@ -25,7 +25,7 @@ jobs:
           uv venv /tmp/whl && uv pip install --python /tmp/whl dist/*.whl
           /tmp/whl/bin/python -c "import pkgutil, importlib, rosettex; [importlib.import_module(m.name) for m in pkgutil.walk_packages(rosettex.__path__, 'rosettex.') if not m.name.endswith('__main__')]; print('wheel ok')"
           /tmp/whl/bin/rosettex guide > /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -37,7 +37,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
