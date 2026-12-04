@@ -18,7 +18,7 @@
 
 ## Présentation
 
-rosettex est un outil pour les agents de code IA (Claude Code, Codex, Copilot, Gemini CLI, Antigravity et d'autres). Vous donnez à votre agent un article — sous forme de sources TeX, d'identifiant arXiv ou de PDF — et vous indiquez la langue souhaitée. L'agent se charge de la traduction ; rosettex gère tout le reste :
+rosettex est un outil pour les agents de code IA (Claude Code, Codex, Copilot, Gemini CLI, Antigravity et d'autres). Vous donnez à votre agent un article — sous forme de sources TeX, d'identifiant arXiv, de DOI, de lien ou de PDF — et vous indiquez la langue souhaitée. L'agent se charge de la traduction ; rosettex gère tout le reste :
 
 - il découpe l'article en petites feuilles numérotées et remplace formules, citations, références et liens par des marqueurs, afin que l'agent ne voie que le texte ;
 - il indique à l'agent comment rédiger dans la langue cible : registre, ponctuation et espacement, traitement des termes techniques, des noms et des nombres, selon les guides de style publiés pour cette langue ;
@@ -31,11 +31,11 @@ Les formules, citations et liens du résultat sont de vrais éléments, pas des 
 
 | | Sources TeX | PDF |
 |---|---|---|
-| **Entrée** | un dossier, une archive, un identifiant ou lien arXiv | un PDF contenant une couche texte (PDF de revue, articles arXiv sans sources, exports Word) |
+| **Entrée** | un dossier, une archive, un identifiant ou lien arXiv, un DOI ou une URL de sources | un PDF contenant une couche texte (fichier `.pdf` local, DOI, URL directe de PDF ou article arXiv sans sources) |
 | **Sortie** | l'article recompilé dans la langue cible, avec sa propre classe et ses paquets | les pages d'origine, avec le texte traduit écrit dans les mêmes cadres |
 | **À utiliser quand** | les sources sont disponibles, et systématiquement lors d'un changement de sens d'écriture (de l'anglais vers l'arabe, par exemple) | il n'y a pas de sources |
 
-rosettex choisit lui-même la voie à suivre : `rosettex fetch` sur un article arXiv utilise les sources quand arXiv les fournit, et le PDF sinon.
+rosettex choisit lui-même la voie à suivre : `rosettex fetch` accepte un article arXiv, un DOI ou une URL et utilise les sources TeX lorsqu'elles sont disponibles, en se rabattant sur le PDF sinon. Lorsqu'un DOI renvoie vers un PDF, `fetch` vérifie aussi Europe PMC pour obtenir le texte intégral de l'article afin que `prepare` découpe plus proprement les paragraphes, les titres et les formules en ligne. Sur la voie PDF, `rosettex prepare --pages 1-3,7` ne traduit que ces pages et laisse le reste dans la langue d'origine.
 
 ## Démarrage rapide
 
@@ -68,7 +68,7 @@ flowchart LR
 Les mêmes étapes à la main :
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ Chacune de ces langues dispose de ses propres règles de style pour la rédactio
 - Sur la voie PDF, le texte à l'intérieur des tableaux reste dans la langue d'origine.
 - L'écriture verticale et les formulaires PDF ne sont pas pris en charge.
 - Les mises en page très serrées peuvent exiger des traductions plus courtes, que `build` demandera explicitement.
+- `prepare --pages` ne fonctionne que sur la voie PDF (la voie TeX traduit toujours l'intégralité de l'article).
+- Les articles protégés par un paywall, une connexion ou un contrôle anti-bot ne sont pas téléchargés ; votre agent tentera de trouver une copie en accès libre, ou vous pouvez télécharger l'article vous-même et indiquer le chemin local.
 
 ## Confidentialité
 
-rosettex s'exécute sur votre ordinateur. Il n'y a ni serveur, ni compte, ni télémétrie. Il n'accède au réseau que pour télécharger ce que vous demandez : un article depuis arxiv.org, des paquets TeX depuis github.com et mirror.ctan.org (uniquement après votre accord), et le paquet rosettex depuis PyPI lorsque `uvx` démarre le serveur MCP. Les articles locaux ne sont jamais envoyés ailleurs.
+rosettex s'exécute sur votre ordinateur. Il n'y a ni serveur, ni compte, ni télémétrie. Il n'accède au réseau que pour télécharger ce que vous demandez : un article depuis arxiv.org, les métadonnées DOI depuis api.openalex.org et api.crossref.org, le texte intégral en accès libre depuis www.ebi.ac.uk (Europe PMC, voie PDF uniquement), le fichier depuis l'éditeur ou l'hôte de l'URL que vous avez fourni, des paquets TeX depuis github.com et mirror.ctan.org (uniquement après votre accord), et le paquet rosettex depuis PyPI lorsque `uvx` démarre le serveur MCP. Les articles locaux ne sont jamais envoyés ailleurs.
 
 La traduction elle-même est effectuée par votre agent IA ; le texte qu'il envoie à son fournisseur de modèle est donc soumis aux conditions de ce fournisseur. Plus d'informations dans [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).
 

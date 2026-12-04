@@ -19,8 +19,8 @@
 ## What it is
 
 rosettex is a tool for AI coding agents (Claude Code, Codex, Copilot, Gemini CLI, Antigravity and others). You give
-your agent a paper, as TeX source, an arXiv ID or a PDF, and say which language you want. The agent does the
-translating; rosettex does everything around it:
+your agent a paper, as TeX source, an arXiv ID, a DOI, a link or a PDF, and say which language you want. The agent
+does the translating; rosettex does everything around it:
 
 - it splits the paper into small numbered sheets and replaces formulas, citations, references and links with
   placeholders, so the agent only sees prose;
@@ -41,11 +41,10 @@ Formulas, citations and links in the result are the real thing, not pictures: yo
 | **Output** | the paper compiled again in the target language, with its own class and packages | the original pages, with the translated text written into the same boxes |
 | **Use it when** | the source is available, and always for a change of writing direction (English to Arabic, for example) | there is no source |
 
-rosettex picks the route itself: `rosettex fetch` on an arXiv paper uses the source when arXiv has it and the PDF
-otherwise. When a DOI resolves to a PDF, `fetch` also downloads open-access JATS XML from Europe PMC when available so
-`prepare` can refine paragraph boundaries, headings, and inline math.
-On the PDF route, `rosettex prepare --pages 1-3,7` translates only those pages and leaves the rest in the
-original language (except the rest of a paragraph that starts on a selected page).
+rosettex picks the route itself: `rosettex fetch` accepts an arXiv paper, a DOI or a URL and uses the TeX source when
+available, falling back to the PDF otherwise. When a DOI resolves to a PDF, `fetch` also checks Europe PMC for the
+paper's full text so `prepare` can split paragraphs, headings and inline formulas more cleanly. On the PDF route,
+`rosettex prepare --pages 1-3,7` translates only those pages and leaves the rest in the original language.
 
 ## Quick start
 
@@ -211,13 +210,17 @@ target language.
 - On the PDF route, text inside tables stays in the original language.
 - Vertical writing and PDF forms are not supported.
 - Very tight layouts may need shorter translations, which `build` will ask for.
+- `prepare --pages` works on the PDF route only (the TeX route always translates the whole paper).
+- Papers behind a paywall, login or bot check are not downloaded; your agent will try to find an open copy, or you can
+  download the paper yourself and pass the local path.
 
 ## Privacy
 
 rosettex runs on your computer. There is no server, no account and no telemetry. It goes online only to download what
-you asked for: a paper from arxiv.org, DOI metadata from api.openalex.org and api.crossref.org, the file from the
-publisher or URL host you gave, TeX packages from github.com and mirror.ctan.org (only after you agree), and the
-rosettex package from PyPI when `uvx` starts the MCP server. Local papers are never uploaded.
+you asked for: a paper from arxiv.org, DOI metadata from api.openalex.org and api.crossref.org, open-access full text
+from www.ebi.ac.uk (Europe PMC, PDF route only), the file from the publisher or URL host you gave, TeX packages from
+github.com and mirror.ctan.org (only after you agree), and the rosettex package from PyPI when `uvx` starts the MCP
+server. Local papers are never uploaded.
 
 The translation itself is done by your AI agent, so the text it sends to its model provider is covered by that
 provider's terms. More in [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).

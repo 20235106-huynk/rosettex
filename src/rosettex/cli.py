@@ -133,7 +133,7 @@ def _missing_work(work: Path) -> int:
     return _fail("missing_work", f"missing project.json in {work}: not a rosettex work dir",
                  _argv("fetch", "<source>", "-o", work),
                  next_action="Check the work dir path; if the paper was never fetched, put the paper (folder, archive, "
-                             "arXiv ID or link) in place of <source> and run next_argv.")
+                             "arXiv ID/link, DOI or URL) in place of <source> and run next_argv.")
 
 
 def _argv(*parts) -> list[str]:

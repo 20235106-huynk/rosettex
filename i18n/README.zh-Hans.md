@@ -18,7 +18,7 @@
 
 ## 简介
 
-rosettex 是面向 AI 编程智能体（Claude Code、Codex、Copilot、Gemini CLI、Antigravity 等）的工具。你只需向智能体提供一篇论文（TeX 源码、arXiv ID 或 PDF）并说明目标语言。智能体负责翻译，其余环节全部由 rosettex 处理：
+rosettex 是面向 AI 编程智能体（Claude Code、Codex、Copilot、Gemini CLI、Antigravity 等）的工具。你只需向智能体提供一篇论文（TeX 源码、arXiv ID、DOI、链接或 PDF）并说明目标语言。智能体负责翻译，其余环节全部由 rosettex 处理：
 
 - 将论文拆分为带编号的小页，并用占位符替换公式、引文、交叉引用和链接，使智能体只处理纯文本；
 - 告知智能体如何用目标语言写作：语域、标点与空格、专业术语、人名及数字的处理方式，遵循该语言已出版的体例规范；
@@ -31,11 +31,11 @@ rosettex 是面向 AI 编程智能体（Claude Code、Codex、Copilot、Gemini C
 
 | | TeX 源码 | PDF |
 |---|---|---|
-| **输入** | 文件夹、压缩包、arXiv ID 或链接 | 含文字层的 PDF（期刊 PDF、无源码的 arXiv 论文、Word 导出文件） |
+| **输入** | 文件夹、压缩包、arXiv ID 或链接、DOI 或源码 URL | 含文字层的 PDF（本地 `.pdf`、DOI、PDF 直链或无源码的 arXiv 论文） |
 | **输出** | 使用论文自身的文档类和宏包重新编译的目标语言论文 | 保留原始页面，将译文写入原有文本框 |
 | **适用场景** | 有源码可用时，以及所有需要改变书写方向的情况（例如英文译为阿拉伯语） | 没有源码时 |
 
-rosettex 会自动选择路径：对 arXiv 论文执行 `rosettex fetch` 时，若 arXiv 提供源码则使用源码，否则使用 PDF。
+rosettex 会自动选择路径：`rosettex fetch` 支持 arXiv 论文、DOI 或 URL，有 TeX 源码时优先使用源码，否则回退至 PDF。当 DOI 解析为 PDF 时，`fetch` 还会查询 Europe PMC 获取论文全文，使 `prepare` 能更准确地拆分段落、标题和行内公式。在 PDF 路径下，`rosettex prepare --pages 1-3,7` 仅翻译指定页面，其余页面保留原文语言。
 
 ## 快速开始
 
@@ -68,7 +68,7 @@ flowchart LR
 手动执行相同步骤：
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 - 在 PDF 路径下，表格内的文字会保留为原文语言。
 - 不支持竖排文字与 PDF 表单。
 - 排版非常紧凑的页面可能需要更精简的译文，届时 `build` 会给出提示。
+- `prepare --pages` 仅适用于 PDF 路径（TeX 路径始终翻译整篇论文）。
+- 不会下载需要付费墙、登录或人机验证的论文；你的智能体会尝试寻找开放获取副本，或者你也可以自行下载论文并传入本地路径。
 
 ## 隐私
 
-rosettex 在你的本地计算机上运行，没有服务器、没有账号体系，也不收集遥测数据。它仅在响应你的请求时联网：从 arxiv.org 下载论文、从 github.com 和 mirror.ctan.org 下载 TeX 宏包（仅在你同意后），以及在 `uvx` 启动 MCP 服务器时从 PyPI 获取 rosettex 包。本地论文绝不会被上传。
+rosettex 在你的本地计算机上运行，没有服务器、没有账号体系，也不收集遥测数据。它仅在响应你的请求时联网：从 arxiv.org 下载论文、从 api.openalex.org 和 api.crossref.org 获取 DOI 元数据、从 www.ebi.ac.uk 获取开放获取全文（Europe PMC，仅限 PDF 路径）、从你提供的出版商或 URL 主机下载文件、从 github.com 和 mirror.ctan.org 下载 TeX 宏包（仅在你同意后），以及在 `uvx` 启动 MCP 服务器时从 PyPI 获取 rosettex 包。本地论文绝不会被上传。
 
 翻译本身由你的 AI 智能体完成，因此它发送给模型提供商的文本受该提供商服务条款的约束。详见 [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md)。
 

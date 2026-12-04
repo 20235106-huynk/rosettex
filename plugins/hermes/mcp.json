@@ -5,7 +5,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "rosettex==1.0.9",
+        "rosettex==1.0.10",
         "mcp"
       ]
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.10 — 2026-12-04
+- Docs, skill, plugin and MCP descriptions mention DOI/URL input and --pages.
+- README translations (19 languages) cover DOI/URL input, Europe PMC full text, `--pages` and the new limits.
+- CI and release workflows use the Node 24 versions of their GitHub Actions.
+
 ## 1.0.9 — 2026-12-04
 - `rosettex fetch` now accepts DOIs (resolved via OpenAlex with Crossref fallback, preferring arXiv TeX source when available) and `http(s)://` URLs (PDFs, source archives, or article pages with `citation_pdf_url`).
 - `rosettex fetch` `next_action` for `no_open_access`, `blocked`, and `not_a_file` now instructs the agent to look for an open copy or direct link first before asking the user.

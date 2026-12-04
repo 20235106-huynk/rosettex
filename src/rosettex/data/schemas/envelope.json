@@ -44,7 +44,7 @@
      "const": "rosettex"
     }
    ],
-   "description": "The next command, one shell-free argv. It may contain exactly one of these placeholders, which the agent replaces with the value next_action names: <code> (target language code), <source> (the paper: folder, archive, arXiv ID or link), <candidate> (one of ask_user.options). No other <…> is ever emitted."
+   "description": "The next command, one shell-free argv. It may contain exactly one of these placeholders, which the agent replaces with the value next_action names: <code> (target language code), <source> (the paper: folder, archive, arXiv ID/link, DOI or URL), <candidate> (one of ask_user.options). No other <…> is ever emitted."
   },
   "ask_user": {
    "type": "object",

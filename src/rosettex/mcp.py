@@ -17,8 +17,8 @@ S, B, N = "string", "boolean", "number"
 WORK = ("work", None, S, True, "work directory")
 # tool -> (description, [(property, cli flag or None for positional, type, required, help)])
 TOOLS = {
-    "fetch": ("Fetch a paper's TeX source (folder, archive, arXiv ID/link) or born-digital PDF into a work directory.",
-              [("source", None, S, True, "folder, archive, arXiv ID/link, or local .pdf"),
+    "fetch": ("Fetch a paper's TeX source (folder, archive, arXiv ID/link, DOI or URL) or born-digital PDF into a work directory.",
+              [("source", None, S, True, "folder, archive, arXiv ID/link, DOI, URL, or local .pdf"),
                ("out", "-o", S, True, "work directory to create"),
                ("main", "--main", S, False, "main .tex file when detection is ambiguous")]),
     "prepare": ("Prepare the work directory for translation into a language.",

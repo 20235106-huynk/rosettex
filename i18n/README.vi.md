@@ -18,7 +18,7 @@
 
 ## Giới thiệu
 
-rosettex là công cụ dành cho các tác nhân lập trình AI (Claude Code, Codex, Copilot, Gemini CLI, Antigravity và các công cụ khác). Bạn đưa cho tác nhân một bài báo dưới dạng mã nguồn TeX, mã arXiv hoặc tệp PDF, rồi chỉ định ngôn ngữ muốn dịch. Tác nhân thực hiện việc dịch; rosettex lo toàn bộ phần còn lại:
+rosettex là công cụ dành cho các tác nhân lập trình AI (Claude Code, Codex, Copilot, Gemini CLI, Antigravity và các công cụ khác). Bạn đưa cho tác nhân một bài báo dưới dạng mã nguồn TeX, mã arXiv, DOI, liên kết hoặc tệp PDF, rồi chỉ định ngôn ngữ muốn dịch. Tác nhân thực hiện việc dịch; rosettex lo toàn bộ phần còn lại:
 
 - chia bài báo thành các trang nhỏ đánh số và thay thế công thức, trích dẫn, tham chiếu và liên kết bằng phần giữ chỗ, để tác nhân chỉ thấy văn bản thuần;
 - hướng dẫn tác nhân cách viết bằng ngôn ngữ đích: văn phong, dấu câu và khoảng cách, cách xử lý thuật ngữ chuyên ngành, tên riêng và chữ số, tuân theo các cẩm nang văn phong đã xuất bản cho ngôn ngữ đó;
@@ -31,11 +31,11 @@ Công thức, trích dẫn và liên kết trong kết quả đều là thành p
 
 | | Mã nguồn TeX | PDF |
 |---|---|---|
-| **Đầu vào** | thư mục, tệp nén, mã arXiv hoặc liên kết | tệp PDF có lớp văn bản (PDF tạp chí, bài báo arXiv không có mã nguồn, tệp xuất từ Word) |
+| **Đầu vào** | thư mục, tệp nén, mã arXiv hoặc liên kết, DOI, hoặc URL mã nguồn | tệp PDF có lớp văn bản (tệp `.pdf` cục bộ, DOI, URL PDF trực tiếp, hoặc bài báo arXiv không có mã nguồn) |
 | **Đầu ra** | bài báo được biên dịch lại bằng ngôn ngữ đích, với class và các gói riêng của nó | các trang gốc, với văn bản đã dịch được ghi vào đúng các khung cũ |
 | **Dùng khi** | có sẵn mã nguồn, và luôn dùng khi đổi chiều viết (ví dụ tiếng Anh sang tiếng Ả Rập) | không có mã nguồn |
 
-rosettex tự chọn hướng xử lý: `rosettex fetch` trên một bài báo arXiv sẽ dùng mã nguồn nếu arXiv có sẵn, và dùng PDF nếu không có.
+rosettex tự chọn hướng xử lý: `rosettex fetch` chấp nhận bài báo arXiv, DOI hoặc URL và dùng mã nguồn TeX khi có sẵn, còn không thì chuyển sang dùng PDF. Khi một DOI trỏ tới tệp PDF, `fetch` cũng kiểm tra Europe PMC để lấy toàn văn bài báo giúp `prepare` tách đoạn văn, tiêu đề và công thức nội tuyến gọn gàng hơn. Trên hướng xử lý PDF, `rosettex prepare --pages 1-3,7` chỉ dịch các trang đó và giữ nguyên ngôn ngữ gốc cho phần còn lại.
 
 ## Bắt đầu nhanh
 
@@ -68,7 +68,7 @@ flowchart LR
 Các bước tương ứng khi chạy thủ công:
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ Mỗi ngôn ngữ này đều có bộ quy tắc văn phong riêng cho văn vi�
 - Trên hướng xử lý PDF, văn bản bên trong bảng biểu vẫn giữ nguyên ngôn ngữ gốc.
 - Chữ viết dọc và biểu mẫu PDF không được hỗ trợ.
 - Các bố cục quá chật có thể cần bản dịch ngắn hơn, và `build` sẽ thông báo cụ thể.
+- `prepare --pages` chỉ hoạt động trên hướng xử lý PDF (hướng xử lý TeX luôn dịch toàn bộ bài báo).
+- Bài báo sau tường thu phí, yêu cầu đăng nhập hoặc kiểm tra bot sẽ không được tải xuống; tác nhân của bạn sẽ thử tìm một bản mở, hoặc bạn có thể tự tải bài báo rồi truyền đường dẫn cục bộ.
 
 ## Quyền riêng tư
 
-rosettex chạy trực tiếp trên máy tính của bạn. Không có máy chủ trung gian, không tài khoản và không thu thập dữ liệu sử dụng. Công cụ chỉ kết nối mạng để tải những gì bạn yêu cầu: bài báo từ arxiv.org, các gói TeX từ github.com và mirror.ctan.org (chỉ sau khi bạn đồng ý), và gói rosettex từ PyPI khi `uvx` khởi chạy máy chủ MCP. Bài báo trên máy bạn không bao giờ bị tải lên.
+rosettex chạy trực tiếp trên máy tính của bạn. Không có máy chủ trung gian, không tài khoản và không thu thập dữ liệu sử dụng. Công cụ chỉ kết nối mạng để tải những gì bạn yêu cầu: bài báo từ arxiv.org, siêu dữ liệu DOI từ api.openalex.org và api.crossref.org, toàn văn truy cập mở từ www.ebi.ac.uk (Europe PMC, chỉ trên hướng xử lý PDF), tệp từ nhà xuất bản hoặc máy chủ URL bạn cung cấp, các gói TeX từ github.com và mirror.ctan.org (chỉ sau khi bạn đồng ý), và gói rosettex từ PyPI khi `uvx` khởi chạy máy chủ MCP. Bài báo trên máy bạn không bao giờ bị tải lên.
 
 Bản thân việc dịch do tác nhân AI của bạn thực hiện, vì vậy văn bản mà tác nhân gửi đến nhà cung cấp mô hình tuân theo điều khoản của nhà cung cấp đó. Xem thêm tại [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).
 

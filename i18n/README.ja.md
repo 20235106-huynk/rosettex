@@ -18,7 +18,7 @@
 
 ## 概要
 
-rosettex は AI コーディングエージェント（Claude Code、Codex、Copilot、Gemini CLI、Antigravity など）向けのツールです。TeX ソース、arXiv ID、または PDF として論文をエージェントに渡し、翻訳先の言語を指定します。翻訳自体はエージェントが行い、rosettex はその周辺処理をすべて担当します。
+rosettex は AI コーディングエージェント（Claude Code、Codex、Copilot、Gemini CLI、Antigravity など）向けのツールです。TeX ソース、arXiv ID、DOI、リンク、または PDF として論文をエージェントに渡し、翻訳先の言語を指定します。翻訳自体はエージェントが行い、rosettex はその周辺処理をすべて担当します。
 
 - 論文を番号付きの小さなシートに分割し、数式、引用、参照、リンクをプレースホルダーに置き換えるため、エージェントには本文のみが渡されます。
 - 対象言語での記述方法（文体、句読点とスペース、専門用語・固有名詞・数値の扱い）を、その言語で公刊されているスタイルガイドに従ってエージェントに指示します。
@@ -31,11 +31,11 @@ rosettex は AI コーディングエージェント（Claude Code、Codex、Cop
 
 | | TeX ソース | PDF |
 |---|---|---|
-| **入力** | フォルダー、アーカイブ、arXiv ID またはリンク | テキスト層を持つ PDF（ジャーナル PDF、ソースのない arXiv 論文、Word からのエクスポートなど） |
+| **入力** | フォルダー、アーカイブ、arXiv ID またはリンク、DOI、またはソース URL | テキスト層を持つ PDF（ローカル `.pdf`、DOI、PDF の直接 URL、またはソースのない arXiv 論文） |
 | **出力** | 元のクラスやパッケージを使用して対象言語で再コンパイルされた論文 | 元のページに対し、同じ枠内に翻訳文を書き込んだもの |
 | **使い分け** | ソースが利用可能な場合、および書字方向が変わる場合（例：英語からアラビア語）は常にこちら | ソースがない場合 |
 
-rosettex は方式を自動選択します。arXiv 論文に対して `rosettex fetch` を実行すると、arXiv にソースがある場合はソースを、ない場合は PDF を使用します。
+rosettex は方式を自動選択します。`rosettex fetch` は arXiv 論文、DOI、または URL を受け付け、TeX ソースが利用可能な場合はそれを使用し、そうでない場合は PDF にフォールバックします。DOI が PDF を指す場合、`fetch` は Europe PMC で論文の全文も確認し、`prepare` が段落、見出し、インライン数式をより正確に分割できるようにします。PDF 方式では、`rosettex prepare --pages 1-3,7` と指定すると対象ページのみを翻訳し、残りは元の言語のまま残します。
 
 ## クイックスタート
 
@@ -68,7 +68,7 @@ flowchart LR
 同じ手順を手動で実行する場合は次のとおりです。
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 - PDF 方式では、表内のテキストは元の言語のまま残ります。
 - 縦書きおよび PDF フォームはサポートされていません。
 - 非常に詰まったレイアウトではより短い訳文が必要になる場合があり、`build` が短縮を求めます。
+- `prepare --pages` は PDF 方式でのみ動作します（TeX 方式は常に論文全体を翻訳します）。
+- ペイウォール、ログイン、またはボット確認の背後にある論文はダウンロードされません。エージェントがオープンなコピーを探そうとするか、ご自身で論文をダウンロードしてローカルパスを指定できます。
 
 ## プライバシー
 
-rosettex はお使いのコンピューター上で動作します。サーバー、アカウント、テレメトリーはありません。オンライン通信を行うのは、あなたが指示したものをダウンロードするときのみです：arxiv.org からの論文、github.com および mirror.ctan.org からの TeX パッケージ（同意後のみ）、そして `uvx` が MCP サーバーを起動する際の PyPI からの rosettex パッケージです。ローカルの論文がアップロードされることはありません。
+rosettex はお使いのコンピューター上で動作します。サーバー、アカウント、テレメトリーはありません。オンライン通信を行うのは、あなたが指示したものをダウンロードするときのみです：arxiv.org からの論文、api.openalex.org および api.crossref.org からの DOI メタデータ、www.ebi.ac.uk からのオープンアクセス全文（Europe PMC、PDF 方式のみ）、指定した出版社または URL ホストからのファイル、github.com および mirror.ctan.org からの TeX パッケージ（同意後のみ）、そして `uvx` が MCP サーバーを起動する際の PyPI からの rosettex パッケージです。ローカルの論文がアップロードされることはありません。
 
 翻訳自体は AI エージェントが行うため、モデルプロバイダーに送信されるテキストはそのプロバイダーの規約に従います。詳細は [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md) をご覧ください。
 

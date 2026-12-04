@@ -18,7 +18,7 @@
 
 ## ምን እንደሆነ
 
-rosettex ለ AI ኮዲንግ ኤጀንቶች (Claude Code, Codex, Copilot, Gemini CLI, Antigravity እና ሌሎችም) የተዘጋጀ መሣሪያ ነው። ለኤጀንትዎ አንድ ጽሑፍ በ TeX ምንጭ፣ በ arXiv ID ወይም በ PDF መልክ ይሰጡትና የሚፈልጉትን ቋንቋ ይናገራሉ። ኤጀንቱ ትርጉሙን ይሠራል፤ rosettex ደግሞ ቀሪውን ሁሉ ያከናውናል፡-
+rosettex ለ AI ኮዲንግ ኤጀንቶች (Claude Code, Codex, Copilot, Gemini CLI, Antigravity እና ሌሎችም) የተዘጋጀ መሣሪያ ነው። ለኤጀንትዎ አንድ ጽሑፍ በ TeX ምንጭ፣ በ arXiv ID፣ በ DOI፣ በአገናኝ ወይም በ PDF መልክ ይሰጡትና የሚፈልጉትን ቋንቋ ይናገራሉ። ኤጀንቱ ትርጉሙን ይሠራል፤ rosettex ደግሞ ቀሪውን ሁሉ ያከናውናል፡-
 
 - ጽሑፉን በቁጥር ወደተለዩ ትናንሽ ሉሆች ይከፍላል እንዲሁም ቀመሮችን፣ ጥቅሶችን፣ ማጣቀሻዎችንና አገናኞችን በቦታ-ያዢዎች (placeholders) ይተካል፣ ስለዚህ ኤጀንቱ የሚያየው ስድ ንባቡን ብቻ ነው፤
 - ለዚያ ቋንቋ የታተሙ የአጻጻፍ መመሪያዎችን በመከተል በዒላማው ቋንቋ እንዴት መጻፍ እንዳለበት ለኤጀንቱ ይነግረዋል፡ የቋንቋ ደረጃ፣ ሥርዓተ-ነጥብና ክፍተት፣ እንዲሁም ቴክኒካዊ ቃላትን፣ ስሞችንና ቁጥሮችን እንዴት መያዝ እንዳለበት፤
@@ -31,11 +31,11 @@ rosettex ለ AI ኮዲንግ ኤጀንቶች (Claude Code, Codex, Copilot, Gemin
 
 | | TeX ምንጭ | PDF |
 |---|---|---|
-| **ግብዓት** | አቃፊ (folder)፣ ማህደር (archive)፣ arXiv ID ወይም አገናኝ | የጽሑፍ ንብርብር ያለው PDF (የመጽሔት PDFዎች፣ ምንጭ የሌላቸው የ arXiv ጽሑፎች፣ የ Word ውጤቶች) |
+| **ግብዓት** | አቃፊ (folder)፣ ማህደር (archive)፣ arXiv ID ወይም አገናኝ፣ DOI ወይም የምንጭ URL | የጽሑፍ ንብርብር ያለው PDF (በኮምፒውተር ላይ ያለ `.pdf`፣ DOI፣ ቀጥተኛ የ PDF URL ወይም ምንጭ የሌለው የ arXiv ጽሑፍ) |
 | **ውጤት** | በራሱ class እና ጥቅሎች በዒላማው ቋንቋ እንደገና የተጠናቀረው ጽሑፍ | የተተረጎመው ጽሑፍ በተመሳሳይ ሳጥኖች ውስጥ የተጻፈባቸው ዋናዎቹ ገጾች |
 | **መቼ እንደሚጠቀሙት** | ምንጩ በሚገኝበት ጊዜ እና የአጻጻፍ አቅጣጫ በሚቀየርበት ጊዜ ሁሉ (ለምሳሌ ከእንግሊዝኛ ወደ ዓረብኛ) | ምንጭ በማይኖርበት ጊዜ |
 
-rosettex መንገዱን ራሱ ይመርጣል፡- በ arXiv ጽሑፍ ላይ `rosettex fetch` ሲያሄዱ arXiv ምንጭ ካለው ምንጩን፣ ካልሆነ ደግሞ PDFውን ይጠቀማል።
+rosettex መንገዱን ራሱ ይመርጣል፡- `rosettex fetch` የ arXiv ጽሑፍ፣ DOI ወይም URL ይቀበላል፤ የ TeX ምንጭ ሲገኝ ምንጩን ይጠቀማል፣ ካልሆነ ደግሞ ወደ PDF ይሸጋገራል። አንድ DOI ወደ PDF ሲያመራ `prepare` አንቀጾችን፣ ርዕሶችን እና በመስመር ውስጥ ያሉ ቀመሮችን በተሻለ ሁኔታ እንዲከፍል `fetch` የጽሑፉን ሙሉ ይዘት ለማግኘት Europe PMCንም ይፈትሻል። በ PDF መንገድ ላይ `rosettex prepare --pages 1-3,7` እነዚያን ገጾች ብቻ ይተረጉማል፣ ቀሪውን ግን በዋናው ቋንቋ ይተዋል።
 
 ## ፈጣን ጅምር
 
@@ -68,7 +68,7 @@ flowchart LR
 ተመሳሳይ እርምጃዎች በእጅ ሲከናወኑ፡-
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 - በ PDF መንገድ ላይ፣ በሠንጠረዦች ውስጥ ያለው ጽሑፍ በዋናው ቋንቋ ይቆያል።
 - ቀጥ ያለ አጻጻፍ እና የ PDF ቅጾች አይደገፉም።
 - በጣም ጥብቅ አቀማመጦች አጫጭር ትርጉሞችን ሊፈልጉ ይችላሉ፣ ይህንንም `build` ይጠይቃል።
+- `prepare --pages` የሚሠራው በ PDF መንገድ ላይ ብቻ ነው (የ TeX መንገድ ሁልጊዜ ሙሉውን ጽሑፍ ይተረጉማል)።
+- ከክፍያ ግድግዳ (paywall)፣ ከመግቢያ (login) ወይም ከቦት ፍተሻ ጀርባ ያሉ ጽሑፎች አይወርዱም፤ ኤጀንትዎ ክፍት ቅጂ ለማግኘት ይሞክራል፣ ወይም ጽሑፉን ራስዎ አውርደው የኮምፒውተርዎን መንገድ መስጠት ይችላሉ።
 
 ## ግላዊነት
 
-rosettex የሚሠራው በራስዎ ኮምፒውተር ላይ ነው። አገልጋይ የለም፣ መለያ የለም እና ቴሌሜትሪ የለም። ወደ መስመር የሚወጣው እርስዎ የጠየቁትን ለማውረድ ብቻ ነው፡- ከ arxiv.org ጽሑፍ፣ ከ github.com እና mirror.ctan.org የ TeX ጥቅሎች (እርስዎ ከተስማሙ በኋላ ብቻ)፣ እና `uvx` የ MCP አገልጋዩን ሲጀምር ከ PyPI የ rosettex ጥቅል። በኮምፒውተርዎ ላይ ያሉ ጽሑፎች በፍጹም አይጫኑም።
+rosettex የሚሠራው በራስዎ ኮምፒውተር ላይ ነው። አገልጋይ የለም፣ መለያ የለም እና ቴሌሜትሪ የለም። ወደ መስመር የሚወጣው እርስዎ የጠየቁትን ለማውረድ ብቻ ነው፡- ከ arxiv.org ጽሑፍ፣ ከ api.openalex.org እና api.crossref.org የ DOI ሜታዳታ፣ ከ www.ebi.ac.uk ክፍት-መዳረሻ ሙሉ ጽሑፍ (Europe PMC፣ በ PDF መንገድ ላይ ብቻ)፣ ከሰጡት አሳታሚ ወይም የ URL አስተናጋጅ ፋይሉን፣ ከ github.com እና mirror.ctan.org የ TeX ጥቅሎች (እርስዎ ከተስማሙ በኋላ ብቻ)፣ እና `uvx` የ MCP አገልጋዩን ሲጀምር ከ PyPI የ rosettex ጥቅል። በኮምፒውተርዎ ላይ ያሉ ጽሑፎች በፍጹም አይጫኑም።
 
 ትርጉሙ ራሱ የሚሠራው በ AI ኤጀንትዎ ስለሆነ፣ ወደ ሞዴል አቅራቢው የሚልከው ጽሑፍ በዚያ አቅራቢ ውሎች ይሸፈናል። ተጨማሪ መረጃ በ [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md) ውስጥ ይገኛል።
 

@@ -48,10 +48,10 @@ def render_guide() -> str:
 OWNER = "20235106-huynk"
 REPO = f"https://github.com/{OWNER}/rosettex"
 DESCRIPTION = (
-    "Translate a scientific paper from its TeX source (folder, archive, arXiv ID) or a born-digital PDF into another "
+    "Translate a scientific paper from its TeX source (folder, archive, arXiv ID, DOI or URL) or a born-digital PDF into another "
     "language and rebuild the PDF with the paper's own layout. You translate; rosettex prepares, checks and typesets."
 )
-KEYWORDS = ["translation", "latex", "pdf", "arxiv", "scientific-papers", "mcp"]
+KEYWORDS = ["translation", "latex", "pdf", "arxiv", "doi", "scientific-papers", "mcp"]
 SCHEMAS = "https://agent-plugins.org/schemas/1.0.0"
 
 # Harnesses whose skill folder is not ~/.agents/skills: written only when the harness home folder exists

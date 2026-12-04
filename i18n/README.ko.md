@@ -18,7 +18,7 @@
 
 ## 소개
 
-rosettex는 AI 코딩 에이전트(Claude Code, Codex, Copilot, Gemini CLI, Antigravity 등)를 위한 도구입니다. TeX 소스, arXiv ID 또는 PDF로 논문을 에이전트에게 전달하고 원하는 언어를 지정하면 됩니다. 번역은 에이전트가 수행하고, rosettex는 그 외의 모든 과정을 처리합니다.
+rosettex는 AI 코딩 에이전트(Claude Code, Codex, Copilot, Gemini CLI, Antigravity 등)를 위한 도구입니다. TeX 소스, arXiv ID, DOI, 링크 또는 PDF로 논문을 에이전트에게 전달하고 원하는 언어를 지정하면 됩니다. 번역은 에이전트가 수행하고, rosettex는 그 외의 모든 과정을 처리합니다.
 
 - 논문을 번호가 매겨진 작은 시트로 분할하고 수식, 인용, 참조 및 링크를 자리표시자(placeholder)로 대체하여 에이전트가 본문 텍스트만 보도록 합니다.
 - 해당 언어의 출판된 스타일 가이드를 따라 문체, 문장부호와 띄어쓰기, 전문 용어, 고유명사 및 숫자 처리 등 대상 언어로 작성하는 방법을 에이전트에게 지시합니다.
@@ -31,11 +31,11 @@ rosettex는 AI 코딩 에이전트(Claude Code, Codex, Copilot, Gemini CLI, Anti
 
 | | TeX 소스 | PDF |
 |---|---|---|
-| **입력** | 폴더, 아카이브, arXiv ID 또는 링크 | 텍스트 레이어가 있는 PDF(학술지 PDF, 소스가 없는 arXiv 논문, Word 내보내기) |
+| **입력** | 폴더, 아카이브, arXiv ID 또는 링크, DOI, 또는 소스 URL | 텍스트 레이어가 있는 PDF(로컬 `.pdf`, DOI, 직접 PDF URL 또는 소스가 없는 arXiv 논문) |
 | **출력** | 자체 클래스와 패키지를 사용하여 대상 언어로 다시 컴파일된 논문 | 원본 페이지의 동일한 상자 안에 번역된 텍스트가 기록된 PDF |
 | **사용 시기** | 소스를 사용할 수 있는 경우, 그리고 쓰기 방향이 바뀌는 경우(예: 영어에서 아랍어)에는 항상 사용 | 소스가 없는 경우 |
 
-rosettex가 경로를 스스로 선택합니다. arXiv 논문에서 `rosettex fetch`를 실행하면 arXiv에 소스가 있을 때는 소스를 사용하고, 그렇지 않으면 PDF를 사용합니다.
+rosettex가 경로를 스스로 선택합니다. `rosettex fetch`는 arXiv 논문, DOI 또는 URL을 받아 TeX 소스를 사용할 수 있을 때는 소스를 사용하고, 그렇지 않으면 PDF로 폴백합니다. DOI가 PDF로 연결되는 경우 `fetch`는 `prepare`가 문단, 제목 및 인라인 수식을 더 깔끔하게 분할할 수 있도록 Europe PMC에서 논문의 전문(full text)도 확인합니다. PDF 경로에서는 `rosettex prepare --pages 1-3,7`로 해당 페이지만 번역하고 나머지는 원본 언어로 남겨 둘 수 있습니다.
 
 ## 빠른 시작
 
@@ -68,7 +68,7 @@ flowchart LR
 동일한 단계를 수동으로 실행하는 방법:
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -187,10 +187,12 @@ rosettex install-skill --remove && uv tool uninstall rosettex   # then delete ~/
 - PDF 경로에서는 표 안의 텍스트가 원본 언어로 유지됩니다.
 - 세로쓰기 및 PDF 양식은 지원되지 않습니다.
 - 매우 좁은 레이아웃에서는 더 짧은 번역이 필요할 수 있으며, `build`가 이를 요청합니다.
+- `prepare --pages`는 PDF 경로에서만 작동합니다(TeX 경로는 항상 논문 전체를 번역합니다).
+- 페이월, 로그인 또는 봇 확인 뒤에 있는 논문은 다운로드되지 않습니다. 에이전트가 공개 사본을 찾으려 시도하거나, 사용자가 직접 논문을 다운로드해 로컬 경로를 전달할 수 있습니다.
 
 ## 개인정보 보호
 
-rosettex는 사용자의 컴퓨터에서 실행됩니다. 서버, 계정 및 원격 측정(telemetry)이 없습니다. 사용자가 요청한 항목을 다운로드할 때만 온라인에 연결됩니다: arxiv.org의 논문, github.com 및 mirror.ctan.org의 TeX 패키지(동의 후에만), 그리고 `uvx`가 MCP 서버를 시작할 때 PyPI의 rosettex 패키지입니다. 로컬 논문은 절대 업로드되지 않습니다.
+rosettex는 사용자의 컴퓨터에서 실행됩니다. 서버, 계정 및 원격 측정(telemetry)이 없습니다. 사용자가 요청한 항목을 다운로드할 때만 온라인에 연결됩니다: arxiv.org의 논문, api.openalex.org 및 api.crossref.org의 DOI 메타데이터, www.ebi.ac.uk의 오픈 액세스 전문(Europe PMC, PDF 경로 전용), 지정한 출판사 또는 URL 호스트의 파일, github.com 및 mirror.ctan.org의 TeX 패키지(동의 후에만), 그리고 `uvx`가 MCP 서버를 시작할 때 PyPI의 rosettex 패키지입니다. 로컬 논문은 절대 업로드되지 않습니다.
 
 번역 자체는 AI 에이전트가 수행하므로 모델 제공업체로 전송되는 텍스트는 해당 제공업체의 약관이 적용됩니다. 자세한 내용은 [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md)를 참조하세요.
 
