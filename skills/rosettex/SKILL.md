@@ -23,7 +23,7 @@ Parallel sheets (when your harness has subagents and `prepare` produced ≥ 2 sh
 4. Main agent then runs `rosettex check <work>` and `rosettex build <work> --out <file.pdf>` as usual.
 
 Flow:
-`rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, or local `.pdf`) → `rosettex prepare <work> --lang <code>` → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.
+`rosettex fetch <source> -o <work>` (folder, archive, arXiv ID/link, DOI, URL, or local `.pdf`) → `rosettex prepare <work> --lang <code>` (PDF route: add `--pages <spec>` when the user wants only some pages) → read `read/*.md` → fill `terms.md` (`field:`, Terms, Expressions) → append `sNNNN <translation>` lines to `out/NN.txt` → `rosettex check <work>` (fix by appending lines) → `rosettex build <work> --out <file.pdf>` → if `state: "needs_repair"`, follow `diagnosis` (TeX route: append a line to `out/*.txt`, `rosettex fix <work> --file <path>` then edit `work/fix/<path>`, or edit `work/build.json`; PDF route: shorten the overflowing translations listed in `diagnosis` by appending corrected `sNNNN <translation>` lines to `out/*.txt`) and build again.
 
 When the build is done, tell the user: where the PDF is; that <work> keeps the translation (`out/*.txt`, `terms.md`) so they can fix lines and rebuild later; and that they may delete <work> when they no longer need it (move the PDF out first if it is inside <work>). Never delete <work> yourself unless the user asks.
 
@@ -45,6 +45,7 @@ Translation loop in <work>:
 
 Translation rules:
 - Placeholders (`⟦mN⟧`, `⟦rN⟧`, `⟦cN⟧`, `⟦sN⟧`, `⟦lN⟧`): keep each once; move freely. Keep `⟦bN⟧…⟦/bN⟧` ordered, nested, non-empty. Never copy `  ~ …` legends.
+- Translate only what the segment says: never add notes, brackets, or remarks of your own (the answer is printed in the PDF). If a source sentence looks cut or a formula is missing, translate the text as it is.
 - `sNNNN = sMMMM` lines are auto-filled; do NOT answer them.
 - Corrections: append a new `sNNNN <translation>` line to `out/*.txt` (later line wins; never rewrite whole files).
 - Numbers/dates: keep exact values; write them in the <lang> locale (decimal and thousands separators, date order).
@@ -57,5 +58,6 @@ Translation rules:
   - Budget line (`~ p.N · ≤ M chars`): character budget for the box on page N; stay within it when possible (`check` warns if >25% over).
   - Repair diagnosis (`state: "needs_repair"`): lists overflowing segments with target character counts; shorten those translations (keep placeholders), append corrected `sNNNN <translation>` lines to `out/*.txt`, and re-run `build`.
   - `direction_change` error: the PDF route cannot change writing direction (LTR↔RTL); tell the user to translate from the paper's TeX source instead.
+  - Partial pages: user wants only some pages → `prepare … --pages <spec>` (e.g. `1-3,7,10-`); other pages stay in the original language, except the rest of a paragraph that starts on a selected page.
 
 `rosettex prepare` appends per-language style rules for the target language; follow them alongside the rules above.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- `rosettex fetch` now accepts DOIs (resolved via OpenAlex with Crossref fallback, preferring arXiv TeX source when available) and `http(s)://` URLs (PDFs, source archives, or article pages with `citation_pdf_url`).
+- `rosettex fetch` `next_action` for `no_open_access`, `blocked`, and `not_a_file` now instructs the agent to look for an open copy or direct link first before asking the user.
+- PDF route: best-effort JATS XML download (Europe PMC by DOI, or `citation_xml_url` when already fetched) and optional mismatch-guarded layout refinement in `rosettex prepare`.
+- Clarify `--pages <spec>` in the skill `Flow:` line and add a rule in the skill and `prepare` instructions forbidding added notes, brackets, or remarks in translations.
+- PDF route: add `--pages <spec>` (e.g. `1-3,7,10-`) to `rosettex prepare` (and the `prepare` MCP tool) to translate only selected pages while leaving unselected pages unchanged in the output PDF.
+
 ## 1.0.8 — 2026-12-04
 - Disable hyphenation for embedded Latin runs across all non-Latin-script TeX targets (LuaLaTeX `babel` `onchar=ids`/`kana` and XeLaTeX `xeCJK`/`polyglossia`/plain paths), and emit `\babelhyphenation` exceptions for single-word kept terms from `terms.md` on Latin/Cyrillic/Greek TeX targets.
 - PDF route: wrap Indic two-part split vowel signs in `/ActualText` (and flatten nested `/ActualText` spans in `rxfit.lua`) so copy/search preserves Bengali, Kannada, and Tamil split vowels across both PDFium and Poppler.

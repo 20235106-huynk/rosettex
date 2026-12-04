@@ -3,6 +3,7 @@ import http.client
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -44,10 +45,19 @@ def _request(url: str, method: str = "GET", headers: dict | None = None):
     try:
         return urllib.request.urlopen(req, timeout=TIMEOUT)
     except urllib.error.HTTPError as exc:
+        final_url = exc.geturl() or url
+        host = urllib.parse.urlsplit(final_url).hostname or urllib.parse.urlsplit(url).hostname or url
+        is_arxiv = host == "arxiv.org" or host.endswith(".arxiv.org")
         if exc.code == 404:
-            raise ArxivError("not_found", f"arXiv has no such paper: {url}") from None
-        if exc.code in (403, 410):
-            raise ArxivError("withdrawn", f"arXiv refuses this paper (withdrawn?): {url} HTTP {exc.code}") from None
+            raise ArxivError("not_found", f"{host}: not found ({url})", exc.code) from None
+        if is_arxiv and exc.code in (403, 410):
+            raise ArxivError("withdrawn", f"{host} refuses this paper (withdrawn?): {url} HTTP {exc.code}", exc.code) from None
+        if not is_arxiv and exc.code in (401, 403, 429):
+            raise ArxivError(
+                "blocked",
+                f"{host} refuses automated downloads (HTTP {exc.code}): {url}; download it in a browser and pass the local path",
+                exc.code,
+            ) from None
         raise ArxivError("network", f"{url}: HTTP {exc.code}", exc.code, exc.headers.get("Content-Range")) from None
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ArxivError("network", f"{url}: {exc}") from None

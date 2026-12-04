@@ -45,11 +45,41 @@
   "instructions": {
    "type": "string"
   },
+  "pages": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   }
+  },
+  "pages_total": {
+   "type": "integer",
+   "minimum": 1
+  },
   "toolchain": {
    "type": "object",
    "properties": {
     "ready": {
      "type": "boolean"
+    }
+   }
+  },
+  "jats": {
+   "enum": [
+    "applied",
+    "mismatch",
+    "error",
+    "none"
+   ]
+  },
+  "jats_scores": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "number"
+    },
+    "body": {
+     "type": "number"
     }
    }
   }

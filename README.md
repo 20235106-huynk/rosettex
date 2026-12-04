@@ -37,12 +37,15 @@ Formulas, citations and links in the result are the real thing, not pictures: yo
 
 | | TeX source | PDF |
 |---|---|---|
-| **Input** | a folder, an archive, an arXiv ID or link | a PDF with a text layer (journal PDFs, arXiv papers without source, Word exports) |
+| **Input** | a folder, an archive, an arXiv ID or link, a DOI, or a source URL | a PDF with a text layer (local `.pdf`, DOI, direct PDF URL, or arXiv paper without source) |
 | **Output** | the paper compiled again in the target language, with its own class and packages | the original pages, with the translated text written into the same boxes |
 | **Use it when** | the source is available, and always for a change of writing direction (English to Arabic, for example) | there is no source |
 
 rosettex picks the route itself: `rosettex fetch` on an arXiv paper uses the source when arXiv has it and the PDF
-otherwise.
+otherwise. When a DOI resolves to a PDF, `fetch` also downloads open-access JATS XML from Europe PMC when available so
+`prepare` can refine paragraph boundaries, headings, and inline math.
+On the PDF route, `rosettex prepare --pages 1-3,7` translates only those pages and leaves the rest in the
+original language (except the rest of a paragraph that starts on a selected page).
 
 ## Quick start
 
@@ -77,7 +80,7 @@ flowchart LR
 The same steps by hand:
 
 ```bash
-rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, or a local .pdf
+rosettex fetch 2108.07760 -o work         # a folder, archive, arXiv ID or link, DOI, URL, or a local .pdf
 rosettex prepare work --lang vi           # sheets in work/read/, glossary in work/terms.md
 # ... write "sNNNN <translation>" lines into work/out/NN.txt ...
 rosettex check work                       # repeat until it passes
@@ -212,8 +215,9 @@ target language.
 ## Privacy
 
 rosettex runs on your computer. There is no server, no account and no telemetry. It goes online only to download what
-you asked for: a paper from arxiv.org, TeX packages from github.com and mirror.ctan.org (only after you agree), and
-the rosettex package from PyPI when `uvx` starts the MCP server. Local papers are never uploaded.
+you asked for: a paper from arxiv.org, DOI metadata from api.openalex.org and api.crossref.org, the file from the
+publisher or URL host you gave, TeX packages from github.com and mirror.ctan.org (only after you agree), and the
+rosettex package from PyPI when `uvx` starts the MCP server. Local papers are never uploaded.
 
 The translation itself is done by your AI agent, so the text it sends to its model provider is covered by that
 provider's terms. More in [PRIVACY.md](https://github.com/20235106-huynk/rosettex/blob/main/PRIVACY.md).

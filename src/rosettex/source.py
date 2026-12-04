@@ -6,7 +6,7 @@ from collections import Counter
 from importlib import resources
 from pathlib import Path
 
-from rosettex import arxiv
+from rosettex import arxiv, remote
 from rosettex.jsonio import read_json, write_json
 from rosettex.textio import read_source
 from rosettex.unpack import UnpackError, kind, unpack
@@ -236,14 +236,55 @@ def _place(src: Path, dest: Path) -> str:
 
 
 def fetch(arg: str, work: Path, main: str | None = None) -> dict:
-    """Local dir/archive/.tex/gzip/.pdf, or an arXiv ID/link → work/src (or work/orig.pdf) + work/project.json.
+    """Local dir/archive/.tex/gzip/.pdf, arXiv ID/link, DOI, or URL → work/src (or work/orig.pdf) + work/project.json.
 
     Raises UnpackError / ArxivError (with .code). project['main'] is None when ambiguous or PDF-only."""
     work = Path(work)
     dest = work / "src"
     record = None
+    origin = None
     is_pdf_only = False
     stem: str | None = None
+    page_meta: dict[str, str] = {}
+
+    def _from_arxiv(aid: str, ver: int | None, override_stem: str | None = None) -> None:
+        nonlocal record, is_pdf_only, stem
+        rec = arxiv.fetch(aid, ver, work / "dl")
+        pdf, eprint = rec.pop("pdf"), rec.pop("e-print")
+        work.mkdir(parents=True, exist_ok=True)
+        if pdf:
+            shutil.copyfile(pdf, work / "orig.pdf")
+        if kind(eprint) == "pdf":
+            if not (work / "orig.pdf").is_file():
+                shutil.copyfile(eprint, work / "orig.pdf")
+            is_pdf_only = True
+            stem = override_stem or f"{rec['id'].replace('/', '_')}v{rec['version']}"
+        else:
+            k = _place(eprint, dest)
+            if k == "pdf":
+                if not (work / "orig.pdf").is_file() and (dest / "orig.pdf").is_file():
+                    shutil.move(str(dest / "orig.pdf"), str(work / "orig.pdf"))
+                shutil.rmtree(dest, ignore_errors=True)
+                is_pdf_only = True
+                stem = override_stem or f"{rec['id'].replace('/', '_')}v{rec['version']}"
+        record = rec
+
+    def _from_downloaded(dl_path: Path, dl_stem: str) -> None:
+        nonlocal is_pdf_only, stem
+        work.mkdir(parents=True, exist_ok=True)
+        if kind(dl_path) == "pdf":
+            shutil.copyfile(dl_path, work / "orig.pdf")
+            is_pdf_only = True
+            stem = dl_stem
+        else:
+            k = _place(dl_path, dest)
+            if k == "pdf":
+                if (dest / "orig.pdf").is_file():
+                    shutil.move(str(dest / "orig.pdf"), str(work / "orig.pdf"))
+                shutil.rmtree(dest, ignore_errors=True)
+                is_pdf_only = True
+                stem = dl_stem
+
     if Path(arg).exists():
         p = Path(arg)
         if p.is_file() and p.suffix.lower() == ".pdf" and kind(p) != "pdf":
@@ -262,29 +303,38 @@ def fetch(arg: str, work: Path, main: str | None = None) -> dict:
                 shutil.rmtree(dest, ignore_errors=True)
                 is_pdf_only = True
                 stem = p.stem
-    else:
-        parsed = arxiv.parse(arg)
-        if not parsed:
-            raise UnpackError("not_found", f"not a file, directory or arXiv ID/link: {arg}")
-        rec = arxiv.fetch(*parsed, work / "dl")
-        pdf, eprint = rec.pop("pdf"), rec.pop("e-print")
-        work.mkdir(parents=True, exist_ok=True)
-        if pdf:
-            shutil.copyfile(pdf, work / "orig.pdf")
-        if kind(eprint) == "pdf":
-            if not (work / "orig.pdf").is_file():
-                shutil.copyfile(eprint, work / "orig.pdf")
-            is_pdf_only = True
-            stem = f"{rec['id'].replace('/', '_')}v{rec['version']}"
+    elif parsed := arxiv.parse(arg):
+        _from_arxiv(*parsed)
+    elif doi := remote.parse_doi(arg):
+        resolved = remote.resolve_doi(doi)
+        if resolved[0] == "arxiv":
+            _from_arxiv(resolved[1], resolved[2], override_stem=remote.doi_stem(doi))
+            origin = {"input": arg, "doi": doi, "url": record["urls"]["e-print"]}
         else:
-            k = _place(eprint, dest)
-            if k == "pdf":
-                if not (work / "orig.pdf").is_file() and (dest / "orig.pdf").is_file():
-                    shutil.move(str(dest / "orig.pdf"), str(work / "orig.pdf"))
-                shutil.rmtree(dest, ignore_errors=True)
-                is_pdf_only = True
-                stem = f"{rec['id'].replace('/', '_')}v{rec['version']}"
-        record = rec
+            _, urls, landing = resolved
+            last_err: arxiv.ArxivError | None = None
+            for u in urls:
+                try:
+                    dl_path, final_url = remote.download_url(u, work / "dl", meta_out=page_meta)
+                    break
+                except arxiv.ArxivError as exc:
+                    if exc.code not in ("blocked", "not_a_file", "not_found", "network"):
+                        raise
+                    last_err = exc
+            else:
+                assert last_err is not None
+                msg = str(last_err)
+                if landing and landing not in msg:
+                    msg = f"{msg}; landing page: {landing}"
+                raise arxiv.ArxivError(last_err.code, msg, last_err.status, last_err.content_range)
+            _from_downloaded(dl_path, remote.doi_stem(doi))
+            origin = {"input": arg, "doi": doi, "url": final_url}
+    elif remote.is_url(arg):
+        dl_path, final_url = remote.download_url(arg, work / "dl", meta_out=page_meta)
+        _from_downloaded(dl_path, remote.url_stem(final_url))
+        origin = {"input": arg, "doi": None, "url": final_url}
+    else:
+        raise UnpackError("not_found", f"not a file, directory, arXiv ID/link, DOI or URL: {arg}")
     if is_pdf_only:
         src_hash = hashlib.sha1((work / "orig.pdf").read_bytes()).hexdigest()
         project = {
@@ -300,6 +350,14 @@ def fetch(arg: str, work: Path, main: str | None = None) -> dict:
         }
         if record:
             project["arxiv"] = record
+        if origin:
+            project["origin"] = origin
+            if origin.get("doi") or page_meta.get("citation_xml_url"):
+                jats_dest = work / "orig.jats.xml"
+                jats_dest.unlink(missing_ok=True)
+                project["jats"] = remote.fetch_jats(
+                    origin.get("doi"), jats_dest, xml_url=page_meta.get("citation_xml_url")
+                )
         write_json(work / "project.json", project)
         return project
     readme_main, readme_hint = _readme_main(dest)
@@ -342,6 +400,8 @@ def fetch(arg: str, work: Path, main: str | None = None) -> dict:
     }
     if record:
         project["arxiv"] = record
+    if origin:
+        project["origin"] = origin
     write_json(work / "project.json", project)
     return project
 

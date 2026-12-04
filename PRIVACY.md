@@ -9,6 +9,8 @@ rosettex itself makes network requests only for these actions:
 | When | To | What is sent |
 |---|---|---|
 | `rosettex fetch <arXiv ID or link>` | arxiv.org | a download request for that paper's source and PDF |
+| `rosettex fetch <DOI>` | api.openalex.org, api.crossref.org (fallback), www.ebi.ac.uk (Europe PMC, PDF route only), and arxiv.org or the publisher host | a metadata lookup for that DOI (User-Agent `rosettex/<version>` only, no email), a download request for the open-access file, and a best-effort JATS XML lookup on the PDF route |
+| `rosettex fetch <URL>` | the host of the URL you gave | a download request for that URL (and one `citation_pdf_url` link if the page declares one) |
 | `rosettex setup` (only after you agree) | github.com (TinyTeX releases) and mirror.ctan.org (TeX Live packages) | download requests for the TeX toolchain |
 | Starting the MCP server with `uvx rosettex==<version> mcp` | pypi.org (by uv) | a download request for the rosettex package |
 

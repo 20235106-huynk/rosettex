@@ -6,6 +6,7 @@ import re
 import statistics as st
 import unicodedata
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 from rosettex.langdata import load_lang
@@ -3212,6 +3213,7 @@ def classify(
     target_lang: str,
     *,
     conf_threshold: float = DEFAULT_CONF_THRESHOLD,
+    jats_path: Path | None = None,
 ) -> dict[str, Any]:
     """Classify extracted blocks, detect placeholders, compute R3 boxes, and assemble segments."""
     doc = layout["doc"]
@@ -4259,6 +4261,14 @@ def classify(
             new_grp = [b]
             seg_groups.append(new_grp)
             grp_by_block_id[b["id"]] = new_grp
+
+    # 6b. Optional JATS XML oracle refinement (before placeholder/text assembly)
+    if jats_path is not None and Path(jats_path).is_file():
+        from rosettex.pdf.jats import refine as jats_refine  # noqa: PLC0415
+
+        seg_groups, layout["jats"] = jats_refine(
+            layout, seg_groups, block_chars, kept, absorbed_math_chars, Path(jats_path), _compute_boxes
+        )
 
     # 7. Map links to char indices for placeholder construction
     char_to_link: dict[tuple[int, int], int] = {}

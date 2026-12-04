@@ -26,6 +26,41 @@ from rosettex.textio import read_source
 
 DEFAULT_BUDGET = 45.0
 _ANS_ID = re.compile(r"^(s\d+)\s+", re.M)
+
+
+def _parse_pages(spec: str, n_pages: int) -> list[int]:
+    """Parse a 1-based page spec like '1-3,7,10-' against n_pages."""
+    cleaned = re.sub(r"\s+", "", spec)
+    if not cleaned:
+        raise ValueError(f"empty page selection {spec!r}")
+    selected: set[int] = set()
+    for tok in cleaned.split(","):
+        if not tok:
+            raise ValueError(f"invalid page spec {spec!r}")
+        if m := re.fullmatch(r"(\d+)", tok):
+            p = int(m.group(1))
+            if p < 1:
+                raise ValueError(f"page {p} is out of range (pages are 1-based)")
+            if p > n_pages:
+                raise ValueError(f"page {p} is past the end")
+            selected.add(p)
+        elif m := re.fullmatch(r"(\d+)-(\d*)", tok):
+            start = int(m.group(1))
+            end = int(m.group(2)) if m.group(2) else n_pages
+            if start < 1:
+                raise ValueError(f"page {start} is out of range (pages are 1-based)")
+            if start > n_pages:
+                raise ValueError(f"page {start} is past the end")
+            if end > n_pages:
+                raise ValueError(f"page {end} is past the end")
+            if end < start:
+                raise ValueError(f"invalid page range {tok!r}")
+            selected.update(range(start, end + 1))
+        else:
+            raise ValueError(f"invalid page spec {tok!r}")
+    if not selected:
+        raise ValueError(f"empty page selection {spec!r}")
+    return sorted(selected)
 _REPAIR_ACTION = (
     "Build has problems; inspect diagnosis and repair via one of the three channels: "
     "(1) translation: append a corrected line 'sNNNN <translation>' to out/*.txt; "
@@ -185,23 +220,43 @@ def cmd_fetch(a) -> int:
                 if "PDF found:" in str(exc) or "orig.pdf" in str(exc)
                 else "The input has no TeX source. If a PDF is available, fetch the PDF directly to use the PDF route."
             ),
+            "no_open_access": (
+                "Look for an open copy yourself if you have web tools: an arXiv/bioRxiv/medRxiv preprint "
+                "(prefer arXiv: its TeX source gives the best result), the authors' or institution's repository, "
+                "PubMed Central. Fetch it with `rosettex fetch <arXiv ID, DOI or direct URL>`, or download the "
+                "file and pass the local path. Do not bypass logins, paywalls or bot checks. If you find nothing, "
+                "ask the user to download it in a browser and pass the local path."
+            ),
+            "not_a_file": (
+                "The URL returned a web page instead of a PDF or source archive. If you have web tools, find the "
+                "direct PDF/source link on that page (or the paper's DOI) and run `rosettex fetch <link or DOI>`. "
+                "Do not bypass logins, paywalls or bot checks. If you find nothing, ask the user to download it "
+                "in a browser and pass the local path."
+            ),
+            "blocked": (
+                "Look for an open copy yourself if you have web tools: an arXiv/bioRxiv/medRxiv preprint "
+                "(prefer arXiv: its TeX source gives the best result), the authors' or institution's repository, "
+                "PubMed Central. Fetch it with `rosettex fetch <arXiv ID, DOI or direct URL>`, or download the "
+                "file and pass the local path. Do not bypass logins, paywalls or bot checks. If you find nothing, "
+                "ask the user to download it in a browser and pass the local path."
+            ),
         }.get(exc.code, "Fix the input and re-run.")
         nxt = _argv("fetch", a.source, "-o", a.o) if exc.code == "network" else []
         return _fail(exc.code, str(exc), nxt, next_action=action)
     if proj.get("route") == "pdf":
-        return _emit(
-            {
-                "ok": True,
-                "route": "pdf",
-                "main": None,
-                "stem": proj.get("stem"),
-                "files": [],
-                "arxiv": proj.get("arxiv"),
-                "next_action": _ASK_LANG,
-                "next_argv": _argv("prepare", a.o, "--lang", "<code>"),
-            },
-            0,
-        )
+        payload = {
+            "ok": True,
+            "route": "pdf",
+            "main": None,
+            "stem": proj.get("stem"),
+            "files": [],
+            "arxiv": proj.get("arxiv"),
+            "next_action": _ASK_LANG,
+            "next_argv": _argv("prepare", a.o, "--lang", "<code>"),
+        }
+        if proj.get("origin"):
+            payload["origin"] = proj["origin"]
+        return _emit(payload, 0)
     if not proj["main"]:
         if not proj["candidates"]:
             return _fail(
@@ -219,19 +274,19 @@ def cmd_fetch(a) -> int:
             },
             2,
         )
-    return _emit(
-        {
-            "ok": True,
-            "route": "tex",
-            "main": proj["main"],
-            "files": proj["files"],
-            "arxiv": proj.get("arxiv"),
-            "engine_hint": proj["engine_hint"],
-            "next_action": _ASK_LANG,
-            "next_argv": _argv("prepare", a.o, "--lang", "<code>"),
-        },
-        0,
-    )
+    payload = {
+        "ok": True,
+        "route": "tex",
+        "main": proj["main"],
+        "files": proj["files"],
+        "arxiv": proj.get("arxiv"),
+        "engine_hint": proj["engine_hint"],
+        "next_action": _ASK_LANG,
+        "next_argv": _argv("prepare", a.o, "--lang", "<code>"),
+    }
+    if proj.get("origin"):
+        payload["origin"] = proj["origin"]
+    return _emit(payload, 0)
 
 
 def cmd_prepare(a) -> int:
@@ -240,15 +295,16 @@ def cmd_prepare(a) -> int:
         return _missing_work(work)
     proj = read_json(work / "project.json")
     from_arg = getattr(a, "from")
+    pages_flag = ["--pages", a.pages] if a.pages is not None else []
     try:
         tgt_lang = load_lang(a.lang)
         src_lang = load_lang(from_arg) if from_arg else None
     except ValueError as exc:
-        return _fail("bad_lang", str(exc), _argv("prepare", work, "--lang", "<code>"),
+        return _fail("bad_lang", str(exc), _argv("prepare", work, "--lang", "<code>", *pages_flag),
                      next_action="Put a supported language code (see message) in place of <code>, then run next_argv.")
     if src_lang and tgt_lang["code"] == src_lang["code"]:
         return _fail("same_lang", f"source and target language are the same: {tgt_lang['code']}",
-                     _argv("prepare", work, "--lang", "<code>"), next_action=_ASK_LANG)
+                     _argv("prepare", work, "--lang", "<code>", *pages_flag), next_action=_ASK_LANG)
 
     old_segs, old_tr = [], {}
     if (work / "segments.json").exists():
@@ -261,6 +317,12 @@ def cmd_prepare(a) -> int:
             old_tr.update(ans_tr)
 
     route = a.route or ("tex" if proj.get("main") else "pdf")
+    if route != "pdf" and a.pages is not None:
+        return _fail(
+            "pages_pdf_only",
+            "--pages works on the PDF route only (TeX source has no pages before the build)",
+            next_action="Tell the user page selection works only for PDFs; offer the whole paper or --route pdf.",
+        )
     if route == "pdf":
         orig_pdf = work / "orig.pdf"
         if not orig_pdf.is_file():
@@ -272,14 +334,47 @@ def cmd_prepare(a) -> int:
         from rosettex.pdf import schema as pdf_schema  # noqa: PLC0415
         from rosettex.pdf.classify import classify as pdf_classify, to_segments as pdf_to_segments  # noqa: PLC0415
         from rosettex.pdf.extract import PdfError, extract as pdf_extract  # noqa: PLC0415
-        from rosettex.pdf.pipeline import text_direction as pdf_text_direction  # noqa: PLC0415
+        from rosettex.pdf.pipeline import _demote_segments, text_direction as pdf_text_direction  # noqa: PLC0415
         from rosettex.pdf.reconcile import is_suspect as pdf_is_suspect  # noqa: PLC0415
 
+        jats_xml = work / "orig.jats.xml"
         try:
             layout, chars = pdf_extract(orig_pdf)
-            layout = pdf_classify(layout, chars, tgt_lang["code"])
+            layout = pdf_classify(
+                layout, chars, tgt_lang["code"], jats_path=jats_xml if jats_xml.is_file() else None
+            )
         except PdfError as exc:
             return _fail(exc.code, str(exc))
+
+        n_pages = len(layout.get("pages") or [])
+        selected_pages: list[int] | None = None
+        if a.pages is not None:
+            try:
+                selected_pages = _parse_pages(a.pages, n_pages)
+            except ValueError as exc:
+                return _fail(
+                    "bad_pages",
+                    f"{exc}; the PDF has {n_pages} pages",
+                    next_action="Ask the user which pages to translate (1-based, e.g. 1-3,7), then re-run prepare with --pages.",
+                )
+            selected_zero = {p - 1 for p in selected_pages}
+            block_by_id = {b["id"]: b for b in layout.get("blocks") or []}
+            unselected = {
+                seg["id"]: "not_selected"
+                for seg in layout.get("segments") or []
+                if not any(
+                    (blk := block_by_id.get(bid)) is not None and blk["page"] in selected_zero
+                    for bid in seg.get("blocks") or []
+                )
+            }
+            if unselected:
+                _demote_segments(layout, unselected)
+            if not (layout.get("segments") or []):
+                return _fail(
+                    "no_text_on_pages",
+                    f"pages {a.pages} have no translatable text (figures, tables or blank pages); the PDF has {n_pages} pages",
+                    next_action="Tell the user the selected pages have no text to translate and ask for other pages, then re-run prepare with --pages.",
+                )
 
         src_dir = pdf_text_direction(layout)
         tgt_dir = (tgt_lang.get("profile") or {}).get("direction", "ltr")
@@ -312,7 +407,7 @@ def cmd_prepare(a) -> int:
                         "ask_user": {"question": "Which language is the paper written in?", "options": det["options"]},
                         "next_action": "Ask the user which language the paper is written in, put its code in place of "
                         "<code>, then run next_argv.",
-                        "next_argv": _argv("prepare", work, "--lang", tgt_lang["code"], "--from", "<code>"),
+                        "next_argv": _argv("prepare", work, "--lang", tgt_lang["code"], "--from", "<code>", *pages_flag),
                     },
                     2,
                 )
@@ -321,7 +416,7 @@ def cmd_prepare(a) -> int:
                 return _fail(
                     "same_lang",
                     f"the paper is already in {tgt_lang['code']} (detected: {'; '.join(det['source_lang_signals'])})",
-                    _argv("prepare", work, "--lang", "<code>"),
+                    _argv("prepare", work, "--lang", "<code>", *pages_flag),
                     next_action=_ASK_LANG,
                 )
 
@@ -358,7 +453,17 @@ def cmd_prepare(a) -> int:
         proj.setdefault("stem", Path(proj["main"]).stem if proj.get("main") else "orig")
         write_json(work / "project.json", proj)
         instructions = _build_instructions(work, tgt_lang, sheets)
-        return _emit(_prepare_payload("pdf", segs, sheets, 0, instructions, work), 0)
+        payload = _prepare_payload("pdf", segs, sheets, 0, instructions, work)
+        jats_info = layout.get("jats")
+        if isinstance(jats_info, dict):
+            payload["jats"] = jats_info["status"]
+            payload["jats_scores"] = {"title": jats_info["title"], "body": jats_info["body"]}
+        else:
+            payload["jats"] = "none"
+        if selected_pages is not None:
+            payload["pages"] = selected_pages
+            payload["pages_total"] = n_pages
+        return _emit(payload, 0)
 
     if not proj.get("main"):
         return _fail(
@@ -1153,7 +1258,7 @@ def _main(argv: list[str]) -> int:
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
-    f.add_argument("source")
+    f.add_argument("source", help="folder, archive, .tex/.pdf file, arXiv ID/link, DOI, or http(s) URL")
     f.add_argument("-o", required=True)
     f.add_argument("--main", help="main .tex file (relative to the source) when detection is ambiguous")
     pr = sub.add_parser("prepare")
@@ -1161,6 +1266,7 @@ def _main(argv: list[str]) -> int:
     pr.add_argument("--lang", required=True)
     pr.add_argument("--from", default=None, help="source language (default: detected from the source)")
     pr.add_argument("--route", choices=["tex", "pdf"], default=None, help="translation route (default: auto)")
+    pr.add_argument("--pages", help="PDF route: pages to translate, e.g. 1-3,7 (default: all)")
     c = sub.add_parser("check")
     c.add_argument("work")
     c.add_argument("--file")
